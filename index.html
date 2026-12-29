@@ -1,0 +1,2245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>PLC 详细复习图解</title>
+<style>
+:root{
+  --bg:#fff7f9; --card:#ffffff; --ink:#33272e; --muted:#7a6670; --line:#f3d9e2;
+  --rose:#e2547e; --rose-deep:#c23a64; --rose-soft:#fdeef3; --pink:#f9c6d8;
+  --teal:#0e8a7b; --teal-soft:#e2f4f1; --amber:#d98a06; --amber-soft:#fdf3e0;
+  --blue:#3a6fd8; --blue-soft:#e9effc; --bad:#d64545; --bad-soft:#fdecec;
+  --code-bg:#2e2230; --code-ink:#ffd9e6; --shadow:0 6px 24px rgba(194,58,100,.08);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#1d151b;--card:#2a1e26;--ink:#f5e8ee;--muted:#c4a7b4;--line:#45303d;
+  --rose:#f07ba0;--rose-deep:#f59ab6;--rose-soft:#3a2531;--pink:#6e4256;
+  --teal:#3ec9b6;--teal-soft:#173b37;--amber:#f0b24a;--amber-soft:#40331a;
+  --blue:#8db0f2;--blue-soft:#24304d;--bad:#ff8a8a;--bad-soft:#452626;
+  --code-bg:#171017;--code-ink:#ffd9e6;--shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.85;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;min-height:40px}
+a{color:var(--rose-deep)}
+code,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;font-size:.92em}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 80px}
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:920px;margin:0 auto;padding:8px 12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav-in a{flex:0 0 auto;text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:700;
+  padding:7px 13px;border-radius:999px;border:1px solid transparent;min-height:36px;display:flex;align-items:center}
+.nav-in a.active{background:var(--rose);color:#fff}
+#progress{height:3px;background:var(--rose);width:0}
+/* hero */
+.hero{padding:34px 4px 6px}
+.hero h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(28px,6vw,42px);line-height:1.3;margin:0 0 10px}
+.hero h1 .hl{color:var(--rose-deep)}
+.hero p{color:var(--muted);margin:0 0 18px;font-size:17.5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.route a{text-decoration:none;background:var(--card);border:1.5px solid var(--line);color:var(--ink);
+  border-radius:14px;padding:9px 14px;font-weight:700;font-size:15px;box-shadow:var(--shadow)}
+.route a b{color:var(--rose-deep);margin-right:5px}
+/* sections */
+section{scroll-margin-top:76px;margin-top:44px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.sec-num{font-family:"Songti SC","STSong","SimSun",serif;font-size:30px;color:var(--pink);font-weight:900;line-height:1}
+@media(prefers-color-scheme:dark){.sec-num{color:var(--rose)}}
+h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(23px,4.6vw,30px);margin:0;line-height:1.35}
+.sec-sub{color:var(--muted);margin:2px 0 18px}
+h3{font-size:20px;margin:28px 0 8px;line-height:1.45}
+h3 .tag{font-size:13px;background:var(--rose-soft);color:var(--rose-deep);border-radius:999px;
+  padding:2px 10px;margin-left:8px;vertical-align:3px;font-weight:700}
+h4{font-size:17.5px;margin:20px 0 6px}
+p{margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.card>:first-child{margin-top:0}.card>:last-child{margin-bottom:0}
+.callout{border-radius:14px;padding:14px 18px;margin:14px 0}
+.callout p:first-child{margin-top:0}.callout p:last-child{margin-bottom:0}
+.c-rose{background:var(--rose-soft)} .c-teal{background:var(--teal-soft)}
+.c-amber{background:var(--amber-soft)} .c-blue{background:var(--blue-soft)}
+.callout .t{font-weight:900}
+.c-rose .t{color:var(--rose-deep)} .c-teal .t{color:var(--teal)}
+.c-amber .t{color:var(--amber)} .c-blue .t{color:var(--blue)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15.5px;line-height:1.65}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--rose-soft);font-weight:900}
+.tbl-wrap{overflow-x:auto}
+ul,ol{padding-left:1.35em;margin:8px 0} li{margin:5px 0}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:15px 18px;
+  overflow-x:auto;font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;font-size:15px;line-height:1.75;margin:10px 0}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:var(--rose-deep);padding:8px 0;min-height:40px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}pre{font-size:13px;white-space:pre-wrap;word-break:break-all}th,td{padding:7px 8px}}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.mini .big{font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;font-weight:700;font-size:21px;color:var(--rose-deep)}
+.mini p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.7}
+/* ladder */
+.ladder{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:8px 6px 2px;margin:14px 0;box-shadow:var(--shadow);overflow-x:auto}
+.ladder svg{display:block;width:100%;max-width:660px;height:auto;margin:0 auto}
+.ld-wire{stroke:var(--muted);stroke-width:2.2;fill:none}
+.ld-rail{stroke:var(--ink);stroke-width:3.5}
+.ld-bar{stroke:var(--ink);stroke-width:3}
+.ld-addr{font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;font-size:17px;font-weight:700;fill:var(--ink)}
+.ld-name{font-size:13.5px;fill:var(--muted)}
+.ld-net{font-size:15px;font-weight:900;fill:var(--rose-deep)}
+.ld-coil{fill:none;stroke:var(--ink);stroke-width:2.6}
+.ld-box{fill:var(--rose-soft);stroke:var(--ink);stroke-width:2.2}
+.contact.closed .ld-bar{stroke:var(--teal)}
+.contact.closed .ld-addr{fill:var(--teal)}
+.coilwrap.on .ld-coil{stroke:var(--teal);fill:var(--teal-soft)}
+.coilwrap.on .ld-addr{fill:var(--teal)}
+.ladder-cap{font-size:14px;color:var(--muted);padding:2px 14px 10px;line-height:1.7}
+/* sim */
+.sim{background:linear-gradient(180deg,var(--rose-soft),var(--card));border:1.5px solid var(--pink);
+  border-radius:var(--radius);padding:18px;margin:16px 0}
+.sim h4{margin-top:0}
+.sim-btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.sbtn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:10px 20px;font-weight:900;font-size:16px;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none}
+.sbtn:active,.sbtn.pressed{transform:scale(.96)}
+.sbtn.start{border-color:var(--teal);color:var(--teal)}
+.sbtn.stop{border-color:var(--bad);color:var(--bad)}
+.sbtn.hmi{border-style:dashed;border-color:var(--blue);color:var(--blue)}
+.sbtn.toggle.on{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.lamps{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.lamp{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15.5px}
+.lamp .dot{width:24px;height:24px;border-radius:50%;background:var(--line);border:2px solid var(--muted);transition:all .15s;flex:0 0 auto}
+.lamp.on .dot{background:#2ecc71;border-color:var(--teal);box-shadow:0 0 14px rgba(46,204,113,.75)}
+.lamp.warn.on .dot{background:#f39c12;border-color:var(--amber);box-shadow:0 0 14px rgba(243,156,18,.75)}
+.sim-msg{background:var(--card);border-radius:12px;padding:11px 15px;font-size:15.5px;min-height:52px;border:1px solid var(--line)}
+.bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--rose));transition:width .1s linear}
+.track{position:relative;height:74px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+.track .rail-line{position:absolute;left:24px;right:24px;top:44px;height:4px;background:var(--muted);border-radius:2px}
+.track .car{position:absolute;top:12px;width:56px;height:34px;margin-left:-28px;background:var(--rose);
+  border-radius:9px;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:none}
+.track .limit{position:absolute;top:8px;font-size:12.5px;white-space:nowrap;line-height:1.35;font-weight:900;color:var(--muted);transform:translateX(-50%);text-align:center}
+.track .limit.hit{color:var(--amber)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .qhead{font-size:13px;font-weight:900;color:var(--rose-deep);letter-spacing:.04em}
+.q .qtext{font-weight:700;margin:4px 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;
+  padding:10px 14px;font-size:16px;color:var(--ink);line-height:1.6;min-height:48px}
+.opt .k{font-weight:900;color:var(--rose-deep);margin-right:8px}
+.opt.right{border-color:var(--teal);background:var(--teal-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{opacity:.92;cursor:default}
+.explain{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:15.5px}
+.explain.show{display:block}
+.explain .verdict{font-weight:900}
+.explain .verdict.ok{color:var(--teal)} .explain .verdict.no{color:var(--bad)}
+.explain a{font-weight:700}
+.scorebar{position:sticky;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;font-weight:900;
+  text-align:center;margin:18px auto 0;max-width:460px;box-shadow:var(--shadow);font-size:15.5px}
+.pillbtn{background:var(--rose);color:#fff;border:none;border-radius:999px;padding:11px 22px;font-weight:900;min-height:48px}
+.ghostbtn{background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 20px;font-weight:800;min-height:48px}
+.stepper{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.stepper button{flex:1;min-width:140px;border:2px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:14px;padding:12px;font-weight:900;min-height:52px}
+.stepper button.active{border-color:var(--rose);background:var(--rose-soft);color:var(--rose-deep)}
+.check-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);
+  border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;margin:8px 0;font-size:16px;color:var(--ink);line-height:1.65}
+.check-item .box{flex:0 0 auto;width:26px;height:26px;border:2.5px solid var(--pink);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;margin-top:2px}
+.check-item.done .box{background:var(--teal);border-color:var(--teal)}
+.check-item.done{border-color:var(--teal)}
+input[type=number],select{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--ink);min-height:48px}
+.formula{font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;background:var(--blue-soft);border-radius:12px;
+  padding:12px 16px;font-size:16.5px;text-align:center;margin:12px 0;font-weight:700}
+footer{color:var(--muted);font-size:14.5px;text-align:center;margin-top:60px;line-height:1.8}
+@media print{
+  nav,.scorebar,.sim-btns,.pillbtn,.ghostbtn{display:none!important}
+  body{background:#fff;font-size:14px}
+  .explain{display:block!important}
+  .card,.q,.ladder{box-shadow:none;break-inside:avoid}
+  section{margin-top:26px}
+}
+
+/* ===== 精华升级新增 ===== */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:14px 0}
+.flow-step{flex:1 1 118px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  padding:12px;text-align:center;box-shadow:var(--shadow)}
+.flow-step b{display:block;color:var(--rose-deep);font-size:16.5px;line-height:1.5}
+.flow-step span{font-size:13.5px;color:var(--muted);line-height:1.6;display:block;margin-top:3px}
+.flow-arrow{align-self:center;color:var(--rose);font-weight:900;font-size:20px}
+@media(max-width:640px){.flow-step{flex:1 1 42%}.flow-arrow{display:none}}
+.core-list{counter-reset:core;list-style:none;padding:0;margin:10px 0}
+.core-list li{counter-increment:core;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:13px 16px 13px 52px;margin:9px 0;position:relative;box-shadow:var(--shadow);line-height:1.75}
+.core-list li::before{content:counter(core);position:absolute;left:14px;top:13px;width:27px;height:27px;
+  border-radius:50%;background:var(--rose);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+.core-list .why{color:var(--muted);font-size:15px}
+.core-list a{font-weight:800;white-space:nowrap}
+.use-card{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);
+  border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.use-card b{color:var(--rose-deep);font-size:18px;display:block;margin-bottom:4px}
+.use-card span{color:var(--muted);font-size:15px;line-height:1.7;display:block}
+.chapter-essence{background:linear-gradient(180deg,var(--rose-soft),var(--card));border:1.5px solid var(--pink);
+  border-radius:var(--radius);padding:16px 20px;margin:14px 0}
+.chapter-essence .t{font-weight:900;color:var(--rose-deep)}
+.chapter-essence ul{margin:6px 0}
+.beginner{background:var(--teal-soft);border-radius:12px;padding:11px 16px;margin:10px 0;font-size:16px}
+.beginner b{color:var(--teal)}
+.checkpoint{background:var(--card);border:1.5px dashed var(--pink);border-radius:var(--radius);padding:16px 20px;margin:18px 0}
+.checkpoint h4{margin-top:0;color:var(--rose-deep)}
+.mistakes{background:var(--amber-soft);border-radius:var(--radius);padding:14px 20px;margin:14px 0}
+.mistakes .t{font-weight:900;color:var(--amber)}
+.mini-q{margin:14px 0}
+.mini-q .qtext{font-weight:700;margin:4px 0 9px}
+.mini-opts{display:grid;gap:8px}
+.mini-opt{text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;
+  padding:10px 14px;font-size:16px;color:var(--ink);line-height:1.6;min-height:48px}
+.mini-opt.right{border-color:var(--teal);background:var(--teal-soft)}
+.mini-opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.mini-opt:disabled{opacity:.92;cursor:default}
+.mini-explain{display:none;margin-top:10px;font-size:15.5px;border-top:1px dashed var(--line);padding-top:9px}
+.mini-explain.show{display:block}
+.mini-explain .ok{color:var(--teal);font-weight:900}
+.mini-explain .no{color:var(--bad);font-weight:900}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+.stage h3{margin-top:0}
+.stage-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stage-meta span{background:var(--rose-soft);color:var(--rose-deep);border-radius:999px;
+  padding:3px 12px;font-size:14px;font-weight:700}
+.stage .done-btn{margin-top:12px}
+.stage.is-done{border-color:var(--teal)}
+.pattern{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+.pattern h3{margin-top:0}
+.pattern .scene{color:var(--muted)}
+.ext{border:1.5px dashed var(--blue);background:var(--blue-soft);border-radius:var(--radius);
+  padding:14px 18px;margin:14px 0}
+.badge-ext{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;
+  padding:1px 11px;font-size:13px;font-weight:900;vertical-align:2px;margin-right:7px}
+.ext .t{font-weight:900;color:var(--blue)}
+.glossary details{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:4px 18px 8px;margin:9px 0}
+.glossary summary{font-size:17px}
+.glossary .exam{color:var(--muted);font-size:15px}
+.sec-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:26px 0 0;
+  padding-top:16px;border-top:1px dashed var(--line)}
+.sec-nav a{text-decoration:none;font-weight:800;background:var(--card);border:1.5px solid var(--line);
+  border-radius:999px;padding:9px 18px;color:var(--rose-deep);min-height:44px;display:flex;align-items:center}
+#essenceResult{font-weight:800;color:var(--rose-deep)}
+@media print{
+  #essence{break-before:page}
+  #cram{break-before:page}
+  .sec-nav,.stage .done-btn{display:none!important}
+  .mini-explain{display:block!important}
+  .core-list li,.stage,.pattern{box-shadow:none;break-inside:avoid}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="nav-in" id="nav">
+<a href="#essence">★ 精华总览</a><a href="#route">新手路线</a><a href="#how">怎么用</a>
+<a href="#foundation">① 地基</a><a href="#ladder-read">② 读梯形图</a>
+<a href="#instructions">③ 指令</a><a href="#hardware">④ 硬件通信</a><a href="#motor">⑤ 电机基础</a>
+<a href="#patterns">套路库</a><a href="#quiz">⑥ 逐题精讲</a><a href="#programming">⑦ 编程大题</a>
+<a href="#appendix">⑧ 附录·触摸屏</a><a href="#glossary">术语词典</a>
+<a href="#essence-quiz">精华自测</a><a href="#cram">⑨ 考前速记</a>
+</div><div id="progress"></div></nav>
+
+<div class="wrap">
+<header class="hero">
+<h1>PLC 复习图解<br>从<span class="hl">零基础</span>慢慢读懂每一道题</h1>
+<p>这页既能<b>从零学新知识</b>，也能<b>考前复习刷题</b>：先看「精华总览」一页抓住主线，再按「新手路线」一关一关往前走；每章开头有本章精华、章末有检查点和常见误区。选择题、判断题、问答题全部来自你的《复习资料》两套题，一题不落；编程大题的梯形图都画出来了，还能动手点着模拟，触摸屏内容紧跟在每个梯形图后面，不用翻来翻去。</p>
+<div class="route">
+<a href="#essence"><b>★</b>精华总览</a><a href="#route"><b>路</b>新手闯关路线</a>
+<a href="#foundation"><b>1</b>补地基</a><a href="#patterns"><b>套</b>核心套路库</a>
+<a href="#quiz"><b>4</b>逐题精讲</a><a href="#programming"><b>5</b>编程大题</a>
+<a href="#essence-quiz"><b>测</b>精华自测</a><a href="#cram"><b>6</b>考前速记</a>
+</div>
+</header>
+
+
+<section id="essence">
+<div class="sec-head"><span class="sec-num">★</span><h2>精华总览：一页看懂 PLC</h2></div>
+<p class="sec-sub">不管是第一次学还是考前复习，先把这一页看懂。整门课其实只围绕一条主线转：<strong>外部信号进来 → 程序做判断 → 输出去驱动设备</strong>，其余全是这条主线上的细节。</p>
+
+<h3>知识地图：一条主线串起全课</h3>
+<div class="flow">
+<div class="flow-step"><b>外部世界</b><span>按钮、开关、限位、热继电器、传感器</span></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>I 输入映像</b><span>采样阶段抄进来<br>I0.0、I0.1…</span></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>程序逻辑</b><span>触点串并联、自锁互锁、定时计数、运行标志</span></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>Q 输出映像</b><span>刷新阶段统一送出<br>Q0.0、Q0.1…</span></div>
+<div class="flow-arrow">→</div>
+<div class="flow-step"><b>执行设备</b><span>接触器、指示灯、电磁阀 → 电机转动</span></div>
+</div>
+<div class="card">
+<p style="margin-top:0"><strong>三条支线挂在这条主线上：</strong></p>
+<ul>
+<li><strong>触摸屏支线</strong>：屏上按钮往 <code>M</code> 位写、指示灯读 <code>Q</code> 位，等于给主线多加一套“遥控器”，逻辑本身不变。见<a href="#appendix">⑧附录</a>和每道大题后的触摸屏对应。</li>
+<li><strong>时间支线</strong>：定时器、计数器、边沿、顺序控制，解决“等一会儿、数够了、一步一步来”的问题。见<a href="#instructions">③指令</a>。</li>
+<li><strong>硬件支线</strong>：CPU 型号、输出类型、以太网/RS485、模拟量模块，决定信号怎么进出 PLC。见<a href="#hardware">④硬件通信</a>。</li>
+</ul>
+<p>读任何一道题，先问自己三句：<strong>输入是谁？程序要判断什么？输出驱动谁？</strong>答得出这三句，梯形图就有了骨架。</p>
+</div>
+
+<h3>10 条最核心的精华结论</h3>
+<ol class="core-list">
+<li><strong>PLC 一圈圈扫描：输入采样 → 程序执行 → 输出刷新。</strong><span class="why">为什么重要：响应滞后、短脉冲可能被漏采、双线圈听最后一次，全从这里推出来。</span> <a href="#scan">去看扫描周期 →</a></li>
+<li><strong>地址三段读：区 + 字节号 . 位号，如 I0.3 是输入区第 0 字节第 3 位。</strong><span class="why">为什么重要：看不懂地址，后面每张梯形图都是天书。</span> <a href="#addr">去看地址 →</a></li>
+<li><strong>常开触点“见 1 就通”，常闭触点“见 0 就通”。</strong><span class="why">为什么重要：停止按钮画常闭、热继电器画常开，根源都在这一句。</span> <a href="#contacts">去看常开常闭 →</a></li>
+<li><strong>串联是“与”（全通才通），并联是“或”（任一通就通），线圈在最右。</strong><span class="why">为什么重要：这是读一切梯形图的语法。</span> <a href="#ladder-read">去学读图 →</a></li>
+<li><strong>自锁解决“松手不停”，互锁解决“两个不能同时通”。</strong><span class="why">为什么重要：启保停、正反转、往返、Y-△ 全靠这两招打底。</span> <a href="#patterns">去套路库 →</a></li>
+<li><strong>延时 = 分辨率 × 设定值 PT，PT 本身不是秒数。</strong><span class="why">为什么重要：T37 的 100ms × 50 = 5s，选择题和大题都考。</span> <a href="#timer">去看定时器 →</a></li>
+<li><strong>TON 断电清零，TOF 断电才计时，TONR 能记账、靠 R 清零。</strong><span class="why">为什么重要：问答题要求三方面比较，选错定时器整题逻辑就反了。</span> <a href="#timer">去看对比表 →</a></li>
+<li><strong>复杂动作先立“运行标志”M0.0：启停保护只管它，执行机构只听它。</strong><span class="why">为什么重要：Y-△ 和往返加强版的解题钥匙，逻辑分层不打架。</span> <a href="#programming">去看大题 →</a></li>
+<li><strong>触摸屏上屏规律：启动并联（O M1.0），停止串联常闭（AN M1.1），灯读 Q 位。</strong><span class="why">为什么重要：五道题的触摸屏部分是同一个套路，学会一处处处通。</span> <a href="#appendix">去看附录 →</a></li>
+<li><strong>保护分工：热继电器管过载，熔断器管短路，互锁防相间短路，输出点只驱动接触器线圈。</strong><span class="why">为什么重要：电机基础的选择题和大题说明分都在这里。</span> <a href="#motor">去看电机基础 →</a></li>
+</ol>
+
+<h3>三种用法，按你的状态选入口</h3>
+<div class="grid3">
+<a class="use-card" href="#route"><b>零基础学新知识</b><span>从没学过或基础很薄：走「新手学习路线」，阶段 0 → 6 一关一关过，每关有自测，过了再往下。</span></a>
+<a class="use-card" href="#quiz"><b>考前复习刷题</b><span>学过一遍、临近考试：直达逐题精讲点选判分，再用考前速记收尾，错题按解析里的链接回看。</span></a>
+<a class="use-card" href="#essence-quiz"><b>查漏补缺</b><span>不确定自己哪里薄弱：先做精华自测混合小卷，按反馈回对应章节补，再刷套路库和常见误区。</span></a>
+</div>
+</section>
+
+<section id="route">
+<div class="sec-head"><span class="sec-num">路</span><h2>新手学习路线：七个阶段闯关</h2></div>
+<p class="sec-sub">不用一口气学完。每个阶段写清了学什么、先修什么、学完能做什么、难度和过关自测；自测全对了再点「标记完成」进下一关。进度只记在本页，刷新就清零（勾选不保存）。</p>
+<p id="routeProgress" style="font-weight:900;color:var(--rose-deep)">已完成 0 / 7 个阶段</p>
+
+<div class="stage" id="stage0">
+<h3>阶段 0 · 认识 PLC 与地址</h3>
+<div class="stage-meta"><span>先修：无，零基础起点</span><span>难度：★☆☆☆☆ 入门</span><span>去学：①零基础地基</span></div>
+<p><strong>学什么：</strong>PLC 是干什么的（输入→程序→输出）、地址三段读法、I/Q/M/V/SM 等存储区、位/字节/字/双字。</p>
+<p><strong>学完能做什么：</strong>看到 <code>I0.0</code>、<code>Q0.1</code>、<code>M0.0</code> 不再发怵，能说出每个地址是输入、输出还是中间记号。</p>
+<p><a href="#foundation"><strong>开始学：① 零基础地基 →</strong></a></p>
+<div id="stage-q0"></div>
+<button class="ghostbtn done-btn" data-stage="0">标记阶段 0 完成</button>
+<p><a href="#stage1">下一阶段：阶段 1 读懂梯形图 ↓</a></p>
+</div>
+
+<div class="stage" id="stage1">
+<h3>阶段 1 · 读懂梯形图</h3>
+<div class="stage-meta"><span>先修：阶段 0</span><span>难度：★★☆☆☆</span><span>去学：①常开常闭 + ②读梯形图</span></div>
+<p><strong>学什么：</strong>常开/常闭触点、串联与并联、自锁与互锁、扫描周期、STL 对照（LD/A/AN/O/ON/=）。</p>
+<p><strong>学完能做什么：</strong>能逐网络读懂启保停，能解释停止按钮为什么画常闭、热继电器为什么画常开。</p>
+<p><a href="#contacts"><strong>开始学：常开与常闭 →</strong></a>　<a href="#ladder-read">② 学会读梯形图 →</a></p>
+<div id="stage-q1"></div>
+<button class="ghostbtn done-btn" data-stage="1">标记阶段 1 完成</button>
+<p><a href="#stage2">下一阶段：阶段 2 指令与定时器 ↓</a></p>
+</div>
+
+<div class="stage" id="stage2">
+<h3>阶段 2 · 指令与定时器</h3>
+<div class="stage-meta"><span>先修：阶段 1</span><span>难度：★★★☆☆</span><span>去学：③指令与功能</span></div>
+<p><strong>学什么：</strong>TON/TOF/TONR、计数器 CTUD、SM 位、中断与子程序、顺序控制、MOV 与移位、直接/间接寻址。</p>
+<p><strong>学完能做什么：</strong>会算延时（分辨率 × PT），能三方面比较三种定时器，看到指令后缀能判断数据类型。</p>
+<p><a href="#instructions"><strong>开始学：③ 指令与功能 →</strong></a></p>
+<div id="stage-q2"></div>
+<button class="ghostbtn done-btn" data-stage="2">标记阶段 2 完成</button>
+<p><a href="#stage3">下一阶段：阶段 3 电机控制套路 ↓</a></p>
+</div>
+
+<div class="stage" id="stage3">
+<h3>阶段 3 · 电机控制套路</h3>
+<div class="stage-meta"><span>先修：阶段 1、2</span><span>难度：★★★☆☆</span><span>去学：⑤电机基础 + 套路库</span></div>
+<p><strong>学什么：</strong>自锁/互锁/热保护的分工、Y-△ 为什么电流转矩都变 1/3、八个可迁移的编程套路模板。</p>
+<p><strong>学完能做什么：</strong>拿到新题目能先认出“这是哪个套路”，再往模板里填地址，而不是从零硬想。</p>
+<p><a href="#motor"><strong>开始学：⑤ 电机控制基础 →</strong></a>　<a href="#patterns">核心套路库 →</a></p>
+<div id="stage-q3"></div>
+<button class="ghostbtn done-btn" data-stage="3">标记阶段 3 完成</button>
+<p><a href="#stage4">下一阶段：阶段 4 编程大题 ↓</a></p>
+</div>
+
+<div class="stage" id="stage4">
+<h3>阶段 4 · 编程大题</h3>
+<div class="stage-meta"><span>先修：阶段 3</span><span>难度：★★★★☆</span><span>去学：⑦编程大题精讲</span></div>
+<p><strong>学什么：</strong>启保停、延时点灯、正反转互锁、Y-△ 降压启动、工作台自动往返；每题拆要求→I/O 表→梯形图→STL→模拟。</p>
+<p><strong>学完能做什么：</strong>两道 20 分大题能默画梯形图、默写 STL、写出四句程序说明，并能预言模拟里下一步哪个灯亮。</p>
+<p><a href="#programming"><strong>开始学：⑦ 编程大题精讲 →</strong></a></p>
+<div id="stage-q4"></div>
+<button class="ghostbtn done-btn" data-stage="4">标记阶段 4 完成</button>
+<p><a href="#stage5">下一阶段：阶段 5 触摸屏上屏 ↓</a></p>
+</div>
+
+<div class="stage" id="stage5">
+<h3>阶段 5 · 触摸屏上屏</h3>
+<div class="stage-meta"><span>先修：阶段 4</span><span>难度：★★★☆☆</span><span>去学：每题触摸屏对应 + ⑧附录</span></div>
+<p><strong>学什么：</strong>屏上按钮写 M 位、灯读 Q 位；启动并联、停止串联常闭；SetBit/ResetBit 事件；练习 2 开始计时释放不 ResetBit 的例外；WinCC 建画面与排查。</p>
+<p><strong>学完能做什么：</strong>任意一道大题都能自己写出触摸屏对应表，并知道不亮不动时先查哪边。</p>
+<p><a href="#appendix"><strong>开始学：⑧ 附录·触摸屏通用操作 →</strong></a></p>
+<div id="stage-q5"></div>
+<button class="ghostbtn done-btn" data-stage="5">标记阶段 5 完成</button>
+<p><a href="#stage6">下一阶段：阶段 6 刷题验收 ↓</a></p>
+</div>
+
+<div class="stage" id="stage6">
+<h3>阶段 6 · 刷题验收</h3>
+<div class="stage-meta"><span>先修：阶段 0–5</span><span>难度：★★★★☆ 综合</span><span>去学：⑥逐题精讲 + 精华自测 + ⑨速记</span></div>
+<p><strong>学什么：</strong>42 道选择 + 16 道判断点选判分、8 道问答理解版/背诵版、精华自测混合卷、考前速记与自测清单。</p>
+<p><strong>学完能做什么：</strong>知道自己哪章薄弱、回哪节补；速记页数字公式背死，清单全部打勾就可以上考场。</p>
+<p><a href="#quiz"><strong>开始刷：⑥ 逐题精讲 →</strong></a>　<a href="#essence-quiz">精华自测 →</a>　<a href="#cram">⑨ 考前速记 →</a></p>
+<div id="stage-q6"></div>
+<button class="ghostbtn done-btn" data-stage="6">标记阶段 6 完成</button>
+<p><a href="#essence">回到精华总览，再对照 10 条结论自查一遍 ↑</a></p>
+</div>
+</section>
+
+<section id="how">
+<div class="sec-head"><span class="sec-num">0</span><h2>怎么用这页复习</h2></div>
+<p class="sec-sub">不用一口气读完。按顺序走，每节学完做一下里面的小自测，错了就回头看那一小节。</p>
+<div class="card">
+<ol>
+<li><strong>先补地基（①②）</strong>：PLC 是什么、地址怎么读、常开常闭、扫描周期、梯形图怎么读。这几样不懂，后面全是背天书；懂了，后面大多是顺水推舟。</li>
+<li><strong>再过指令与硬件（③④⑤）</strong>：定时器、SM 位、MOV、移位这些是选择题的高频考点，对比表多看两遍。</li>
+<li><strong>逐题精讲（⑥）先自己选、再看解析</strong>：每道题都先点你的答案，页面立刻判对错并讲清其他选项为什么错。猜对的也看一眼解析，确认是真懂。</li>
+<li><strong>编程大题（⑦）动手点模拟</strong>：点启动、停止、限位，看触点和线圈怎么变。能自己预言“下一步哪个灯亮”，这道大题就拿下了。</li>
+<li><strong>最后用速记页（⑨）收尾</strong>：公式、易混表、自测清单，考前一晚只看这一节加错题。</li>
+</ol>
+<div class="callout c-rose"><p><span class="t">一个小约定：</span>文中 <code>I0.0</code>、<code>Q0.0</code> 这类是 PLC 的地址；“= 1”表示通电/为真，“= 0”表示断电/为假。梯形图里绿色的触点表示此刻是<strong>导通</strong>的（模拟时可以对照看）。</p></div>
+</div>
+</section>
+
+<section id="foundation">
+<div class="sec-head"><span class="sec-num">1</span><h2>零基础地基</h2></div>
+<p class="sec-sub">这一节把后面所有题的地基打好：PLC 在干什么、地址怎么读、触点为什么那样画、扫描周期是怎么回事。</p>
+<div class="beginner"><b>新手先看这个：</b>先只记一条主线——输入进来、程序判断、输出驱动；地址和触点都是为这条主线服务的。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li>地址三段读：<strong>区 + 字节号 . 位号</strong>，I 输入、Q 输出、M 中间记号、V 变量、SM 特殊、S 顺序、T 定时、C 计数。</li><li><strong>常开见 1 就通、常闭见 0 就通</strong>；停止按钮画常闭、热继电器画常开，靠“平时地址是几”推出来。</li><li>扫描周期三阶段：<strong>输入采样 → 程序执行 → 输出刷新</strong>，响应滞后由此而来。</li><li>字节 8 位、字 16 位、双字 32 位；REAL 占 4 字节；INT 范围 −32768～32767。</li></ul></div>
+
+
+<h3>PLC 到底是什么</h3>
+<div class="card">
+<p>把 PLC 想成一个<strong>特别听话、反应极快的“值班员”</strong>。外面接了很多开关和按钮（输入），它按你写好的程序判断“现在该让谁通电”，再去控制接触器、指示灯这些东西（输出）。它一秒钟把这个判断重复成千上万遍，所以看起来是“实时”的。</p>
+<div class="formula">输入（按钮 / 开关 / 传感器） → 程序（你写的逻辑） → 输出（接触器 / 灯 / 电磁阀）</div>
+<p>举个最日常的例子：按下启动按钮（输入 <code>I0.0</code> 变 1）→ 程序判断“该转了” → 输出 <code>Q0.0</code> 变 1，接触器吸合，电机转起来。后面所有练习都是这个套路，只是判断规则越来越丰富（要延时、要互锁、要自动换向……）。</p>
+<div class="callout c-amber"><p><span class="t">注意：</span>PLC 的输出端子<strong>不能直接接三相电动机的主电路</strong>（判断题考过）。输出点驱动的是接触器的线圈，由接触器的主触点去接通电机的大电流。就像你用手指按开关，而不是用手指去扛电流。</p></div>
+</div>
+
+<h3 id="addr">地址怎么读：I0.0 是什么意思</h3>
+<div class="card">
+<p>地址像门牌号，分三段读：<strong>区 + 字节号 . 位号</strong>。</p>
+<div class="formula">I 0 . 0　＝　输入区　第 0 号字节　第 0 位</div>
+<p>一个字节有 8 位，位号从 0 到 7。所以 <code>I0.0</code>～<code>I0.7</code> 是第一个字节的 8 个输入点，<code>I1.0</code> 开始是下一个字节。选择题问“I0.3 中的 0 和 3 分别表示什么”，答案就是<strong>字节地址为 0、位号为 3</strong>。</p>
+<p>最前面的字母是“区”，告诉你这块存储器是干什么的。这是问答题的常客，先用大白话记住，再看背诵版：</p>
+<div class="grid2">
+<div class="mini"><span class="big">I 区</span><p><strong>输入映像寄存器。</strong>外部按钮、开关的状态先被抄到这里，程序读的是这份“复印件”。</p></div>
+<div class="mini"><span class="big">Q 区</span><p><strong>输出映像寄存器。</strong>程序算出的结果先写在这里，刷新时统一送到输出模块驱动负载。</p></div>
+<div class="mini"><span class="big">M 区</span><p><strong>位存储器</strong>，相当于中间继电器。存放中间状态和标志位，比如“正在运行”这个记号 <code>M0.0</code>。</p></div>
+<div class="mini"><span class="big">V 区</span><p><strong>变量存储器。</strong>存放数据、运算参数，以及需要断电保持的数据，是容量最大的一块。</p></div>
+<div class="mini"><span class="big">SM 区</span><p><strong>特殊存储器。</strong>PLC 自己维护的状态：运行标志、首次扫描、时钟脉冲等，如 <code>SM0.1</code>、<code>SM0.5</code>。</p></div>
+<div class="mini"><span class="big">S 区</span><p><strong>顺序控制继电器</strong>，用于顺序控制（步进控制），配合 LSCR / SCRT / SCRE 指令。</p></div>
+<div class="mini"><span class="big">T 区</span><p><strong>定时器。</strong><code>T37</code> 既有当前值（一个字），也有一个位状态（到时了没有）。</p></div>
+<div class="mini"><span class="big">C 区</span><p><strong>计数器</strong>，记录输入脉冲的个数，如双向计数器 CTUD。</p></div>
+</div>
+</div>
+
+<h3 id="data">位、字节、字、双字：数据有多“大”</h3>
+<div class="card">
+<div class="tbl-wrap"><table>
+<tr><th>单位</th><th>长度</th><th>能表示什么</th><th>例子</th></tr>
+<tr><td>位 bit</td><td>1 位</td><td>只有 0 / 1 两种状态</td><td><code>I0.0</code>、<code>Q0.0</code>、<code>M0.0</code></td></tr>
+<tr><td>字节 BYTE</td><td>8 位</td><td>0～255</td><td><code>VB100</code>、<code>SMB34</code></td></tr>
+<tr><td>字 WORD</td><td>16 位（2 字节）</td><td>INT 整数 −32768～32767</td><td><code>VW100</code>、<code>MW10</code></td></tr>
+<tr><td>双字 DWORD</td><td>32 位（4 字节）</td><td>更大的整数；REAL 实数也占 4 字节</td><td><code>VD200</code></td></tr>
+</table></div>
+<ul>
+<li><strong>双字 = 32 位</strong>，<strong>REAL（实数）占 4 个字节</strong>，这两道选择题背死。</li>
+<li><strong>INT 范围 −32768～32767</strong>：16 位里 1 位是符号，所以正数最大 32767。选项里的 0～65535 是无符号数，别选。</li>
+<li><strong>VW100 由 V100 和 V101 组成，V100 是高字节</strong>（地址小的那个是高位）。记法：写在前面的字节“地位高”。</li>
+</ul>
+<div class="callout c-blue"><p><span class="t">自测一下：</span>一个字占几个字节？VW100 的低字节是哪个？（答案：2 个字节；V101。答对了继续往下。）</p></div>
+</div>
+
+<h3 id="contacts">常开触点与常闭触点（本页最重要的一节）</h3>
+<div class="card">
+<p>梯形图里的触点，本质是程序在问一句话：<strong>“这个地址现在是 1 吗？”</strong></p>
+<ul>
+<li><strong>常开触点</strong>（两条竖线 <code>┤ ├</code>）：地址 = 1 时导通，= 0 时断开。问的是“是 1 吗？是就通”。</li>
+<li><strong>常闭触点</strong>（带斜杠 <code>┤/├</code>）：地址 = 0 时导通，= 1 时断开。问的是“是 0 吗？是就通”，相当于取反。</li>
+</ul>
+<p>点一点下面这个小演示，把 I0.0 在 0 和 1 之间切换，看两种触点谁导通：</p>
+<div class="sim" style="margin-top:10px">
+<div class="sim-btns"><button class="sbtn toggle" id="contactToggle">I0.0 = 0（点我切换）</button></div>
+<div class="lamps">
+<span class="lamp" id="lampNO"><span class="dot"></span>常开触点：断开</span>
+<span class="lamp" id="lampNC"><span class="dot"></span>常闭触点：导通</span>
+</div>
+<p style="margin:0;font-size:15.5px;color:var(--muted)">记住一句话：<strong>常开“见 1 就通”，常闭“见 0 就通”</strong>。它俩永远一通一断。</p>
+</div>
+<h4>最大的坑：实物怎么接 ≠ 梯形图怎么画</h4>
+<p>初学者最容易在这里栽跟头。关键是分清两件事：<strong>实物触点接进 PLC 后，平时让地址是 0 还是 1</strong>；然后再决定梯形图里画常开还是常闭，才能得到想要的动作。</p>
+<div class="tbl-wrap"><table>
+<tr><th>元件</th><th>实物接法</th><th>平时地址</th><th>按下/动作时</th><th>梯形图画法</th><th>为什么</th></tr>
+<tr><td>启动按钮 SB1</td><td>常开触点接入</td><td><code>I0.0=0</code></td><td>按下 = 1</td><td><strong>常开触点</strong></td><td>按下才通，正好启动</td></tr>
+<tr><td>停止按钮 SB2</td><td>常开触点接入</td><td><code>I0.1=0</code></td><td>按下 = 1</td><td><strong>常闭触点</strong></td><td>平时 =0 常闭导通；按下 =1 常闭断开，电路被切断 → 停止</td></tr>
+<tr><td>热继电器 FR</td><td>常闭触点接入</td><td><code>I0.2=1</code>（正常）</td><td>过载动作 = 0</td><td><strong>常开触点</strong></td><td>正常 =1 常开通；过载 =0 常开断开 → 停机保护</td></tr>
+</table></div>
+<div class="callout c-rose"><p><span class="t">口诀：</span>先想“平时地址是几”，再想“我要它平时通还是断”。停止按钮平时要让电路通着、按下才断，所以用“见 0 就通”的常闭；热继电器平时地址是 1、要让电路通着，所以用“见 1 就通”的常开。后面每道大题都用这个道理。</p></div>
+</div>
+
+<h3 id="scan">扫描周期：PLC 一圈一圈地干活</h3>
+<div class="card">
+<p>PLC 不是“随时盯着”按钮的，它像值班员一样<strong>一圈一圈巡逻</strong>：每一圈（一个扫描周期）固定做三件事，顺序绝不能乱。点下面的按钮一步步看：</p>
+<div class="stepper" id="scanSteps">
+<button data-step="0" class="active">① 输入采样</button>
+<button data-step="1">② 程序执行</button>
+<button data-step="2">③ 输出刷新</button>
+</div>
+<div class="sim-msg" id="scanMsg"></div>
+<ul>
+<li><strong>响应为什么会滞后？</strong>输入信号的变化只能等下一个周期的采样阶段才被读入，输出结果也只能等刷新阶段才送出去，再加上扫描本身花的时间，就形成了输入、输出响应滞后。这是问答题的必答点。</li>
+<li><strong>输入信号要持续得比一个扫描周期长</strong>，才能保证被采样到；太短的脉冲可能正好“躲过”采样（判断题考过）。</li>
+<li><strong>扫描周期与程序长短有关</strong>：程序越长，一圈走得越久。说“只与 CPU 型号有关”是错的。</li>
+<li>想绕过这个节奏？有<strong>立即输入/立即输出指令</strong>，不受扫描周期限制、直接读写 I/O 点（③里细讲）。但它只能减小滞后，不能“完全消除”。</li>
+</ul>
+</div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">停止按钮 SB2 常开接入（平时 I0.1=0），梯形图里应该画？</div><div class="mini-opts"><button class="mini-opt">常开触点</button><button class="mini-opt" data-ok="1">常闭触点</button><button class="mini-opt">线圈</button><button class="mini-opt">不用画</button></div><div class="mini-explain">平时要让电路通着、按下（=1）才断，所以用“见 0 就通”的常闭触点 AN I0.1。</div></div><div class="mini-q"><div class="qtext">扫描周期三阶段的正确顺序是？</div><div class="mini-opts"><button class="mini-opt">程序执行→输入采样→输出刷新</button><button class="mini-opt">输入采样→输出刷新→程序执行</button><button class="mini-opt" data-ok="1">输入采样→程序执行→输出刷新</button><button class="mini-opt">输出刷新→输入采样→程序执行</button></div><div class="mini-explain">先采样抄输入，再执行算结果，最后刷新送输出。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li><strong>常开常闭画反</strong>：不要凭“按钮是常开就画常开”——先想平时地址是 0 还是 1，再想平时要通还是断。</li><li><strong>停止按钮接法记反</strong>：本页约定 SB2 常开接入、梯形图画常闭；若实物改成常闭接入，画法也要跟着改，道理不变。</li><li>把 I 区当成“按钮本身”：程序读的是采样抄进来的映像，采样之后按钮再变也要等下一圈。</li></ul></div>
+</section>
+<section id="ladder-read">
+<div class="sec-head"><span class="sec-num">2</span><h2>学会读梯形图</h2></div>
+<p class="sec-sub">梯形图就是把电路画成梯子：左边一根母线像电源，一行是一个“网络”，电流从左往右走，线圈在最右边。</p>
+<div class="beginner"><b>新手先看这个：</b>读图只用两句话：串联看“全部”，并联看“任意一条”；从左往右一条路一条路看。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li><strong>串联=与、并联=或</strong>，线圈在最右，结果写进线圈地址。</li><li><strong>自锁</strong>：线圈自己的常开触点并联在启动旁，松手不停。</li><li><strong>互锁</strong>：在对方支路串自己的常闭触点，防两个接触器同时吸合短路。</li><li>STL：<strong>A 串联常开、AN 串联常闭、O 并联常开、ON 并联常闭</strong>，= 输出线圈。</li><li><strong>双线圈以最后一次运算为准</strong>，所以一个线圈只写一次。</li></ul></div>
+
+<div class="card">
+<ul>
+<li><strong>串联 = “与”</strong>：触点一个接一个排在同一条路上，<strong>全部导通</strong>线圈才得电。少一个通都不行。</li>
+<li><strong>并联 = “或”</strong>：几条路上下并排，<strong>任意一条</strong>导通线圈就得电。</li>
+<li><strong>线圈在最右</strong>：左边所有条件算完，结果写进线圈的地址（如 <code>Q0.0</code>）。</li>
+<li>读图口诀：<strong>从左往右，一条路一条路看；串联看“全”，并联看“任一”</strong>。</li>
+</ul>
+<div id="ladder-demo"></div>
+<p>上面这个网络读作：<code>I0.0</code> 或 <code>Q0.0</code> 导通，<strong>并且</strong> <code>I0.1</code> 的常闭触点导通（即没按停止），则线圈 <code>Q0.0</code> 得电。这就是大名鼎鼎的<strong>启保停</strong>，⑦里会动手模拟。</p>
+<h4>自锁：自己给自己续命</h4>
+<p>启动按钮是按一下就松开的，松开后 <code>I0.0</code> 变回 0，线圈岂不是立刻断电？诀窍是把线圈自己的常开触点 <code>Q0.0</code> 并联在启动按钮旁边：线圈一得电，这个触点就闭合，形成一条“自己供自己”的路，松手也不断。这叫<strong>自锁（自保持）</strong>，作用是“松开启动按钮后电路仍保持通电”（选择题原题）。想停，就按停止按钮把整条路切断。</p>
+<h4>互锁：你通电，我就别想通电</h4>
+<p>正转和反转两个接触器如果同时吸合，三相电源会相间短路。办法是<strong>在对方的支路里串入自己的常闭触点</strong>：正转 <code>Q0.0</code> 一得电，反转支路里的常闭触点 <code>AN Q0.0</code> 就断开，反转怎么按都起不来。这叫<strong>互锁</strong>，目的是防止两个接触器同时吸合造成电源短路。</p>
+<h4>双线圈：同一个线圈写两次，听最后一次的</h4>
+<p>同一程序里 <code>Q0.0</code> 的线圈出现两次，PLC 不报错、也不“相或/相与”，而是<strong>以最后一次运算结果为准</strong>——因为它就是按顺序往 <code>Q0.0</code> 里写值，后写的把先写的盖掉。所以写程序时一个线圈只写一次，想合并条件就用并联支路。</p>
+</div>
+
+<h3 id="stl">语句表（STL）对照：梯形图的文字版</h3>
+<div class="card">
+<p>梯形图和语句表是同一程序的两种写法，考试两边都可能考。核心指令先认全：</p>
+<div class="tbl-wrap"><table>
+<tr><th>指令</th><th>含义</th><th>梯形图样子</th><th>记忆法</th></tr>
+<tr><td><code>LD</code></td><td>装载常开触点（一条逻辑的开头）</td><td>第一个常开触点</td><td>LoaD，先“拿起”第一个条件</td></tr>
+<tr><td><code>LDN</code></td><td>装载常闭触点</td><td>第一个常闭触点</td><td>LD + Not</td></tr>
+<tr><td><code>A</code></td><td><strong>串联</strong>常开触点（与）</td><td>后面串一个常开</td><td>And，要“并且”</td></tr>
+<tr><td><code>AN</code></td><td><strong>串联</strong>常闭触点</td><td>后面串一个常闭</td><td>And Not</td></tr>
+<tr><td><code>O</code></td><td><strong>并联</strong>常开触点（或）</td><td>下面并一条常开</td><td>Or，“或者”</td></tr>
+<tr><td><code>ON</code></td><td><strong>并联</strong>常闭触点</td><td>下面并一条常闭</td><td>Or Not</td></tr>
+<tr><td><code>=</code></td><td>输出线圈</td><td>最右边的线圈</td><td>把结果“等于”给它</td></tr>
+</table></div>
+<p>选择题最爱问：<code>A</code> 是<strong>串联常开</strong>，<code>O</code> 是<strong>并联常开</strong>。记混了就想英文：<strong>A = And（串），O = Or（并）</strong>。</p>
+<p>把上面的启保停翻译成语句表，就是：</p>
+<pre>LD  I0.0     // 按启动？
+O   Q0.0     // 或者已经自锁了？
+AN  I0.1     // 并且没按停止
+=   Q0.0     // 那就让 Q0.0 得电</pre>
+<h4>另外几个要认的指令</h4>
+<ul>
+<li><strong>S（置位）/ R（复位）</strong>：<code>S</code> 把位元件置 1 后<strong>一直保持</strong>，直到 <code>R</code> 把它复位。不会每个周期自动复位，也能用于 Q 区。像按下去就卡住的开关。</li>
+<li><strong>EU（上升沿）</strong>：信号由 OFF 变 ON 的那一瞬间，产生<strong>一个扫描周期</strong>的脉冲。只在“刚接通”的那一拍有效，适合做“按一次只触发一次”。</li>
+<li><strong>立即指令</strong>（如立即输出 <code>=I</code>）：不受扫描周期限制，<strong>立即</strong>刷新输出模块 / 直接读写 I/O 点。注意：它减小滞后，但不能完全消除滞后；也不是只有晶体管输出才能用，更不是只能在中断里用。</li>
+</ul>
+<div class="ext"><p><span class="badge-ext">延伸 · 学新知识</span><span class="t">边沿 EU/ED 用在哪、S/R 与自锁怎么选</span></p>
+<p><strong>EU/ED 的场景：</strong>“按一次只触发一次”就用 EU——比如按一次按钮切换一种模式、传感器每来一件产品只计数一次；不用边沿的话，按钮按住不放的每个扫描周期都会重复触发。“松开时才动作”用 ED，如松开按钮才记录一次。</p>
+<p><strong>S/R 与自锁的取舍：</strong>两者都能保持状态。自锁把条件写在一个网络里，一眼看清“谁启动、谁停止”，适合启保停这类单点控制；S/R 可以在多个不同网络里分别置位和复位，适合“多处启动、多处停止”或顺序控制里跨步保持。代价是 S/R 的状态来源分散，排查时要全程序找谁置了位、谁复了位。初学阶段优先自锁，逻辑复杂了再用 S/R。</p></div>
+<div class="callout c-teal"><p><span class="t">读图自测：</span><code>LD I0.2 / O Q0.1 / AN I0.1 / AN I0.3 / AN Q0.0 / = Q0.1</code>——先自己读一遍：I0.2 或 Q0.1 自锁，并且没按停止 I0.1、没压后端限位 I0.3、正转 Q0.0 没吸合，则 Q0.1 得电。这正是工作台后退的网络，⑦会再见。</p></div>
+</div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">同一程序里 Q0.0 线圈写了两次，最终状态听谁的？</div><div class="mini-opts"><button class="mini-opt">两次相“或”</button><button class="mini-opt">两次相“与”</button><button class="mini-opt" data-ok="1">最后一次运算结果</button><button class="mini-opt">程序报错不能运行</button></div><div class="mini-explain">PLC 按顺序往 Q0.0 写值，后写的盖掉先写的。想合并条件用并联支路，不要写双线圈。</div></div><div class="mini-q"><div class="qtext">指令“O”表示什么？</div><div class="mini-opts"><button class="mini-opt">串联常开</button><button class="mini-opt" data-ok="1">并联常开</button><button class="mini-opt">串联常闭</button><button class="mini-opt">输出线圈</button></div><div class="mini-explain">O=Or 并联；A=And 串联。带 N 的是常闭版本。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li><strong>双线圈</strong>：以为两处条件会“或”起来，其实只有最后一处生效，前面那处等于白写。</li><li>自锁触点画成常闭：线圈一得电就把自己断开，接触器快速抖动。</li><li>互锁串错对象：正转支路要串<strong>反转的</strong>常闭（AN Q0.1），串自己的常闭等于永远起不来。</li></ul></div>
+</section>
+<section id="instructions">
+<div class="sec-head"><span class="sec-num">3</span><h2>指令与功能</h2></div>
+<p class="sec-sub">选择题、判断题、问答题的“重灾区”都在这里：定时器、SM 位、中断、子程序、数据传送、寻址。逐个攻克。</p>
+<div class="beginner"><b>新手先看这个：</b>这一章先抓定时器公式和 SM 三个位，其余指令“看名字猜含义”就能对大半。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li><strong>延时 = 分辨率 × PT</strong>；TON 断电清零、TOF 断电计时、TONR 记账靠 R 清零。</li><li><strong>SM0.0 始终 ON、SM0.1 首次扫描、SM0.5 是 1s 脉冲</strong>；SMB34 定时中断 0。</li><li>中断由<strong>事件触发</strong>，子程序由 <strong>CALL 调用、RET 返回</strong>。</li><li>MOV 后缀即类型（B/W/DW/R），移位 SH 丢弃、RO 循环，L 左 R 右。</li><li>间接寻址：&amp; 取地址存指针，<strong>* 访问指针所指单元</strong>。</li></ul></div>
+
+
+<h3 id="timer">定时器 TON / TOF / TONR：三种“闹钟”</h3>
+<div class="card">
+<p>先记住一个公式，所有延时计算都靠它：</p>
+<div class="formula">延时时间 ＝ 分辨率 × 设定值 PT</div>
+<ul>
+<li><code>T37</code> 分辨率 100ms，PT = 50 → 100ms × 50 = <strong>5s</strong>（大题就用这个）。</li>
+<li>分辨率 10ms，PT = 100 → 10ms × 100 = <strong>1s</strong>（选择题原题）。</li>
+<li>所以“PT 可以直接按秒设定、与分辨率无关”是<strong>错</strong>的——PT 只是“数多少下”，每下多长由分辨率决定。</li>
+</ul>
+<p>动手算一算：选分辨率、填 PT，看看延时是多少；再反过来想想，想要 3 秒该填多少。</p>
+<div class="sim" style="margin-top:10px">
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<label>分辨率 <select id="timerRes"><option value="1">1ms</option><option value="10">10ms</option><option value="100" selected>100ms</option></select></label>
+<label>设定值 PT <input type="number" id="timerPT" value="50" min="0" max="32767" style="width:110px"></label>
+<strong id="timerOut" style="font-size:18px;color:var(--rose-deep)"></strong>
+</div>
+</div>
+<p>三种定时器的区别，问答题要求从<strong>计时条件、输出动作、复位方式</strong>三方面比较，这张表就是答案骨架：</p>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>TON 接通延时</th><th>TOF 断开延时</th><th>TONR 保持型接通延时</th></tr>
+<tr><td><strong>大白话</strong></td><td>通电后等一会儿才动作</td><td>断电后等一会儿才放手</td><td>通电时间可以累积记账</td></tr>
+<tr><td><strong>计时条件</strong></td><td>IN 为 ON 时开始计时</td><td>IN 由 ON 变 OFF 时开始计时</td><td>IN 为 ON 时累计计时</td></tr>
+<tr><td><strong>输出动作</strong></td><td>当前值到 PT 时输出位变 ON</td><td>IN 为 ON 时输出立即 ON；计时到 PT 后变 OFF</td><td>累计到 PT 时输出位变 ON</td></tr>
+<tr><td><strong>复位方式</strong></td><td>IN 变 OFF 自动复位、当前值清零，<strong>无记忆</strong></td><td>IN 重新 ON 时输出 ON、当前值清零</td><td>IN 断开后当前值<strong>保持（有记忆）</strong>，必须用复位指令 R 清零</td></tr>
+</table></div>
+<div class="callout c-amber"><p><span class="t">易错：</span>TON 的 IN 端由 ON 变 OFF，当前值<strong>自动清零</strong>（判断题√）。想“暂停计时、回来接着数”，要用 TONR；TON 做不到，一断就从头来。</p></div>
+</div>
+
+<h3>计数器 CTUD</h3>
+<div class="card">
+<p><code>CTUD</code> 是<strong>双向（加/减）计数器</strong>：一个输入让它加一，另一个输入让它减一，当前值和设定值比较后输出动作。记住名字里的 <strong>U = Up（加）、D = Down（减）</strong>就不会错。判断题“CTUD 是双向计数器”是对的。</p>
+</div>
+<div class="ext"><p><span class="badge-ext">延伸 · 学新知识</span><span class="t">计数器 CTUD 的典型用法</span></p>
+<p>考试只要求认出它是双向计数器；实际用起来最常见的场景是<strong>数产品</strong>：光电开关每检测到一件产品给加计数端一个脉冲，数够设定值（如一箱 24 件）计数器位变 1，触发推箱/报警，再用复位端清零开始下一箱。需要“进一个加一、出一个减一”的库存/车位计数，就同时用加、减两个端。注意两点：脉冲要持续得比一个扫描周期长才不会漏数；计数到设定值后要想好谁来复位，否则会一直保持动作状态。</p></div>
+
+<h3 id="sm">特殊存储器 SM：PLC 的“小广播”</h3>
+<div class="card">
+<p>SM 区是 PLC 自己维护的状态位，你只读不写（大多如此）。考试就盯着这几个：</p>
+<div class="tbl-wrap"><table>
+<tr><th>地址</th><th>功能</th><th>什么时候用</th></tr>
+<tr><td><code>SM0.0</code></td><td>运行期间<strong>始终为 ON</strong></td><td>需要一个“永远通”的条件时当常开用</td></tr>
+<tr><td><code>SM0.1</code></td><td><strong>首次扫描为 ON，只保持一个扫描周期</strong></td><td>上电初始化：只在开机第一圈做一次的事</td></tr>
+<tr><td><code>SM0.4</code></td><td>周期 1 分钟的时钟脉冲（30s ON / 30s OFF）</td><td>分钟级闪烁、计时</td></tr>
+<tr><td><code>SM0.5</code></td><td><strong>周期 1s 的时钟脉冲</strong>（0.5s ON / 0.5s OFF）</td><td>指示灯每秒闪一次</td></tr>
+<tr><td><code>SMB34</code></td><td>设定<strong>定时中断 0</strong> 的定时时间</td><td>每隔固定时间自动执行一段程序</td></tr>
+<tr><td><code>SMB35</code></td><td>设定定时中断 1 的定时时间</td><td>同上，第二个定时中断</td></tr>
+</table></div>
+<div class="callout c-rose"><p><span class="t">防混口诀：</span>0.0 永远亮，0.1 只亮第一下，0.5 一秒闪一下；定时中断 0 配 SMB34（“0 配 34、1 配 35”，顺序对齐记）。</p></div>
+</div>
+
+<h3 id="interrupt">中断：由事件触发，不请自来</h3>
+<div class="card">
+<p>普通程序是主程序一圈圈执行的；<strong>中断服务程序不一样，它由中断事件触发执行</strong>——事件一发生，PLC 暂停手头的事，先去处理中断，处理完再回来。就像你写作业时门铃响了，先去开门。</p>
+<ul>
+<li>中断<strong>不是</strong>由主程序用 CALL 调用的（那是子程序），判断题和选择题都考过这个坑。</li>
+<li>它也<strong>不是</strong>每个扫描周期执行一次，更不是整个程序只执行一次——事件来几次，执行几次。</li>
+<li>定时中断就是一种：用 <code>SMB34</code> 设定间隔时间，到点自动触发。</li>
+</ul>
+</div>
+
+<h3 id="sub">子程序：把重复的活儿打包</h3>
+<div class="card">
+<p>子程序像一个<strong>工具包</strong>：把多次使用、或功能独立复杂的程序段写成子程序，主程序需要时用 <code>CALL</code> 调用，子程序用 <code>RET</code> 返回。好处是缩短程序、减少重复、结构清晰、便于调试修改，实现模块化。</p>
+<p>注意事项（问答题要答全）：</p>
+<ol>
+<li>子程序必须用 <code>CALL</code> 调用、<code>RET</code> 返回，不能单独执行；</li>
+<li>可以<strong>多次调用</strong>，也可以嵌套调用，但嵌套层数不宜过多（“一个子程序只能被调用一次”是错的）；</li>
+<li>子程序内可用局部变量 L，调用时分配、返回时释放，<strong>不能用局部变量保存需要保持的数据</strong>；</li>
+<li>注意调用条件，避免意外的重复执行。</li>
+</ol>
+<div class="ext"><p><span class="badge-ext">延伸 · 学新知识</span><span class="t">子程序和中断，什么时候用哪个</span></p>
+<p>判断标准是<strong>谁决定执行时机</strong>：时机由你的程序流程决定（走到这一步就调用）→ 子程序，如“每台电机都要走一遍的启动检查”打包成子程序多次调用；时机由外部事件决定、等不及下一圈扫描（急停信号、高速脉冲、定时到点）→ 中断。中断里只做短小紧急的事，处理完尽快返回，否则会拖慢主程序扫描。</p></div>
+</div>
+
+<h3 id="seq">顺序控制：一步一步走</h3>
+<div class="card">
+<p>有些机器的动作是严格按步骤来的（比如自动售货机、交通灯），这时用<strong>顺序控制继电器指令</strong>，由三条组成：</p>
+<div class="formula">LSCR（装载顺序控制继电器） · SCRT（顺序控制转移） · SCRE（顺序控制结束）</div>
+<p>记法：<strong>L</strong>oad 开始一步、<strong>T</strong>ransfer 转到下一步、<strong>E</strong>nd 结束。选项里的 LD/A/O 是基本逻辑指令，S/R/= 是置位复位，FOR/NEXT 是循环，CALL/RET 是子程序，都不是它。</p>
+</div>
+
+<h3 id="mov">数据传送与移位：看后缀识指令</h3>
+<div class="card">
+<p>传送指令的后缀就是数据类型，对上号就不会错：</p>
+<div class="tbl-wrap"><table>
+<tr><th>指令</th><th>传送什么</th><th>长度</th></tr>
+<tr><td><code>MOV_B</code></td><td>字节 Byte</td><td>8 位</td></tr>
+<tr><td><code>MOV_W</code></td><td>字 Word</td><td>16 位</td></tr>
+<tr><td><code>MOV_DW</code></td><td>双字 Double Word</td><td>32 位</td></tr>
+<tr><td><code>MOV_R</code></td><td>实数 Real</td><td>4 字节</td></tr>
+</table></div>
+<p>选择题：“将一个 16 位数据传送到目标地址”→ 16 位是字 → <code>MOV_W</code>。先把位数翻译成类型，再选指令。</p>
+<p>移位指令看两个字母：<strong>SH = Shift（移位，移出去的就丢了），RO = Rotate（循环移位，移出去的绕回来）；L = Left 左，R = Right 右；后缀 _B 是字节。</strong></p>
+<div class="tbl-wrap"><table>
+<tr><th>指令</th><th>含义</th></tr>
+<tr><td><code>SHL_B</code></td><td>字节左移</td></tr>
+<tr><td><code>SHR_B</code></td><td>字节右移</td></tr>
+<tr><td><code>ROL_B</code></td><td><strong>循环左移</strong>字节（选择题原题）</td></tr>
+<tr><td><code>ROR_B</code></td><td>循环右移字节</td></tr>
+</table></div>
+</div>
+
+<h3 id="addressing">直接寻址与间接寻址</h3>
+<div class="card">
+<p><strong>直接寻址</strong>：指令里直接写明操作数的地址，固定不变。就像写信直接写门牌号。</p>
+<pre>LD  I0.0        // 直接给出 I0.0
+MOVW VW100, MW10</pre>
+<p><strong>间接寻址</strong>：先把操作数的地址存进一个“指针”里，指令里写指针，再用 <code>*</code> 访问指针所指单元的内容。就像纸条上写着“去问前台”，前台告诉你房间号——换一张纸条，就能去不同的房间。</p>
+<pre>MOVD &amp;VB100, VD200   // 把 V100 的地址送入 VD200 作指针（&amp; 是取地址）
+MOVB *VD200, VB300    // 用 * 访问指针所指的 V100 中的数据</pre>
+<ul>
+<li>改变指针里的地址，就能访问不同的存储单元，特别适合<strong>循环处理成批数据</strong>。</li>
+<li>判断题“采用间接寻址时，通过指针（*）访问指针所指单元中的数据”是对的。</li>
+</ul>
+</div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">T37 分辨率 100ms，想延时 3 秒，PT 填多少？</div><div class="mini-opts"><button class="mini-opt">3</button><button class="mini-opt" data-ok="1">30</button><button class="mini-opt">300</button><button class="mini-opt">3000</button></div><div class="mini-explain">PT = 延时 ÷ 分辨率 = 3000ms ÷ 100ms = 30。PT 不是秒数。</div></div><div class="mini-q"><div class="qtext">想让计时中途暂停、回来接着累计，用哪种定时器？</div><div class="mini-opts"><button class="mini-opt">TON</button><button class="mini-opt">TOF</button><button class="mini-opt" data-ok="1">TONR</button><button class="mini-opt">都可以</button></div><div class="mini-explain">TONR 有记忆，IN 断开当前值保持；TON 一断就清零。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li><strong>把 PT 当秒数</strong>：PT=50 不是 50 秒，要乘分辨率；换分辨率必须重算 PT。</li><li>把中断当子程序：中断不请自来、由事件触发；CALL 调的是子程序。</li><li>SM0.1 当常开用：它只在开机第一圈为 ON，拿它当运行条件第二圈就断了。</li></ul></div>
+</section>
+<section id="hardware">
+<div class="sec-head"><span class="sec-num">4</span><h2>硬件与通信速记</h2></div>
+<p class="sec-sub">这一节全是“认名字”的题，不用推导，认准了就是送分。</p>
+<div class="beginner"><b>新手先看这个：</b>这一章不用理解原理，把“名字—特征”配对背准就是送分。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li><strong>SR = 继电器输出</strong>（交直流都能、频率低）；晶体管输出只能直流、速度快。</li><li>本体集成<strong>以太网 RJ45</strong> 下载；RS485 要加 <strong>SB CM01</strong>；Modbus RTU 用 RS485。</li><li>EM AM06、EM AE04 都是 <strong>4 路模拟量输入</strong>。</li><li>语言 LAD/STL/FBD；软件 STEP 7-Micro/WIN SMART；主程序 OB1；断电保持区在系统块设。</li></ul></div>
+
+<div class="card">
+<h4 style="margin-top:0">CPU 型号怎么读：SR = 继电器输出</h4>
+<p><code>CPU SR40</code>、<code>SR20</code> 里的 <strong>SR 表示继电器输出</strong>（数字是 I/O 点数规模）。继电器输出像一个个小开关触点，<strong>交流、直流负载都能驱动</strong>，但开关频率较低（机械动作，快不了）。</p>
+<p>另一种是<strong>晶体管输出</strong>：速度快、寿命长，但<strong>只能驱动直流负载</strong>——“晶体管输出既能驱动交流也能驱动直流”是错的。</p>
+<h4>结构：整体式（紧凑型）</h4>
+<p>S7-200 SMART 在结构上属于<strong>整体式（紧凑型）</strong>：CPU、电源、I/O 都集成在一个机身里，需要时再外加扩展模块。不是模块式、机架式、分布式。</p>
+<h4>通信接口：本体以太网，RS485 要加信号板</h4>
+<div class="tbl-wrap"><table>
+<tr><th>接口</th><th>情况</th><th>用途</th></tr>
+<tr><td>以太网（RJ45）</td><td>CPU 本体<strong>集成</strong>，网线直连电脑</td><td>程序下载、与触摸屏通信</td></tr>
+<tr><td>RS485</td><td>本体<strong>不带</strong>，要扩展须选 <strong>SB CM01 信号板</strong></td><td>Modbus RTU 通信必须用 RS485 接口</td></tr>
+</table></div>
+<ul>
+<li>“CPU 本体与计算机通信主要采用什么接口？”→ <strong>以太网（RJ45）</strong>，不是 RS232 / RS485 / USB。</li>
+<li>扩展 RS485 选 <strong>SB CM01</strong>；EM AM06 是模拟量模块、EM DR16 是数字量模块、MicroSD 是存储卡，都不对。</li>
+<li>Modbus RTU 需要 <strong>RS485</strong> 接口，不是 PROFIBUS。</li>
+</ul>
+<h4>模拟量模块：EM AM06 与 EM AE04</h4>
+<p>模拟量是连续变化的量（温度、压力、水位……）。<strong>模拟量输入模块</strong>把外部连续变化的模拟量转换成 PLC 能处理的数字量；<strong>模拟量输出模块</strong>反过来，把内部数字量转换成模拟量输出。</p>
+<ul>
+<li><code>EM AM06</code>：模拟量模块，提供 <strong>4 路模拟量输入</strong>通道。</li>
+<li><code>EM AE04</code>：模拟量输入模块，<strong>4 路</strong>输入通道。</li>
+</ul>
+<div class="ext"><p><span class="badge-ext">延伸 · 学新知识</span><span class="t">模拟量“通道”是什么概念</span></p>
+<p>一路通道就是一个独立的测量入口：EM AE04 的 4 路可以同时接 4 个传感器（如 2 个温度、1 个压力、1 个水位），每路在 PLC 里对应一个字地址存放转换后的数字量。程序里读到的不是“23.5℃”本身，而是与量程成比例的数字，要再按传感器量程换算成实际工程值。考试只需记住模块名和 4 路，换算属于后续课程内容。</p></div>
+<h4>编程语言与软件</h4>
+<ul>
+<li>支持的语言：<strong>梯形图 LAD、语句表 STL、功能块图 FBD</strong>；<strong>不支持 C 语言</strong>。</li>
+<li>编程软件：<strong>STEP 7-Micro/WIN SMART</strong>。STEP 7 / TIA Portal 是 S7-300/400/1200/1500 的，GX Developer 是三菱的。</li>
+<li>主程序存放在<strong>程序块（OB1）</strong>；<strong>断电保持区</strong>的范围在<strong>系统块</strong>中设置。</li>
+</ul>
+<div class="callout c-blue"><p><span class="t">速记串：</span>SR 继电器、晶体管只直流、本体以太网、RS485 加 SB CM01、Modbus 用 RS485、AM06/AE04 都是 4 路、软件 Micro/WIN SMART、主程序 OB1、保持区在系统块。</p></div>
+</div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">晶体管输出型 PLC 能驱动什么负载？</div><div class="mini-opts"><button class="mini-opt">交流和直流都可以</button><button class="mini-opt" data-ok="1">只能直流</button><button class="mini-opt">只能交流</button><button class="mini-opt">只能模拟量</button></div><div class="mini-explain">晶体管只能直流；交直流都能的是继电器输出（SR）。</div></div><div class="mini-q"><div class="qtext">要用 Modbus RTU 通信，本体没有 RS485，应该加什么？</div><div class="mini-opts"><button class="mini-opt">EM AM06</button><button class="mini-opt">EM DR16</button><button class="mini-opt" data-ok="1">SB CM01 信号板</button><button class="mini-opt">MicroSD 卡</button></div><div class="mini-explain">SB CM01 信号板扩展 RS485；AM06 是模拟量，DR16 是数字量扩展。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li>把以太网和 RS485 混为一谈：下载程序走本体以太网，Modbus RTU 走 RS485（要加信号板）。</li><li>以为 SR 是“串行通信”：SR 说的是继电器输出，和通信接口无关。</li></ul></div>
+</section>
+<section id="motor">
+<div class="sec-head"><span class="sec-num">5</span><h2>电机控制基础</h2></div>
+<p class="sec-sub">编程大题的背景知识：为什么要自锁、互锁、热保护，为什么 Y-△ 能降压启动。</p>
+<div class="beginner"><b>新手先看这个：</b>先分清三件事：自锁管“保持”，互锁管“不能同时”，热继电器管“过载”。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li><strong>热继电器管过载、熔断器管短路</strong>，接触器和按钮不做保护。</li><li>互锁防正反转接触器同时吸合造成<strong>电源相间短路</strong>。</li><li>Y-△ 启动电流和启动转矩都是直接启动的 <strong>1/3</strong>，代价是转矩小、只适合轻载。</li><li>PLC 优点六词：可靠、灵活、功能强、小巧、好诊断、能联网。</li></ul></div>
+
+<div class="card">
+<h4 style="margin-top:0">三种保护/控制，别混</h4>
+<div class="tbl-wrap"><table>
+<tr><th>元件/电路</th><th>作用</th><th>防什么</th></tr>
+<tr><td>接触器自锁电路</td><td>松开启动按钮后电路仍保持通电</td><td>——（是控制功能，不是保护）</td></tr>
+<tr><td>互锁</td><td>正、反转接触器不能同时吸合</td><td>两接触器同时吸合造成<strong>电源相间短路</strong></td></tr>
+<tr><td>热继电器 FR</td><td><strong>过载保护</strong>：电流长时间偏大、电机发热时动作断开</td><td>过载烧电机</td></tr>
+<tr><td>熔断器</td><td><strong>短路保护</strong>：电流瞬间巨大时熔断</td><td>短路事故</td></tr>
+</table></div>
+<p>选择题问“起过载保护作用的电器”→ <strong>热继电器</strong>；熔断器管短路，接触器和按钮都不管保护。</p>
+<h4>Y-△ 降压启动：为什么电流和转矩都变成 1/3</h4>
+<p>三相电机直接启动时电流很大，会冲击电网。Y-△ 启动的办法是：先把绕组接成<strong>星形（Y）</strong>启动，此时每相绕组承受的电压降为三角形接法时的 <code>1/√3</code>，启动电流和启动转矩都降为直接启动的 <strong>1/3</strong>；转速升起来后，再切换成<strong>三角形（△）</strong>正常运行，恢复全部转矩。</p>
+<div class="formula">Y-△ 启动：启动电流 = 直接启动的 1/3　·　启动转矩 = 直接启动的 1/3</div>
+<p>代价是转矩也小了，所以只适合轻载启动。记住“两个都是 1/3”，选项里的 1/2 都是干扰。</p>
+<h4>PLC 控制 vs 继电器—接触器控制（问答题）</h4>
+<ol>
+<li><strong>可靠性高、抗干扰能力强</strong>，内部大规模集成电路，有完善的软硬件保护；</li>
+<li><strong>通用性、灵活性强</strong>：逻辑由程序实现，改要求只需改程序，不必改硬接线；</li>
+<li><strong>功能强</strong>：除逻辑控制外，还有定时、计数、运算、数据处理和通信功能；</li>
+<li><strong>体积小、重量轻、功耗低</strong>，接线少，安装维护方便；</li>
+<li>有<strong>监视、诊断和在线修改</strong>功能，调试和查找故障方便；</li>
+<li>可实现复杂的顺序控制、模拟量控制和网络通信，易与上位机、触摸屏组成控制系统。</li>
+</ol>
+<p>背诵技巧：<strong>可靠、灵活、功能强、小巧、好诊断、能联网</strong>——六个词展开就是六条。</p>
+</div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">起过载保护作用的电器是？</div><div class="mini-opts"><button class="mini-opt">熔断器</button><button class="mini-opt">接触器</button><button class="mini-opt" data-ok="1">热继电器</button><button class="mini-opt">按钮</button></div><div class="mini-explain">热继电器管过载，熔断器管短路。</div></div><div class="mini-q"><div class="qtext">Y-△ 启动时启动转矩是直接启动的多少？</div><div class="mini-opts"><button class="mini-opt">1/2</button><button class="mini-opt" data-ok="1">1/3</button><button class="mini-opt">1/√3</button><button class="mini-opt">一样大</button></div><div class="mini-explain">电流和转矩都是 1/3，1/2 是干扰项。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li><strong>互锁只做软件</strong>：梯形图互锁之外，电气线路还要串对方常闭辅助触点，双重互锁才可靠（问答题答法）。</li><li>把自锁当保护：自锁是控制功能，不防过载也不防短路。</li></ul></div>
+</section>
+
+<section id="patterns">
+<div class="sec-head"><span class="sec-num">套</span><h2>核心套路库：八个可迁移的模板</h2></div>
+<p class="sec-sub">编程题千变万化，骨架就这八个。每个套路给适用场景、一句话原理、最小梯形图、STL 和一个“换个题目怎么套”的例子。认出套路，再填地址。</p>
+<div class="beginner"><b>新手先看这个：</b>先把套路 1 启保停吃透，后面七个都是在它身上加东西。</div>
+
+<div class="pattern">
+<h3>套路 1 · 启保停</h3>
+<p class="scene"><strong>适用场景：</strong>按一下启动、松手保持、按停止才停的一切设备（电机、水泵、风机）。</p>
+<p><strong>一句话原理：</strong>启动与自锁并联“或”，停止常闭串联“一票否决”。</p>
+<div id="pat-1"></div>
+<pre>LD  I0.0
+O   Q0.0
+AN  I0.1
+=   Q0.0</pre>
+<p><strong>举一反三：</strong>题目换成“按 SB1 水泵抽水、按 SB2 停”，什么都不用改思路：SB1→I0.0、SB2→I0.1、水泵接触器→Q0.0，模板照抄。</p>
+</div>
+
+<div class="pattern">
+<h3>套路 2 · 自锁（自保持）</h3>
+<p class="scene"><strong>适用场景：</strong>任何“触发信号一闪而过、状态却要保持”的地方，不只电机。</p>
+<p><strong>一句话原理：</strong>线圈自己的常开触点并联在触发条件旁，自己给自己续命。</p>
+<div id="pat-2"></div>
+<pre>LD  I0.0     // 触发（如限位压合）
+O   M0.0     // 自锁
+AN  I0.1     // 解除条件
+=   M0.0</pre>
+<p><strong>举一反三：</strong>“工件到位后报警灯常亮，直到人工按复位”——到位信号触发 M0.0 自锁，复位按钮串常闭解除，灯由 M0.0 驱动。</p>
+</div>
+
+<div class="pattern">
+<h3>套路 3 · 互锁</h3>
+<p class="scene"><strong>适用场景：</strong>两个动作绝不能同时发生：正/反转、星/三角、上升/下降。</p>
+<p><strong>一句话原理：</strong>在对方支路串入自己的常闭触点，我通电你就断路。</p>
+<div id="pat-3"></div>
+<pre>LD  I0.0        LD  I0.1
+O   Q0.0        O   Q0.1
+AN  Q0.1        AN  Q0.0
+=   Q0.0        =   Q0.1</pre>
+<p><strong>举一反三：</strong>“卷帘门上升/下降不能同时”同理：上升支路串下降的常闭、下降支路串上升的常闭；电气线路再串常闭辅助触点双重互锁。</p>
+</div>
+
+<div class="pattern">
+<h3>套路 4 · 运行标志 M</h3>
+<p class="scene"><strong>适用场景：</strong>一个“正在运行”状态要指挥多个执行机构和定时器（Y-△、往返加强版）。</p>
+<p><strong>一句话原理：</strong>启停保护只管 M0.0，后面所有网络只看 M0.0，逻辑分层不打架。</p>
+<div id="pat-4"></div>
+<pre>LD  I0.0     LD  M0.0
+O   M0.0     =   Q0.0
+AN  I0.1     // 执行机构听 M0.0 的
+A   I0.2     // FR 常开（正常为1）
+=   M0.0</pre>
+<p><strong>举一反三：</strong>“自动线启动后传送带、风机、指示灯一起工作，过载全停”——三者都由 M0.0 驱动，停止/过载只切 M0.0 一处。</p>
+</div>
+
+<div class="pattern">
+<h3>套路 5 · 延时启动 / 延时切换</h3>
+<p class="scene"><strong>适用场景：</strong>等几秒再动作：延时点灯、Y-△ 切换、风机延时停。</p>
+<p><strong>一句话原理：</strong>条件成立先喂给 TON 计时，到时位 T37 再去驱动或切断下一步。</p>
+<div id="pat-5"></div>
+<pre>LD  M0.0
+TON T37, 50    // 100ms×50=5s
+
+LD  T37
+=   Q0.0       // 到时才动作</pre>
+<p><strong>举一反三：</strong>“按下按钮 10 秒后开阀”——PT 改成 100（100ms×100=10s），其余不变；要“先通后断”就把 T37 常闭串进前一阶段支路（Y-△ 的 KM2 就是这样）。</p>
+</div>
+
+<div class="pattern">
+<h3>套路 6 · 顺序动作</h3>
+<p class="scene"><strong>适用场景：</strong>动作严格按步骤：先夹紧、再加工、后松开；交通灯、自动售货机。</p>
+<p><strong>一句话原理：</strong>每一步一个标志位，上一步完成（到时/到位）才置位下一步，并清掉上一步。</p>
+<div id="pat-6"></div>
+<pre>LD  I0.0     LD  T37      LD  M0.1
+O   M0.0     O   M0.1     =   Q0.1
+AN  M0.1     AN  I0.1     // 第二步动作
+=   M0.0     =   M0.1
+TON T37, 30  // 第一步计时3s后进第二步</pre>
+<p><strong>举一反三：</strong>步数变多就重复“标志位 + 完成条件 → 下一标志位”；步骤很多时可用顺序控制指令 LSCR/SCRT/SCRE（③里讲过）。</p>
+</div>
+
+<div class="pattern">
+<h3>套路 7 · 限位换向</h3>
+<p class="scene"><strong>适用场景：</strong>运动部件到头自动反向：工作台往返、行车、自动门。</p>
+<p><strong>一句话原理：</strong>限位开关双重作用——常开启动对方方向，常闭切断本方向，两个网络互相交接棒。</p>
+<div id="pat-7"></div>
+<pre>LD  I0.0        LD  I0.2
+O   I0.3        O   Q0.1
+O   Q0.0        AN  I0.3
+AN  I0.2        AN  Q0.0
+AN  Q0.1        =   Q0.1
+=   Q0.0
+// 前进            // 后退</pre>
+<p><strong>举一反三：</strong>换成“小车在 A、B 两点间往返”，把 SQ1/SQ2 换成 A/B 点限位即可；怕原位自启动就串入运行标志 M0.0（加强版）。</p>
+</div>
+
+<div class="pattern">
+<h3>套路 8 · 触摸屏并联启动 / 串联停止</h3>
+<p class="scene"><strong>适用场景：</strong>任何已写好的梯形图要加触摸屏按钮，不改原逻辑。</p>
+<p><strong>一句话原理：</strong>屏上启动是多一条启动的路（并联 O M1.0），屏上停止是多一个一票否决（串联 AN M1.1），灯读 Q 位。</p>
+<div id="pat-8"></div>
+<pre>LD  I0.0
+O   M1.0     // 屏上启动并联
+O   Q0.0
+AN  I0.1
+AN  M1.1     // 屏上停止串联常闭
+=   Q0.0</pre>
+<p><strong>举一反三：</strong>有运行标志的程序只改 M0.0 那一个网络；没有的就把屏上停止串进每个相关网络。按钮写 M、灯读 Q，永远不要写 I 点。</p>
+</div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">题目是“到头自动反向”，应先认出哪个套路？</div><div class="mini-opts"><button class="mini-opt">延时启动</button><button class="mini-opt" data-ok="1">限位换向</button><button class="mini-opt">顺序动作</button></div><div class="mini-explain">限位双重作用：常开启对方、常闭切本方。</div></div><div class="mini-q"><div class="qtext">给已有程序加触摸屏停止按钮，正确做法是？</div><div class="mini-opts"><button class="mini-opt">并联 O M1.1</button><button class="mini-opt" data-ok="1">串联常闭 AN M1.1</button><button class="mini-opt">写 I0.1</button></div><div class="mini-explain">启动并联、停止串联常闭；按钮写 M 位不写 I 点。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li>背套路只背图不背原理：换个地址就不会套了，先记一句话原理再填地址。</li><li>套路叠加时漏互锁/漏保护：正反转加了自锁别忘了互锁，运行标志别忘了串 FR。</li></ul></div>
+</section>
+
+<section id="quiz">
+<div class="sec-head"><span class="sec-num">6</span><h2>逐题精讲</h2></div>
+<p class="sec-sub">《复习资料》两套题全部在这里：42 道选择、16 道判断、8 道问答。题号按原卷（原卷缺号的照原样保留，没有编造）。先自己选，再看解析——解析里会讲清其他选项错在哪。</p>
+<div class="beginner"><b>新手先看这个：</b>刷题的目的是暴露不懂的点：每道题先选再看解析，错题点解析里的链接回章节补。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li>两套题重复考的（如 SR、定时器计算）是必背项，优先背死。</li><li>问答题先看理解版讲通道理，再背背诵版的答法。</li><li>猜对的题也要看解析，确认是真懂而不是运气。</li></ul></div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+<button class="ghostbtn" id="expandAll">展开全部解析</button>
+<button class="ghostbtn" id="resetQuiz">重做全部题目</button>
+</div>
+<h3>选择题 · 第一套</h3>
+<div id="choice1"></div>
+<h3>选择题 · 第二套</h3>
+<div id="choice2"></div>
+<h3>判断题 · 第一套</h3>
+<div id="judge1"></div>
+<h3>判断题 · 第二套</h3>
+<div id="judge2"></div>
+<h3>问答题</h3>
+<p>每道问答题给两个版本：<strong>理解版</strong>先把道理讲通，<strong>背诵版</strong>是考试照着写的答法。先自己在心里答一遍，再点开对照。</p>
+<div id="qa"></div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">刷题时最有效的顺序是？</div><div class="mini-opts"><button class="mini-opt">先看答案再选题</button><button class="mini-opt" data-ok="1">先自己选，再看解析，错题回章节</button><button class="mini-opt">只做会做的题</button><button class="mini-opt">背选项字母</button></div><div class="mini-explain">先选才能暴露真实水平；解析会讲清其他选项为什么错，并给出回看链接。</div></div><div class="mini-q"><div class="qtext">两套题都考到的知识点说明什么？</div><div class="mini-opts"><button class="mini-opt">可以跳过</button><button class="mini-opt" data-ok="1">是必背的高频考点</button><button class="mini-opt">是出错了</button><button class="mini-opt">只考一次</button></div><div class="mini-explain">重复出现就是命题人眼里的核心，如 SR 继电器输出、延时计算。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li>只记答案字母不记道理：换个问法就又错了，解析里的“为什么”才是要带走的。</li><li>问答题只背不理解：考试换个角度问就答不上，先理解版后背诵版。</li></ul></div>
+<div class="scorebar" id="scorebar">已答 0 / 58 题 · 答对 0 题</div>
+</section>
+<section id="programming">
+<div class="sec-head"><span class="sec-num">7</span><h2>编程大题精讲</h2></div>
+<p class="sec-sub">核心部分，篇幅最足。每题同一个节奏：拆要求 → I/O 表 → 梯形图 → 逐网络读法 → STL → 动手模拟 → <strong>触摸屏紧跟其后</strong> → 易错点 → 自测。地址约定：屏上启动/正转 M1.0、停止 M1.1、反转 M1.2；每个练习是独立程序所以重复使用，合并到同一工程时要重新分配。</p>
+<div class="beginner"><b>新手先看这个：</b>每道大题都按同一个节奏拆：要求→I/O 表→梯形图→读法→STL→模拟→触摸屏→易错点。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li>复杂动作先立<strong>运行标志 M0.0</strong>，启停保护与执行机构分层。</li><li>Y-△ 时序：KM1+KM2 星形 → 5s 后 KM2 先断、KM3 再合，KM3 支路串 AN Q0.1 保证先断后合。</li><li>往返：限位双重作用——常开启动对方方向、常闭切断本方向。</li><li>触摸屏紧跟每题：启动并联、停止串联常闭，地址约定 M1.0/M1.1/M1.2 不变。</li></ul></div>
+
+
+<!-- 练习1 -->
+<h3>练习 1 · 启保停<span class="tag">最基本的电路</span></h3>
+<div class="card">
+<h4 style="margin-top:0">① 要求拆解</h4>
+<p>按一下启动按钮，电机转；松开手，继续转（<strong>保</strong>持）；按停止按钮，停（<strong>停</strong>）。名字“启-保-停”就是它的全部功能。</p>
+<h4>② I/O 分配表</h4>
+<div class="tbl-wrap"><table>
+<tr><th>元件</th><th>地址</th><th>说明</th></tr>
+<tr><td>启动按钮 SB1</td><td><code>I0.0</code></td><td>常开接入，按下为 1</td></tr>
+<tr><td>停止按钮 SB2</td><td><code>I0.1</code></td><td>常开接入，按下为 1</td></tr>
+<tr><td>接触器 KM</td><td><code>Q0.0</code></td><td>吸合时电机运行</td></tr>
+</table></div>
+<h4>③ 梯形图</h4>
+<div id="lad-ex1"></div>
+<h4>④ 逐网络读法</h4>
+<p>只有一个网络：按下 <code>I0.0</code>，线圈 <code>Q0.0</code> 得电；同时 <code>Q0.0</code> 的常开触点闭合，把电路“自己接通”，松手后电流改走自锁这条路，所以不停；按下停止 <code>I0.1</code>，它的常闭触点断开，整条路被切断，线圈失电、自锁也随之解除。</p>
+<h4>⑤ STL 对照</h4>
+<pre>LD  I0.0     // 启动按钮
+O   Q0.0     // 或自锁触点
+AN  I0.1     // 串联停止的常闭触点
+=   Q0.0</pre>
+<h4>⑥ 动手模拟</h4>
+<div class="sim" id="sim-ex1">
+<p style="margin-top:0">按住按钮再松开（就像真按钮）。虚线边框的是触摸屏上的按钮，效果和实物按钮一样。注意看上方梯形图：导通的触点会变绿。</p>
+<div class="sim-btns">
+<button class="sbtn start" data-hold="I0.0">启动 SB1（I0.0）</button>
+<button class="sbtn stop" data-hold="I0.1">停止 SB2（I0.1）</button>
+<button class="sbtn hmi" data-hold="M1.0">屏上启动（M1.0）</button>
+<button class="sbtn hmi" data-hold="M1.1">屏上停止（M1.1）</button>
+</div>
+<div class="lamps"><span class="lamp" data-lamp="Q0.0"><span class="dot"></span>接触器 KM / 运行灯 Q0.0</span></div>
+<div class="sim-msg" data-msg>现在电机停着。按一下启动试试，松开手看它停不停。</div>
+</div>
+<h4>⑦ 触摸屏对应：启保停上屏（WinCC flexible SMART V3）</h4>
+<p>触摸屏只是多了一套按钮和灯，它通过通信读写 PLC 里的同一批地址。梯形图逻辑不变，只是在启动、停止的位置多并联、多串联一个 M 点：</p>
+<div class="tbl-wrap"><table>
+<tr><th>屏上元件</th><th>变量地址</th><th>事件 / 动画</th><th>在梯形图里的位置</th></tr>
+<tr><td>启动按钮</td><td><code>M1.0</code></td><td>按下 SetBit，释放 ResetBit</td><td>与 I0.0、Q0.0 自锁触点并联</td></tr>
+<tr><td>停止按钮</td><td><code>M1.1</code></td><td>按下 SetBit，释放 ResetBit</td><td>常闭触点，与 I0.1 的常闭触点串联</td></tr>
+<tr><td>运行指示灯</td><td><code>Q0.0</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取，不写入</td></tr>
+</table></div>
+<p>加上屏上按钮后，网络 1 改成这样（模拟里点屏上按钮时，绿的正是这张图里的触点）：</p>
+<div id="lad-ex1hmi"></div>
+<pre>LD  I0.0
+O   M1.0
+O   Q0.0
+AN  I0.1
+AN  M1.1
+=   Q0.0</pre>
+<div class="callout c-teal"><p><span class="t">对照看：</span>屏上启动是“并联”，所以是多一条启动的路；屏上停止是“串联常闭”，所以任何一个停止按下，整条路都断。后面每个练习的触摸屏改法都是这个规律。</p></div>
+<h4>⑧ 易错点</h4>
+<ul>
+<li>停止按钮实物是常开接入，梯形图里却画<strong>常闭</strong>——原因见<a href="#contacts">①常开常闭</a>的对照表。</li>
+<li>屏上停止按钮忘了在“释放”时 ResetBit，<code>M1.1</code> 按过一次就一直是 1，之后再也启动不了。</li>
+<li>屏上按钮不要直接写 <code>I0.0</code> 这类输入点：输入点每个扫描周期都被外部接线状态刷新，写进去的值马上被盖掉。按钮写 M 位，灯读 Q 位。</li>
+</ul>
+<h4>⑨ 自测</h4>
+<details><summary>电机运行时同时按下启动和停止，会怎样？为什么？</summary>
+<p>会停。停止的常闭触点串联在整条路上，按下就断开，不管启动那条路通不通，线圈都失电。这叫“停止优先”，是安全设计。</p></details>
+<details><summary>如果把自锁触点 Q0.0 画成常闭，会发生什么？</summary>
+<p>按下启动时 Q0.0 还没得电，常闭触点是通的，看似正常；但线圈一得电，常闭触点立刻断开，线圈随即失电……如此反复，接触器会快速抖动。就是点动也做不干净。所以自锁必须用常开。</p></details>
+</div>
+
+<!-- 练习2 -->
+<h3>练习 2 · 延时 5 秒点灯<span class="tag">定时器入门</span></h3>
+<div class="card">
+<h4 style="margin-top:0">① 要求拆解</h4>
+<p>合上开关 SA，灯<strong>不马上亮</strong>，等 5 秒才亮；断开开关，灯灭、计时清零。这就是 TON 接通延时。</p>
+<h4>② I/O 分配表</h4>
+<div class="tbl-wrap"><table>
+<tr><th>元件</th><th>地址</th><th>说明</th></tr>
+<tr><td>开关 SA</td><td><code>I0.0</code></td><td>常开接入，保持型开关</td></tr>
+<tr><td>灯</td><td><code>Q0.0</code></td><td>5s 后亮</td></tr>
+<tr><td>定时器 T37</td><td>—</td><td>100ms 分辨率，PT = 50，延时 5s</td></tr>
+</table></div>
+<h4>③ 梯形图</h4>
+<div id="lad-ex2"></div>
+<h4>④ 逐网络读法</h4>
+<p><strong>网络 1</strong>：<code>I0.0</code> 接通，T37 开始计时；<code>I0.0</code> 断开，T37 立刻清零（TON 无记忆）。<strong>网络 2</strong>：T37 计时到 5s，它的位变 1，常开触点闭合，<code>Q0.0</code> 得电，灯亮。</p>
+<h4>⑤ STL 对照</h4>
+<pre>LD  I0.0
+TON T37, 50    // 网络1：启动定时器
+
+LD  T37
+=   Q0.0       // 网络2：延时到了点灯</pre>
+<h4>⑥ 动手模拟</h4>
+<div class="sim" id="sim-ex2">
+<p style="margin-top:0">SA 是保持型开关（点一下合上、再点断开）。合上后盯着进度条：满 5 秒灯才亮；中途断开，进度清零重来。</p>
+<div class="sim-btns">
+<button class="sbtn toggle" data-toggle="I0.0">开关 SA（I0.0）</button>
+<button class="sbtn hmi" id="ex2HmiStart">屏上开始计时（M1.0 置位）</button>
+<button class="sbtn hmi" id="ex2HmiReset">屏上复位（M1.0 清零）</button>
+</div>
+<div class="bar"><i data-bar></i></div>
+<div class="lamps">
+<span class="lamp" data-lamp="T37"><span class="dot"></span>T37 到时位</span>
+<span class="lamp" data-lamp="Q0.0"><span class="dot"></span>灯 Q0.0</span>
+</div>
+<div class="sim-msg" data-msg>开关断开，定时器清零，灯灭。</div>
+</div>
+<h4>⑦ 触摸屏对应：延时上屏</h4>
+<p>实物开关 SA 是保持型（接通后一直保持），所以屏上也不能用一按一松的按钮，要用保持状态的写法：</p>
+<div class="tbl-wrap"><table>
+<tr><th>屏上元件</th><th>变量地址</th><th>事件 / 动画</th><th>在梯形图里的位置</th></tr>
+<tr><td>开始计时按钮</td><td><code>M1.0</code></td><td>按下 SetBit（<strong>释放时不要 ResetBit</strong>）</td><td>与 I0.0 并联，一起启动 T37</td></tr>
+<tr><td>复位按钮</td><td><code>M1.0</code></td><td>按下 ResetBit</td><td>把 M1.0 清零，T37 随之清零</td></tr>
+<tr><td>灯</td><td><code>Q0.0</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取，延时到才亮</td></tr>
+</table></div>
+<p>加上屏上开关后，只改网络 1，网络 2 不变：</p>
+<div id="lad-ex2hmi"></div>
+<pre>LD  I0.0
+O   M1.0
+TON T37, 50</pre>
+<div class="callout c-amber"><p><span class="t">易错（和启保停正好相反）：</span>启保停的启动按钮靠自锁保持，所以释放时要 ResetBit；延时的开关没有自锁，释放时如果 ResetBit，松手瞬间 M1.0 就变回 0，定时器立刻清零，永远等不到 5 秒。用屏上开始计时后，要用屏上复位（且实物开关也断开）才能停下计时。</p></div>
+<h4>⑧ 易错点</h4>
+<ul>
+<li>PT 不是秒数：5s = 100ms × 50。分辨率换了，PT 就要跟着换。</li>
+<li>TON 一断电就清零，想要累计计时得用 TONR。</li>
+</ul>
+<h4>⑨ 自测</h4>
+<details><summary>想改成延时 3 秒，PT 填多少？想延时 0.5 秒呢？</summary>
+<p>T37 分辨率 100ms：3s → PT = 30；0.5s → PT = 5。</p></details>
+<details><summary>合上开关 3 秒后断开，再合上，灯还要等几秒亮？</summary>
+<p>还要等满 5 秒。TON 断开即清零，之前的 3 秒不算数——这正是它和 TONR 的区别。</p></details>
+</div>
+
+<!-- 练习3 -->
+<h3>练习 3 · 正反转互锁<span class="tag">互锁实战</span></h3>
+<div class="card">
+<h4 style="margin-top:0">① 要求拆解</h4>
+<p>按正转，电机正转并保持；按反转，电机反转并保持；按停止，停。<strong>关键约束：正、反转接触器绝不能同时吸合</strong>，否则三相电源相间短路。靠互锁保证。</p>
+<h4>② I/O 分配表</h4>
+<div class="tbl-wrap"><table>
+<tr><th>元件</th><th>地址</th><th>说明</th></tr>
+<tr><td>正转按钮 SB1</td><td><code>I0.0</code></td><td>常开接入</td></tr>
+<tr><td>反转按钮 SB2</td><td><code>I0.1</code></td><td>常开接入</td></tr>
+<tr><td>停止按钮 SB3</td><td><code>I0.2</code></td><td>常开接入</td></tr>
+<tr><td>正转接触器 KM1</td><td><code>Q0.0</code></td><td></td></tr>
+<tr><td>反转接触器 KM2</td><td><code>Q0.1</code></td><td></td></tr>
+</table></div>
+<h4>③ 梯形图</h4>
+<div id="lad-ex3"></div>
+<h4>④ 逐网络读法</h4>
+<p><strong>网络 1（正转）</strong>：就是一个启保停，多串了一个 <code>Q0.1</code> 的常闭触点——反转运行时这里是断的，正转起不来。<strong>网络 2（反转）</strong>：对称地多串了 <code>Q0.0</code> 的常闭触点。两个常闭触点互相“盯着”对方，这就是软件互锁。</p>
+<h4>⑤ STL 对照</h4>
+<pre>LD  I0.0        LD  I0.1
+O   Q0.0        O   Q0.1
+AN  I0.2        AN  I0.2
+AN  Q0.1        AN  Q0.0
+=   Q0.0        =   Q0.1
+// 正转            // 反转</pre>
+<h4>⑥ 动手模拟</h4>
+<div class="sim" id="sim-ex3">
+<p style="margin-top:0">先按正转，再直接按反转——看反转是不是被互锁挡住了。想换向，必须先停。</p>
+<div class="sim-btns">
+<button class="sbtn start" data-hold="I0.0">正转 SB1（I0.0）</button>
+<button class="sbtn start" data-hold="I0.1">反转 SB2（I0.1）</button>
+<button class="sbtn stop" data-hold="I0.2">停止 SB3（I0.2）</button>
+<button class="sbtn hmi" data-hold="M1.0">屏上正转（M1.0）</button>
+<button class="sbtn hmi" data-hold="M1.2">屏上反转（M1.2）</button>
+<button class="sbtn hmi" data-hold="M1.1">屏上停止（M1.1）</button>
+</div>
+<div class="lamps">
+<span class="lamp" data-lamp="Q0.0"><span class="dot"></span>正转 KM1 Q0.0</span>
+<span class="lamp" data-lamp="Q0.1"><span class="dot"></span>反转 KM2 Q0.1</span>
+</div>
+<div class="sim-msg" data-msg>电机停着。按正转或反转试试。</div>
+</div>
+<h4>⑦ 触摸屏对应：正反转上屏</h4>
+<p>屏上做三个按钮、两个灯。正转、反转按钮分别并联到各自的启动位置，停止的常闭触点串联进两个网络：</p>
+<div class="tbl-wrap"><table>
+<tr><th>屏上元件</th><th>变量地址</th><th>事件 / 动画</th><th>在梯形图里的位置</th></tr>
+<tr><td>正转按钮</td><td><code>M1.0</code></td><td>按下 SetBit，释放 ResetBit</td><td>网络 1 与 I0.0 并联</td></tr>
+<tr><td>停止按钮</td><td><code>M1.1</code></td><td>按下 SetBit，释放 ResetBit</td><td>常闭触点，串联进网络 1 和网络 2</td></tr>
+<tr><td>反转按钮</td><td><code>M1.2</code></td><td>按下 SetBit，释放 ResetBit</td><td>网络 2 与 I0.1 并联</td></tr>
+<tr><td>正转指示灯</td><td><code>Q0.0</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取</td></tr>
+<tr><td>反转指示灯</td><td><code>Q0.1</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取</td></tr>
+</table></div>
+<div id="lad-ex3hmi"></div>
+<pre>LD  I0.0        LD  I0.1
+O   M1.0        O   M1.2
+O   Q0.0        O   Q0.1
+AN  I0.2        AN  I0.2
+AN  M1.1        AN  M1.1
+AN  Q0.1        AN  Q0.0
+=   Q0.0        =   Q0.1</pre>
+<div class="callout c-teal"><p><span class="t">对照看：</span>互锁（AN Q0.1、AN Q0.0）仍然留在 PLC 程序里，触摸屏不代替互锁。正转运行时在屏上点反转，反转网络被 Q0.0 的常闭触点挡住，电机不会直接反转；必须先按停止，再按反转。</p></div>
+<h4>⑧ 易错点</h4>
+<ul>
+<li>互锁串的是<strong>对方的常闭</strong>触点：正转支路串 <code>AN Q0.1</code>，别串反了。</li>
+<li>只有软件互锁还不够可靠，电气线路上还要把对方接触器的常闭辅助触点串入线圈回路，双重互锁（问答题答法）。</li>
+</ul>
+<h4>⑨ 自测</h4>
+<details><summary>为什么正转时按反转没反应，而不是直接换向？</summary>
+<p>反转网络串了 Q0.0 的常闭触点，正转时 Q0.0 = 1，常闭断开，反转线圈的路被切断。必须先停（Q0.0 = 0，常闭恢复导通），才能反转。这也避免了电机直接反接制动的冲击。</p></details>
+</div>
+
+<!-- 大题1 -->
+<h3>大题 1 · Y-△ 降压启动<span class="tag">编程大题 · 20 分</span></h3>
+<div class="card">
+<h4 style="margin-top:0">① 要求拆解</h4>
+<ol>
+<li>按启动 SB1：主接触器 KM1 与星形接触器 KM2 <strong>同时吸合</strong>，电机星形降压启动；</li>
+<li>5s 后：KM2 <strong>先断开</strong>，三角形接触器 KM3 <strong>再吸合</strong>，转入三角形正常运行；</li>
+<li>按停止 SB2：停；</li>
+<li>热继电器 FR 动作：立即停；</li>
+<li>KM2 与 KM3 必须互锁，防止同时吸合造成电源短路。</li>
+</ol>
+<p>解题思路一句话：<strong>先用一个“运行标志”M0.0 记住“正在运行”，后面所有动作都听它的</strong>。启动、停止、过载只管 M0.0；KM1、KM2、KM3 和定时器只看 M0.0 和时间。这样逻辑分层，不容易乱。</p>
+<h4>② I/O 分配表（8 分）</h4>
+<div class="tbl-wrap"><table>
+<tr><th>序号</th><th>元件</th><th>PLC 地址</th><th>说明</th></tr>
+<tr><td>1</td><td>启动按钮 SB1</td><td><code>I0.0</code></td><td>常开接入，按下为 1</td></tr>
+<tr><td>2</td><td>停止按钮 SB2</td><td><code>I0.1</code></td><td>常开接入，按下为 1</td></tr>
+<tr><td>3</td><td>热继电器 FR</td><td><code>I0.2</code></td><td>常闭接入，正常为 1，过载为 0</td></tr>
+<tr><td>4</td><td>主接触器 KM1</td><td><code>Q0.0</code></td><td>控制电机主电路电源</td></tr>
+<tr><td>5</td><td>星形接触器 KM2</td><td><code>Q0.1</code></td><td>星形启动时吸合</td></tr>
+<tr><td>6</td><td>三角形接触器 KM3</td><td><code>Q0.2</code></td><td>三角形运行时吸合</td></tr>
+<tr><td>7</td><td>定时器 T37</td><td>—</td><td>100ms 分辨率，PT = 50，延时 5s</td></tr>
+</table></div>
+<h4>③ 梯形图（8 分）</h4>
+<div id="lad-yd"></div>
+<h4>④ 逐网络读法</h4>
+<ul>
+<li><strong>网络 1 运行标志</strong>：M0.0 记住“正在运行”。按启动置位并自锁；按停止（AN I0.1）或热继电器动作（I0.2 变 0，A I0.2 断开），M0.0 就释放，后面全部停。注意 FR 画的是<strong>常开触点 A I0.2</strong>，因为它实物常闭接入、正常为 1。</li>
+<li><strong>网络 2 KM1</strong>：运行期间主接触器一直吸合，M0.0 直接驱动 Q0.0。</li>
+<li><strong>网络 3 定时</strong>：一运行 T37 就开始数 5 秒。</li>
+<li><strong>网络 4 KM2 星形</strong>：运行且 5s 未到（AN T37 导通）时通电；T37 一到，常闭断开，KM2 释放。串入 AN Q0.2 是互锁。</li>
+<li><strong>网络 5 KM3 三角形</strong>：5s 到了（T37 = 1）且仍在运行、且 KM2 已释放（AN Q0.1 导通）才吸合——保证先断星形、再合三角形。</li>
+</ul>
+<h4>⑤ STL 对照</h4>
+<pre>LD  I0.0     LD  M0.0     LD  M0.0      LD  M0.0     LD  T37
+O   M0.0     =   Q0.0     TON T37, 50   AN  T37      A   M0.0
+AN  I0.1                                  AN  Q0.2     AN  Q0.1
+A   I0.2                                  =   Q0.1     =   Q0.2
+=   M0.0
+// 网络1        // 网络2       // 网络3        // 网络4       // 网络5</pre>
+<h4>⑥ 动手模拟</h4>
+<div class="sim" id="sim-yd">
+<p style="margin-top:0">按启动，盯着三个灯：KM1、KM2 先一起亮（星形），5 秒后 KM2 灭、KM3 亮（三角形），KM1 全程亮。嫌 5 秒慢可以开加速；也可以中途模拟热继电器过载。</p>
+<div class="sim-btns">
+<button class="sbtn start" data-hold="I0.0">启动 SB1（I0.0）</button>
+<button class="sbtn stop" data-hold="I0.1">停止 SB2（I0.1）</button>
+<button class="sbtn hmi" data-hold="M1.0">屏上启动（M1.0）</button>
+<button class="sbtn hmi" data-hold="M1.1">屏上停止（M1.1）</button>
+<button class="sbtn toggle" id="ydFR">模拟 FR 过载动作</button>
+<button class="sbtn toggle" id="ydSpeed">加速演示 ×5</button>
+</div>
+<div class="bar"><i data-bar></i></div>
+<div class="lamps">
+<span class="lamp" data-lamp="Q0.0"><span class="dot"></span>KM1 主 Q0.0</span>
+<span class="lamp" data-lamp="Q0.1"><span class="dot"></span>KM2 星形 Q0.1</span>
+<span class="lamp" data-lamp="Q0.2"><span class="dot"></span>KM3 三角形 Q0.2</span>
+<span class="lamp warn" data-lamp="T37"><span class="dot"></span>T37 到时</span>
+</div>
+<div class="sim-msg" data-msg>电机停着。按启动，看星形→三角形的切换。</div>
+</div>
+<h4>⑦ 触摸屏对应：Y-△ 上屏</h4>
+<p>只改网络 1（运行标志），其余网络不变。屏上按钮只作用在 M0.0 上，后面的 KM1、KM2、KM3 和定时器逻辑全部照旧：</p>
+<div class="tbl-wrap"><table>
+<tr><th>屏上元件</th><th>变量地址</th><th>事件 / 动画</th><th>在梯形图里的位置</th></tr>
+<tr><td>启动按钮</td><td><code>M1.0</code></td><td>按下 SetBit，释放 ResetBit</td><td>网络 1 与 I0.0、M0.0 并联</td></tr>
+<tr><td>停止按钮</td><td><code>M1.1</code></td><td>按下 SetBit，释放 ResetBit</td><td>网络 1 常闭触点，与 I0.1 串联</td></tr>
+<tr><td>KM1 指示灯</td><td><code>Q0.0</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取，运行全程亮</td></tr>
+<tr><td>KM2 指示灯</td><td><code>Q0.1</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取，星形阶段亮</td></tr>
+<tr><td>KM3 指示灯</td><td><code>Q0.2</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取，三角形阶段亮</td></tr>
+</table></div>
+<div id="lad-ydhmi"></div>
+<pre>LD  I0.0
+O   M1.0
+O   M0.0
+AN  I0.1
+AN  M1.1
+A   I0.2
+=   M0.0</pre>
+<div class="callout c-amber"><p><span class="t">注意：</span>热继电器 FR（I0.2）仍是实物保护，串在运行标志里，屏上停止按钮不能代替它；过载时 I0.2 断开，M0.0 释放，三个接触器全部停。模拟里点“FR 过载”可以验证。</p></div>
+<h4>⑧ 易错点与答题要点（说明 4 分）</h4>
+<ul>
+<li>FR 画<strong>常开</strong>（A I0.2），停止画<strong>常闭</strong>（AN I0.1）——这道题一半的坑在这里。</li>
+<li>KM3 支路要串 <code>AN Q0.1</code>：等 KM2 真正释放了才合 KM3，“先断后合”。</li>
+<li>程序说明就按四句话写：①M0.0 运行标志实现启停与过载保护；②M0.0 为 1 时 KM1、KM2 吸合星形启动，T37 计时；③5s 后 AN T37 使 KM2 断开、网络 5 使 KM3 吸合转三角形；④KM2、KM3 互串常闭实现软件互锁。</li>
+</ul>
+<h4>⑨ 自测</h4>
+<details><summary>运行到第 3 秒时按停止，再按启动，会直接进三角形还是重新星形启动？</summary>
+<p>重新星形启动。停止使 M0.0 释放，T37 的 IN 断开、计时清零；再启动时从 0 重新数 5 秒，先星形后三角形。</p></details>
+<details><summary>如果网络 5 漏了 AN Q0.1，会有什么风险？</summary>
+<p>T37 到时瞬间，KM2 还没来得及释放（接触器动作有延迟），KM3 就可能吸合，两者短时同时吸合会造成电源短路。AN Q0.1 保证 KM2 释放后 KM3 才动。</p></details>
+</div>
+
+<!-- 大题2 -->
+<h3>大题 2 · 工作台自动往返<span class="tag">编程大题 · 20 分</span></h3>
+<div class="card">
+<h4 style="margin-top:0">① 要求拆解</h4>
+<ol>
+<li>按启动 SB1，工作台<strong>前进</strong>；</li>
+<li>碰到前端限位 SQ1，自动转为<strong>后退</strong>；</li>
+<li>碰到后端限位 SQ2，自动转为<strong>前进</strong>，如此往返循环；</li>
+<li>按停止 SB2，立即停；</li>
+<li>正、反转接触器必须互锁。</li>
+</ol>
+<p>解题思路：前进、后退各是一个启保停；限位开关同时扮演两个角色——<strong>压到前端 SQ1，一边切断前进、一边启动后退</strong>；压到后端 SQ2，一边切断后退、一边启动前进。两个网络互相“交接棒”。</p>
+<h4>② I/O 分配表（8 分）</h4>
+<div class="tbl-wrap"><table>
+<tr><th>序号</th><th>元件</th><th>PLC 地址</th><th>说明</th></tr>
+<tr><td>1</td><td>启动按钮 SB1</td><td><code>I0.0</code></td><td>常开接入，按下为 1</td></tr>
+<tr><td>2</td><td>停止按钮 SB2</td><td><code>I0.1</code></td><td>常开接入，按下为 1</td></tr>
+<tr><td>3</td><td>前端限位 SQ1</td><td><code>I0.2</code></td><td>前进到位压合为 1</td></tr>
+<tr><td>4</td><td>后端限位 SQ2</td><td><code>I0.3</code></td><td>后退到位压合为 1</td></tr>
+<tr><td>5</td><td>正转接触器 KM1</td><td><code>Q0.0</code></td><td>吸合时前进</td></tr>
+<tr><td>6</td><td>反转接触器 KM2</td><td><code>Q0.1</code></td><td>吸合时后退</td></tr>
+</table></div>
+<h4>③ 梯形图（8 分，考试写法）</h4>
+<div id="lad-rt"></div>
+<h4>④ 逐网络读法</h4>
+<p><strong>网络 1 前进 KM1</strong>：三条路任意一条通就前进——按 SB1、压到后端 SQ2（I0.3）、或自锁。压到前端 SQ1 时 AN I0.2 断开，前进停止；AN Q0.1 是互锁。</p>
+<p><strong>网络 2 后退 KM2</strong>：压到前端 SQ1（I0.2 = 1）就后退并自锁；压到后端 SQ2 时 AN I0.3 断开后退，同时网络 1 里 O I0.3 把前进重新启动——往返就这样循环起来。</p>
+<h4>⑤ STL 对照</h4>
+<pre>LD  I0.0        LD  I0.2
+O   I0.3        O   Q0.1
+O   Q0.0        AN  I0.1
+AN  I0.1        AN  I0.3
+AN  I0.2        AN  Q0.0
+AN  Q0.1        =   Q0.1
+=   Q0.0
+// 前进            // 后退</pre>
+<h4>⑥ 动手模拟</h4>
+<div class="sim" id="sim-rt">
+<p style="margin-top:0">按启动，工作台会自己往返，压到限位自动换向。试试中途按停止；再试“停在原位压 SQ2”——考试写法有个小隐患，能看出来吗？切换到加强版对比一下。</p>
+<div class="sim-btns">
+<button class="sbtn start" data-hold="I0.0">启动 SB1（I0.0）</button>
+<button class="sbtn stop" data-hold="I0.1">停止 SB2（I0.1）</button>
+<button class="sbtn hmi" data-hold="M1.0">屏上启动（M1.0）</button>
+<button class="sbtn hmi" data-hold="M1.1">屏上停止（M1.1）</button>
+<button class="sbtn toggle" id="rtHome">把工作台放回原位（压 SQ2）</button>
+<button class="sbtn toggle" id="rtMode">切换：加强版（运行标志）</button>
+</div>
+<div class="track" id="rtTrack">
+<div class="limit" id="limSQ2" style="left:11%">SQ2 后端<br>I0.3</div>
+<div class="limit" id="limSQ1" style="left:89%">SQ1 前端<br>I0.2</div>
+<div class="rail-line"></div>
+<div class="car" id="rtCar">工作台</div>
+</div>
+<div class="lamps">
+<span class="lamp" data-lamp="Q0.0"><span class="dot"></span>前进 KM1 Q0.0</span>
+<span class="lamp" data-lamp="Q0.1"><span class="dot"></span>后退 KM2 Q0.1</span>
+<span class="lamp warn" data-lamp="I0.2"><span class="dot"></span>前端限位 I0.2</span>
+<span class="lamp warn" data-lamp="I0.3"><span class="dot"></span>后端限位 I0.3</span>
+</div>
+<div class="sim-msg" data-msg>工作台停在中间。按启动开始往返。</div>
+</div>
+<h4>⑦ 触摸屏对应：自动往返上屏（考试写法）</h4>
+<p>屏上启动并联到前进的启动位置，屏上停止的常闭触点串联进两个网络；限位开关仍是实物输入，屏上只做指示灯显示有没有被压合：</p>
+<div class="tbl-wrap"><table>
+<tr><th>屏上元件</th><th>变量地址</th><th>事件 / 动画</th><th>在梯形图里的位置</th></tr>
+<tr><td>启动按钮</td><td><code>M1.0</code></td><td>按下 SetBit，释放 ResetBit</td><td>网络 1 与 I0.0 并联</td></tr>
+<tr><td>停止按钮</td><td><code>M1.1</code></td><td>按下 SetBit，释放 ResetBit</td><td>常闭触点，串联进网络 1 和网络 2</td></tr>
+<tr><td>前进指示灯</td><td><code>Q0.0</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取</td></tr>
+<tr><td>后退指示灯</td><td><code>Q0.1</code></td><td>动画→外观：0 灰色，1 绿色</td><td>只读取</td></tr>
+<tr><td>前端限位灯</td><td><code>I0.2</code></td><td>动画→外观：0 灰色，1 橙色</td><td>只读取，压到 SQ1 时亮</td></tr>
+<tr><td>后端限位灯</td><td><code>I0.3</code></td><td>动画→外观：0 灰色，1 橙色</td><td>只读取，压到 SQ2 时亮</td></tr>
+</table></div>
+<div id="lad-rthmi"></div>
+<pre>LD  I0.0        LD  I0.2
+O   M1.0        O   Q0.1
+O   I0.3        AN  I0.1
+O   Q0.0        AN  M1.1
+AN  I0.1        AN  I0.3
+AN  M1.1        AN  Q0.0
+AN  I0.2        =   Q0.1
+AN  Q0.1
+=   Q0.0</pre>
+<div class="callout c-teal"><p><span class="t">对照看：</span>屏上两个限位灯轮流亮，就能看清往返节奏——后端灯亮→开始前进，前端灯亮→开始后退。注意考试写法的小隐患上屏后依然存在：工作台停在原位压着 SQ2 时，不按启动也会自己前进，触摸屏解决不了，要靠下面的加强版。</p></div>
+<h4>加强版：加一个运行标志</h4>
+<p>隐患的根源：网络 1 里 <code>O I0.3</code> 这条路不看“有没有按过启动”，只要压着 SQ2 就前进。加一个运行标志 <code>M0.0</code> 串进两个网络就解决了。老师的标准答案是上面那种，考试照上面写不扣分；想写得更严谨再用这个（模拟里点“切换加强版”就能对比）。</p>
+<div id="lad-rtplus"></div>
+<pre>LD  I0.0     LD  I0.0     LD  I0.2
+O   M0.0     O   I0.3     O   Q0.1
+AN  I0.1     O   Q0.0     A   M0.0
+=   M0.0     A   M0.0     AN  I0.3
+             AN  I0.2     AN  Q0.0
+             AN  Q0.1     =   Q0.1
+             =   Q0.0
+// 运行标志      // 前进         // 后退</pre>
+<p><strong>加强版触摸屏对应：</strong>屏上元件和考试写法完全一样（启动 M1.0、停止 M1.1、前进/后退灯 Q0.0/Q0.1、限位灯 I0.2/I0.3），区别只在梯形图改哪里——只改网络 1 的运行标志，网络 2、3 不变：</p>
+<div id="lad-rtplushmi"></div>
+<pre>LD  I0.0
+O   M1.0
+O   M0.0
+AN  I0.1
+AN  M1.1
+=   M0.0</pre>
+<div class="callout c-teal"><p><span class="t">对照看：</span>和 Y-△ 上屏是同一个套路——只要程序里有运行标志 M0.0，屏上按钮就只动 M0.0 那一个网络，后面全部不用改。没按启动时 M0.0 = 0，哪怕工作台压着 SQ2、屏上后端限位灯亮着，也不会自己前进。</p></div>
+<h4>⑧ 易错点与答题要点（说明 4 分）</h4>
+<ul>
+<li>SQ1、SQ2 各出现两次：一处常开（启动对方方向），一处常闭（切断本方向），别漏。</li>
+<li>程序说明四句话：①按 SB1 使 Q0.0 自锁前进，AN I0.2 保证到位自动断开；②I0.2 为 1 使 Q0.1 自锁后退，AN I0.3 保证后退到位断开；③I0.3 为 1 经 O I0.3 重新启动前进，自动往返；④两支路都串停止常闭和对方常闭，实现停止与互锁。</li>
+</ul>
+<h4>⑨ 自测</h4>
+<details><summary>工作台前进途中按停止，然后松开，它会自己继续前进吗？</summary>
+<p>不会。停止切断了 Q0.0 的自锁，松开停止后，启动三条路（I0.0、I0.3、Q0.0）全是 0，必须重新按启动。例外是它恰好停在压着 SQ2 的位置——考试写法下 O I0.3 会让它自己前进，这正是加强版要修的隐患。</p></details>
+<details><summary>如果 SQ1 损坏、永远压不到，会发生什么？</summary>
+<p>前进永远切不断，工作台会一直往前顶到机械极限。真实设备还会加极限限位和过载保护做后备——理解这一点，互锁和保护的意义就通了。</p></details>
+</div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">Y-△ 运行到第 3 秒按停止再启动，会怎样？</div><div class="mini-opts"><button class="mini-opt">直接进三角形</button><button class="mini-opt" data-ok="1">重新星形启动并重新计时 5s</button><button class="mini-opt">停在星形不动</button><button class="mini-opt">KM2、KM3 同时吸合</button></div><div class="mini-explain">停止使 M0.0 释放、T37 清零，再启动从星形重新数 5 秒。</div></div><div class="mini-q"><div class="qtext">工作台停在原位压着 SQ2，没按启动却自己前进，是哪种写法的隐患？</div><div class="mini-opts"><button class="mini-opt">加强版</button><button class="mini-opt" data-ok="1">考试写法（O I0.3 不看运行标志）</button><button class="mini-opt">触摸屏写法</button><button class="mini-opt">互锁写法</button></div><div class="mini-explain">考试写法里 O I0.3 这条路不看有没有按过启动；加强版串入 M0.0 就修好了。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li><strong>Y-△ 时序写反</strong>：KM3 支路漏串 AN Q0.1，KM2 没释放 KM3 就合，可能短时同时吸合短路。</li><li><strong>往返原位自启动隐患</strong>：考试写法压 SQ2 就前进，理解隐患、会写加强版，考试照标准写法不扣分。</li><li>FR 画常闭、停止画常开（正好反了）：FR 常闭接入正常为 1 要画常开 A I0.2，停止常开接入要画常闭 AN I0.1。</li></ul></div>
+</section>
+<section id="appendix">
+<div class="sec-head"><span class="sec-num">8</span><h2>附录：触摸屏通用操作与排查</h2></div>
+<p class="sec-sub">这些不对应某一个梯形图，是所有练习共用的：实训机情况、WinCC flexible SMART V3 建画面与下载的通用步骤、故障排查。做任何练习上屏时，按钮和变量按该练习后面的“触摸屏对应”表来建，操作顺序照这里走。</p>
+<div class="beginner"><b>新手先看这个：</b>上屏只记一条规律：按钮写 M 位、灯读 Q 位；启动并联、停止串联常闭。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li>屏上启动 <code>M1.0</code> 并联、停止 <code>M1.1</code> 串联常闭、反转 <code>M1.2</code> 并联到反转网络。</li><li>按钮事件：按下 SetBit、释放 ResetBit；<strong>练习 2 开始计时是唯一例外，释放不 ResetBit</strong>。</li><li>排查先分边：状态图表写 M 位有反应→问题在屏；没反应→问题在 PLC 程序。</li><li>传送新项目会覆盖屏上原画面和 PLC 原程序，先问老师并备份；接线先断电。</li></ul></div>
+
+
+<h3>你们这台实训机</h3>
+<div class="card">
+<ul>
+<li>型号标签：欧易控 PLC 控制综合实训平台 YS-ESM200H，2021 年 10 月出厂。</li>
+<li>触摸屏是西门子 SMART LINE，旁边有一台工业交换机，蓝色网线接着屏、PLC 和电脑，所以是<strong>以太网</strong>通信。屏的具体型号看屏背面标签。</li>
+<li>屏上<strong>已经有一个画面</strong>：启动、停止、单步、正转、反转五个按钮，四个圆灯，右边还有一组正转、反转。这是老师的程序。</li>
+<li>中间是黑色的西门子 S7-200 SMART CPU 带一个扩展模块，下面有西门子变频器、四个 CJX2 接触器和风扇。</li>
+<li>下层面板有交通灯、自动售货机、快递分拣、四层电梯、水塔水位、电机控制等模块，用黑色排线接到 PLC。</li>
+</ul>
+<div class="callout c-amber"><p><span class="t">先问老师再动：</span>往触摸屏传送新项目会<strong>覆盖</strong>上面那个现成画面，PLC 里下载新程序也会覆盖原程序。先问老师能不能覆盖，最好让老师给你原来的项目文件备份。要是不让覆盖，就只做电脑上的模拟，或者问老师有没有空闲的屏。</p></div>
+<div class="callout c-rose"><p><span class="t">安全：</span>上层面板有三相电源输出和单相电源输出的接线柱，带电。接线、拔线前先断电，不要碰裸露的端子，接好后让老师看过再通电。</p></div>
+<p>下层面板上有人手写了一行字，大意是“所有灯都不亮，PLC 没 IO 通”。如果你做实验时灯全不亮，先检查那根黑色排线有没有插紧，别急着怀疑自己的程序。</p>
+</div>
+
+<h3>在 WinCC flexible SMART V3 里做屏幕</h3>
+<div class="card">
+<p>下面是通用做法。菜单名字、面板型号以机房电脑上实际显示的为准，对不上时先问老师。</p>
+<ol>
+<li><strong>新建项目。</strong>用项目向导，设备选机房触摸屏的型号（看屏幕背面标签，常见是 Smart 700 IE V3 或 Smart 1000 IE V3）。</li>
+<li><strong>建连接。</strong>左边“通信 → 连接”，新建一行，驱动程序选 S7-200 那一项，接口选以太网，填 PLC 的 IP（S7-200 SMART 出厂一般是 192.168.2.1），触摸屏自己的 IP 要和它在同一网段，例如 192.168.2.2。这台机器上屏和 PLC 的 IP 多半已经设好，先查清楚再填，不要改它们。</li>
+<li><strong>建变量。</strong>“通信 → 变量”，每个变量选刚才的连接，数据类型选 Bool。地址照当前练习的“触摸屏对应”表填：按钮是 M 位（如 M1.0、M1.1），指示灯是 Q 位（如 Q0.0、Q0.1、Q0.2），自动往返的限位灯是 I0.2、I0.3。名字随便起，比如“屏_启动”。</li>
+<li><strong>画按钮。</strong>画面里拖一个“按钮”，文字写“启动”。选中它，属性里“事件”页：<strong>按下</strong>加函数 SetBit（变量选屏_启动），<strong>释放</strong>加函数 ResetBit（同一个变量）。其他按钮照对应表做，注意练习 2 的开始计时按钮释放时不要 ResetBit。</li>
+<li><strong>画指示灯。</strong>拖一个圆，属性里“动画 → 外观”，变量选对应表里的灯地址（如 Q0.0），值 0 用灰色、值 1 用绿色。其他灯照做。</li>
+<li><strong>先不接屏，测 PLC。</strong>在 Micro/WIN SMART 里下载程序，打开状态图表，手动写对应表里的按钮变量。以练习 1 为例：输入 M1.0，手动写入 1 再写回 0，Q0.0 应该亮并保持；写 M1.1 = 1 应该断开。这一步通过，再去接屏。</li>
+<li><strong>下载到触摸屏。</strong>“项目 → 传送”，模式选以太网，填触摸屏的 IP，点传送。屏上要先进入传送模式，具体怎么进问老师。</li>
+<li><strong>试。</strong>点屏上按钮，看指示灯和实物接触器是否按该练习“触摸屏对应”里写的时序动作；再试实物按钮，效果应该一样。</li>
+</ol>
+<div class="callout c-amber"><p><span class="t">易错：</span>停止按钮一定要在“释放”时 ResetBit。不然 M1.1 按过一次就一直是 1，常闭触点一直断开，之后再也启动不了。（练习 2 的开始计时按钮是唯一的例外，原因见练习 2 的触摸屏对应。）</p></div>
+<div class="callout c-amber"><p><span class="t">易错：</span>屏上按钮不要直接写 I0.0 这类输入点。输入点每个扫描周期都被外部接线的状态刷新，写进去的值马上被盖掉。按钮写 M 位，灯读 Q 位；只有自动往返的限位灯是读 I 位显示状态，那是读取、不是写入，可以。</p></div>
+<div class="ext"><p><span class="badge-ext">延伸 · 学新知识</span><span class="t">触摸屏变量规划方法</span></p>
+<p>做画面前先列一张变量表再动手：每行写清<strong>屏上元件、变量名、PLC 地址、方向（屏写 PLC / 屏读 PLC）、事件或动画</strong>。地址分配留出整段给触摸屏专用（如本页统一用 M1.0 启动、M1.1 停止、M1.2 反转），不要和程序内部标志 M0.0 混用；按钮一律 M 位、灯一律读 Q 位（限位灯读 I 位显示状态除外）。表列好后，梯形图改哪里、WinCC 里建什么变量照表执行，不容易漏 ResetBit 这类细节。</p></div>
+</div>
+
+<h3>不亮、不动时怎么查</h3>
+<div class="card">
+<div class="tbl-wrap"><table>
+<tr><th>现象</th><th>先查什么</th></tr>
+<tr><td>状态图表里写 M1.0 有反应，屏上点没反应</td><td>问题在屏这边：连接 IP 是否同网段、变量地址是否写成 M1.0、事件有没有选在“按下”。</td></tr>
+<tr><td>状态图表里写 M1.0 也没反应</td><td>问题在 PLC：程序是否已下载、PLC 是否在 RUN、梯形图里是否真的加了 M1.0 的触点。</td></tr>
+<tr><td>点启动后灯亮一下就灭</td><td>没有自锁，或者停止变量 M1.1 还停在 1（没做释放时 ResetBit）。</td></tr>
+<tr><td>屏上提示连接错误、变量显示 #</td><td>网线、IP 网段、PLC 是否上电。先在电脑上 ping 一下 PLC 的 IP。</td></tr>
+<tr><td>灯颜色不变</td><td>动画里选的是“外观”，变量是不是 Q0.0，0 和 1 的颜色有没有设成不同。</td></tr>
+</table></div>
+<h4>没有触摸屏实物时</h4>
+<p>WinCC flexible 里一般有模拟运行：在“项目”菜单里找“使用运行系统启动系统”之类的命令。它只在电脑上显示画面，变量要在模拟表里手工改，只能看画面画得对不对，测不了和 PLC 的联动。是否可用、菜单叫什么，以机房的软件为准。</p>
+<h4>没法替你确认的</h4>
+<ul>
+<li>屏的具体型号，以及它和 PLC 现在设的 IP。照片里看不到，要到现场查。</li>
+<li>下层面板各模块的 I/O 地址。图上字太小，读不准，请以面板上印的和端子排标签为准。</li>
+<li>驱动程序下拉里的具体名字，不同小版本叫法可能有差别。</li>
+<li>状态图表、传送菜单的位置，是按常见版本写的。</li>
+</ul>
+</div>
+<div class="checkpoint"><h4>本章检查点（点选判分）</h4><div class="mini-q"><div class="qtext">屏上按钮应该写哪个地址？</div><div class="mini-opts"><button class="mini-opt">I0.0 输入点</button><button class="mini-opt" data-ok="1">M1.0 等 M 位</button><button class="mini-opt">Q0.0 输出点</button><button class="mini-opt">SM0.0</button></div><div class="mini-explain">输入点每周期被外部接线刷新，写进去马上被盖掉；按钮写 M 位，灯读 Q 位。</div></div><div class="mini-q"><div class="qtext">点屏上停止后，再也启动不了，最可能是什么？</div><div class="mini-opts"><button class="mini-opt">网线松了</button><button class="mini-opt" data-ok="1">停止按钮释放时没做 ResetBit，M1.1 一直为 1</button><button class="mini-opt">灯颜色没设</button><button class="mini-opt">IP 不对</button></div><div class="mini-explain">M1.1 停在 1，常闭触点一直断开。练习 2 开始计时才是故意不 ResetBit 的例外。</div></div></div><div class="mistakes"><span class="t">常见误区</span><ul><li><strong>屏上按钮写 I 点</strong>：写 I0.0 会被采样刷新盖掉，永远没反应；按钮写 M、灯读 Q。</li><li><strong>停止按钮不 ResetBit</strong>：按过一次 M1.1 就一直是 1，之后再也启动不了。</li><li>以为触摸屏能代替互锁/热保护：互锁和 FR 必须留在 PLC 程序与实物线路里，屏只是多一套按钮。</li></ul></div>
+</section>
+
+<section id="glossary">
+<div class="sec-head"><span class="sec-num">词</span><h2>术语词典：大白话 + 考试说法</h2></div>
+<p class="sec-sub">点开任意词条：先看大白话懂意思，再看考试说法学答法。遇到生词回来查，不用硬背。</p>
+<div class="glossary">
+<details><summary>扫描周期</summary><p><strong>大白话：</strong>值班员巡逻一圈的时间：抄输入、算程序、发输出，然后立刻下一圈。</p><p class="exam"><strong>考试说法：</strong>PLC 循环执行输入采样、程序执行、输出刷新三个阶段所需的时间；与 CPU 型号和程序长度有关。</p></details>
+<details><summary>输入映像寄存器 / 输出映像寄存器</summary><p><strong>大白话：</strong>输入的“复印件”和输出的“待发清单”，程序只跟这两份副本打交道。</p><p class="exam"><strong>考试说法：</strong>采样阶段将输入端子状态存入输入映像寄存器；执行结果存入输出映像寄存器，刷新阶段集中送输出模块。</p></details>
+<details><summary>触点（常开 / 常闭）</summary><p><strong>大白话：</strong>程序在问“这个地址是 1 吗”：常开见 1 就通，常闭见 0 就通。</p><p class="exam"><strong>考试说法：</strong>常开触点在地址为 1 时导通；常闭触点在地址为 0 时导通，相当于取反。</p></details>
+<details><summary>线圈</summary><p><strong>大白话：</strong>网络最右边的“结果”：左边条件算完，把 0/1 写进这个地址。</p><p class="exam"><strong>考试说法：</strong>输出指令 = 将逻辑运算结果写入指定地址；同一线圈多次使用以最后一次为准。</p></details>
+<details><summary>自锁（自保持）</summary><p><strong>大白话：</strong>自己给自己续命：线圈的常开触点并联在启动旁，松手不停。</p><p class="exam"><strong>考试说法：</strong>利用接触器（或输出）自身的常开触点保持线圈通电，松开启动按钮后电路仍保持通电。</p></details>
+<details><summary>互锁</summary><p><strong>大白话：</strong>我通电你就别想通电：在对方支路串自己的常闭触点。</p><p class="exam"><strong>考试说法：</strong>防止正、反转接触器同时吸合造成电源相间短路；梯形图软件互锁加电气硬件互锁双重实现。</p></details>
+<details><summary>分辨率 / 设定值 PT</summary><p><strong>大白话：</strong>分辨率是“每数一下多长”，PT 是“数多少下”，乘起来才是延时。</p><p class="exam"><strong>考试说法：</strong>延时时间 = 分辨率 × 设定值 PT，如 100ms × 50 = 5s。</p></details>
+<details><summary>置位 S / 复位 R</summary><p><strong>大白话：</strong>像卡住的开关：S 按下去一直保持 1，R 才把它弹回来。</p><p class="exam"><strong>考试说法：</strong>S 使位元件置 1 并保持，直到 R 使其复位；可用于 Q 区，可多次置位。</p></details>
+<details><summary>边沿指令 EU / ED</summary><p><strong>大白话：</strong>只抓“刚变化的那一瞬间”：EU 抓刚接通，ED 抓刚断开，只有效一拍。</p><p class="exam"><strong>考试说法：</strong>EU 在信号由 OFF 变 ON 时产生一个扫描周期的脉冲；ED 在由 ON 变 OFF 时产生。</p></details>
+<details><summary>顺序控制</summary><p><strong>大白话：</strong>一步一步走：这一步做完才走下一步，像交通灯轮换。</p><p class="exam"><strong>考试说法：</strong>顺序控制继电器指令由 LSCR（装载）、SCRT（转移）、SCRE（结束）组成，配合 S 区使用。</p></details>
+<details><summary>模拟量</summary><p><strong>大白话：</strong>连续变化的量，如温度 23.5℃、压力、水位；开关量只有通/断两种。</p><p class="exam"><strong>考试说法：</strong>模拟量输入模块将外部连续变化的模拟量转换为数字量；模拟量输出模块将数字量转换为模拟量输出。</p></details>
+<details><summary>Modbus RTU</summary><p><strong>大白话：</strong>设备之间用串口“对暗号”的通信规矩，走 RS485 线。</p><p class="exam"><strong>考试说法：</strong>Modbus RTU 采用 RS485 接口；S7-200 SMART 本体不带 RS485，需扩展 SB CM01 信号板。</p></details>
+<details><summary>运行标志</summary><p><strong>大白话：</strong>一个记号 M0.0 表示“正在运行”，启停保护只管它，执行机构只听它。</p><p class="exam"><strong>考试说法：</strong>用位存储器 M 作中间状态标志，实现控制逻辑分层，如 Y-△ 程序中的 M0.0。</p></details>
+<details><summary>双线圈</summary><p><strong>大白话：</strong>同一个线圈写两次，后写的把先写的盖掉，前面白写。</p><p class="exam"><strong>考试说法：</strong>同一输出线圈多次使用时，以最后一次运算结果为准。</p></details>
+<details><summary>立即指令</summary><p><strong>大白话：</strong>不等巡逻节奏，马上读写 I/O 点的“加急通道”。</p><p class="exam"><strong>考试说法：</strong>不受扫描周期限制，直接读写 I/O 点，可减小但不能完全消除响应滞后。</p></details>
+<details><summary>断电保持</summary><p><strong>大白话：</strong>断电后数据还在，重新上电接着用，如累计产量。</p><p class="exam"><strong>考试说法：</strong>断电保持区的范围在系统块中设置，V 区可存放需要断电保持的数据。</p></details>
+</div>
+</section>
+
+<section id="essence-quiz">
+<div class="sec-head"><span class="sec-num">测</span><h2>精华自测：混合小卷</h2></div>
+<p class="sec-sub">从各章精华抽的 12 道题，含读图题和套路应用题。全部答完会给出分层反馈：哪章薄弱、回哪节补。先自己选，不要偷看解析。</p>
+<div id="essenceQuizBox"></div>
+<p id="essenceResult"></p>
+<button class="ghostbtn" id="resetEssence">重做精华自测</button>
+</section>
+
+<section id="cram">
+<div class="sec-head"><span class="sec-num">9</span><h2>考前速记一页</h2></div>
+<p class="sec-sub">考前一晚只看这一节 + ⑥里的错题。数字和公式先背死，易混表对照着记。</p>
+<div class="beginner"><b>新手先看这个：</b>这一页是全课的压缩包：公式数字背死、易混表对照记、清单逐项打勾。</div><div class="chapter-essence"><span class="t">本章精华</span><ul><li>延时公式、Y-△ 两个 1/3、8/16/32、INT 范围、SM 三个位，先背死。</li><li>易混表按“对比”记，不要孤立背单个概念。</li><li>清单没打勾的项，点回对应章节补完再回来。</li></ul></div>
+
+<div class="card">
+<h4 style="margin-top:0">公式与数字</h4>
+<div class="formula">延时 = 分辨率 × PT　·　T37：100ms × 50 = 5s　·　10ms × 100 = 1s</div>
+<div class="grid3">
+<div class="mini"><span class="big">1/3 · 1/3</span><p>Y-△ 启动电流、启动转矩均为直接启动的 1/3</p></div>
+<div class="mini"><span class="big">8 / 16 / 32</span><p>字节 / 字 / 双字的位数；REAL 占 4 字节</p></div>
+<div class="mini"><span class="big">−32768～32767</span><p>INT 整数的取值范围</p></div>
+<div class="mini"><span class="big">V100 高字节</span><p>VW100 = V100（高）+ V101（低）</p></div>
+<div class="mini"><span class="big">SM0.5 = 1s</span><p>1 秒时钟脉冲；SM0.1 首次扫描；SM0.0 始终 ON</p></div>
+<div class="mini"><span class="big">SMB34</span><p>定时中断 0 的时间；SMB35 是定时中断 1</p></div>
+</div>
+<h4>易混对比表</h4>
+<div class="tbl-wrap"><table>
+<tr><th>对比</th><th>记法</th></tr>
+<tr><td>TON / TOF / TONR</td><td>TON 通电等、断电清零；TOF 断电等；TONR 能记账、靠 R 清零</td></tr>
+<tr><td>A / AN / O / ON</td><td>A 串联常开、AN 串联常闭、O 并联常开、ON 并联常闭（A=And 串，O=Or 并）</td></tr>
+<tr><td>MOV_B / W / DW / R</td><td>后缀即类型：字节 8 位、字 16 位、双字 32 位、实数 4 字节</td></tr>
+<tr><td>SHL / SHR / ROL / ROR</td><td>SH 移位丢弃、RO 循环绕回；L 左 R 右</td></tr>
+<tr><td>停止按钮 vs 热继电器画法</td><td>SB2 常开接入→画常闭（AN）；FR 常闭接入→画常开（A）</td></tr>
+<tr><td>继电器输出 vs 晶体管输出</td><td>继电器交直流都能、频率低；晶体管只能直流、速度快</td></tr>
+<tr><td>热继电器 vs 熔断器</td><td>热继电器管过载，熔断器管短路</td></tr>
+<tr><td>输入映像 vs 输出映像</td><td>采样进输入映像，执行结果进输出映像，刷新时送出</td></tr>
+<tr><td>中断 vs 子程序</td><td>中断由事件触发；子程序由 CALL 调用、RET 返回</td></tr>
+<tr><td>屏上启动 vs 屏上停止</td><td>启动并联（O M1.0），停止串联常闭（AN M1.1）；练习2 开始计时释放不 ResetBit</td></tr>
+</table></div>
+<h4>硬件一句话</h4>
+<p>SR = 继电器输出 · 整体式结构 · 本体以太网 RJ45 下载 · RS485 加 SB CM01 · Modbus RTU 用 RS485 · EM AM06 / EM AE04 都是 4 路模拟量输入 · 语言 LAD/STL/FBD · 软件 STEP 7-Micro/WIN SMART · 主程序在程序块 OB1 · 断电保持区在系统块设。</p>
+<h4>自测清单（点一点打勾，只在本页有效）</h4>
+<div id="checklist"></div>
+<p id="checkMsg" style="font-weight:800;color:var(--rose-deep)"></p>
+</div>
+</section>
+
+<footer>
+<p>题目与标准答案来自《复习资料》两套题；梯形图与触摸屏对应按图解版的地址约定绘制。<br>
+复习顺利，考试稳稳的 (๑•̀ㅂ•́)و✧</p>
+</footer>
+</div>
+
+<script>
+/* ---------- 梯形图绘制 ---------- */
+function C(a,name,nc){return{a:a,name:name||'',nc:!!nc};}
+function contactSVG(c,cx,cy){
+  var s='<g class="contact" data-addr="'+c.a+'" data-nc="'+(c.nc?1:0)+'">';
+  s+='<line class="ld-wire" x1="'+(cx-34)+'" y1="'+cy+'" x2="'+(cx-9)+'" y2="'+cy+'"/>';
+  s+='<line class="ld-wire" x1="'+(cx+9)+'" y1="'+cy+'" x2="'+(cx+34)+'" y2="'+cy+'"/>';
+  s+='<line class="ld-bar" x1="'+(cx-9)+'" y1="'+(cy-15)+'" x2="'+(cx-9)+'" y2="'+(cy+15)+'"/>';
+  s+='<line class="ld-bar" x1="'+(cx+9)+'" y1="'+(cy-15)+'" x2="'+(cx+9)+'" y2="'+(cy+15)+'"/>';
+  if(c.nc)s+='<line class="ld-bar" x1="'+(cx-13)+'" y1="'+(cy+13)+'" x2="'+(cx+13)+'" y2="'+(cy-13)+'"/>';
+  s+='<text class="ld-addr" x="'+cx+'" y="'+(cy-22)+'" text-anchor="middle">'+c.a+'</text>';
+  if(c.name)s+='<text class="ld-name" x="'+cx+'" y="'+(cy+30)+'" text-anchor="middle">'+c.name+'</text>';
+  return s+'</g>';
+}
+function renderLadder(id,networks,cap){
+  var el=document.getElementById(id); if(!el)return;
+  var W=540,y=0,parts=[];
+  networks.forEach(function(net){
+    var rows=net.branches.length, top=y+52, rowH=52;
+    var mainY=top+(rows-1)*rowH/2;
+    parts.push('<text class="ld-net" x="26" y="'+(y+20)+'">网络 '+net.n+(net.title?' · '+net.title:'')+'</text>');
+    /* 并联支路 */
+    net.branches.forEach(function(br,i){
+      var by=top+i*rowH;
+      parts.push('<line class="ld-wire" x1="26" y1="'+by+'" x2="66" y2="'+by+'"/>');
+      parts.push(contactSVG(br[0],100,by));
+      parts.push('<line class="ld-wire" x1="134" y1="'+by+'" x2="172" y2="'+by+'"/>');
+    });
+    if(rows>1){
+      parts.push('<line class="ld-wire" x1="172" y1="'+top+'" x2="172" y2="'+(top+(rows-1)*rowH)+'"/>');
+    }
+    /* 串联触点 */
+    var series=net.series||[], sx0=172, sx1=398;
+    var step=series.length?Math.min(112,(sx1-sx0)/series.length):0;
+    var wireFrom=172;
+    series.forEach(function(c,i){
+      var cx=sx0+step*(i+0.5);
+      parts.push('<line class="ld-wire" x1="'+wireFrom+'" y1="'+mainY+'" x2="'+(cx-34)+'" y2="'+mainY+'"/>');
+      parts.push(contactSVG(c,cx,mainY));
+      wireFrom=cx+34;
+    });
+    /* 线圈 / 定时器框 */
+    var coil=net.coil;
+    if(coil.box){
+      parts.push('<line class="ld-wire" x1="'+wireFrom+'" y1="'+mainY+'" x2="428" y2="'+mainY+'"/>');
+      parts.push('<g class="coilwrap" data-addr="'+coil.a+'"><rect class="ld-box" x="420" y="'+(mainY-26)+'" width="118" height="52" rx="8"/>'
+        +'<text class="ld-addr" x="479" y="'+(mainY-4)+'" text-anchor="middle">'+coil.box[0]+'</text>'
+        +'<text class="ld-name" x="479" y="'+(mainY+16)+'" text-anchor="middle">'+coil.box[1]+'</text></g>');
+    }else{
+      parts.push('<line class="ld-wire" x1="'+wireFrom+'" y1="'+mainY+'" x2="456" y2="'+mainY+'"/>');
+      parts.push('<g class="coilwrap" data-addr="'+coil.a+'">'
+        +'<path class="ld-coil" d="M 472 '+(mainY-17)+' A 19 19 0 1 0 472 '+(mainY+17)+'"/>'
+        +'<path class="ld-coil" d="M 488 '+(mainY-17)+' A 19 19 0 1 1 488 '+(mainY+17)+'"/>'
+        +'<line class="ld-wire" x1="507" y1="'+mainY+'" x2="532" y2="'+mainY+'"/>'
+        +'<text class="ld-addr" x="480" y="'+(mainY-26)+'" text-anchor="middle">'+coil.a+'</text>'
+        +(coil.name?'<text class="ld-name" x="480" y="'+(mainY+34)+'" text-anchor="middle">'+coil.name+'</text>':'')
+        +'</g>');
+    }
+    y=top+(rows-1)*rowH+52;
+  });
+  el.className='ladder';
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+y+'" role="img" aria-label="梯形图">'
+    +'<line class="ld-rail" x1="26" y1="8" x2="26" y2="'+(y-8)+'"/>'
+    +parts.join('')+'</svg>'
+    +(cap?'<div class="ladder-cap">'+cap+'</div>':'');
+}
+function paintLadder(id,state){
+  var el=document.getElementById(id); if(!el)return;
+  el.querySelectorAll('.contact').forEach(function(g){
+    var v=state[g.dataset.addr]?1:0, nc=g.dataset.nc==='1';
+    g.classList.toggle('closed', nc?!v:!!v);
+  });
+  el.querySelectorAll('.coilwrap').forEach(function(g){
+    g.classList.toggle('on', !!state[g.dataset.addr]);
+  });
+}
+
+/* 各梯形图定义 */
+renderLadder('ladder-demo',[
+ {n:1,title:'启保停',branches:[[C('I0.0','启动')],[C('Q0.0','自锁')]],series:[C('I0.1','停止',1)],coil:{a:'Q0.0',name:'接触器 KM'}}
+],'左母线是电源，电流从左往右：并联两条路任意一条通，再串过停止的常闭触点，线圈 Q0.0 得电。常闭触点带斜杠。');
+
+var ex1Net=function(hmi){return[{n:1,title:hmi?'启动、自锁、停止（加屏上按钮）':'启动、自锁、停止',
+ branches:hmi?[[C('I0.0','启动 SB1')],[C('M1.0','屏上启动')],[C('Q0.0','自锁')]]
+             :[[C('I0.0','启动 SB1')],[C('Q0.0','自锁')]],
+ series:hmi?[C('I0.1','停止 SB2',1),C('M1.1','屏上停止',1)]:[C('I0.1','停止 SB2',1)],
+ coil:{a:'Q0.0',name:'接触器 KM'}}];};
+renderLadder('lad-ex1',ex1Net(false),'启动与自锁并联，停止常闭串联——一个网络搞定启保停。');
+renderLadder('lad-ex1hmi',ex1Net(true),'启动三条路：实物 I0.0、屏上 M1.0、自锁 Q0.0；停止两个常闭串联，任一按下都停。');
+
+renderLadder('lad-ex2',[
+ {n:1,title:'启动定时器',branches:[[C('I0.0','开关 SA')]],coil:{a:'T37',box:['TON T37','PT = 50 · 5s']}},
+ {n:2,title:'延时到了点灯',branches:[[C('T37','到时触点')]],coil:{a:'Q0.0',name:'灯'}}
+],'网络 1 负责计时，网络 2 负责点灯，分工明确。');
+renderLadder('lad-ex2hmi',[
+ {n:1,title:'启动定时器（加屏上开关）',branches:[[C('I0.0','开关 SA')],[C('M1.0','屏上开关')]],coil:{a:'T37',box:['TON T37','PT = 50 · 5s']}},
+ {n:2,title:'延时到了点灯（不变）',branches:[[C('T37','到时触点')]],coil:{a:'Q0.0',name:'灯'}}
+],'实物开关与屏上开关任意一个接通就计时，两个都断开才清零。');
+
+var ex3Net=function(hmi){return[
+ {n:1,title:hmi?'正转（加屏上按钮）':'正转',
+  branches:hmi?[[C('I0.0','正转 SB1')],[C('M1.0','屏上正转')],[C('Q0.0','自锁')]]
+              :[[C('I0.0','正转 SB1')],[C('Q0.0','自锁')]],
+  series:(hmi?[C('I0.2','停止',1),C('M1.1','屏上停止',1)]:[C('I0.2','停止',1)]).concat([C('Q0.1','互锁',1)]),
+  coil:{a:'Q0.0',name:'正转 KM1'}},
+ {n:2,title:hmi?'反转（加屏上按钮）':'反转',
+  branches:hmi?[[C('I0.1','反转 SB2')],[C('M1.2','屏上反转')],[C('Q0.1','自锁')]]
+              :[[C('I0.1','反转 SB2')],[C('Q0.1','自锁')]],
+  series:(hmi?[C('I0.2','停止',1),C('M1.1','屏上停止',1)]:[C('I0.2','停止',1)]).concat([C('Q0.0','互锁',1)]),
+  coil:{a:'Q0.1',name:'反转 KM2'}}];};
+renderLadder('lad-ex3',ex3Net(false),'两个启保停背靠背，各串对方的常闭触点互锁。');
+renderLadder('lad-ex3hmi',ex3Net(true),'屏上正转/反转并联进各自网络，屏上停止串联进两个网络，互锁仍在 PLC 里。');
+
+renderLadder('lad-yd',[
+ {n:1,title:'运行标志',branches:[[C('I0.0','启动 SB1')],[C('M0.0','自锁')]],
+  series:[C('I0.1','停止 SB2',1),C('I0.2','热继电器 FR')],coil:{a:'M0.0',name:'运行标志'}},
+ {n:2,title:'KM1 主接触器',branches:[[C('M0.0','运行中')]],coil:{a:'Q0.0',name:'KM1 主'}},
+ {n:3,title:'定时 5s',branches:[[C('M0.0','运行中')]],coil:{a:'T37',box:['TON T37','PT = 50 · 5s']}},
+ {n:4,title:'KM2 星形',branches:[[C('M0.0','运行中')]],
+  series:[C('T37','未到时',1),C('Q0.2','互锁',1)],coil:{a:'Q0.1',name:'KM2 星形'}},
+ {n:5,title:'KM3 三角形',branches:[[C('T37','已到时')]],
+  series:[C('M0.0','运行中'),C('Q0.1','KM2 已释放',1)],coil:{a:'Q0.2',name:'KM3 三角形'}}
+],'五个网络：运行标志管启停与保护，KM1 全程吸合，T37 计时，KM2 先通后断，KM3 后通。');
+renderLadder('lad-ydhmi',[
+ {n:1,title:'运行标志（加屏上按钮）',branches:[[C('I0.0','启动 SB1')],[C('M1.0','屏上启动')],[C('M0.0','自锁')]],
+  series:[C('I0.1','停止 SB2',1),C('M1.1','屏上停止',1),C('I0.2','热继电器 FR')],coil:{a:'M0.0',name:'运行标志'}}
+],'只改这一个网络，后面四个网络不用动。');
+
+var rtNet=function(hmi){return[
+ {n:1,title:hmi?'前进 KM1（加屏上按钮）':'前进 KM1',
+  branches:hmi?[[C('I0.0','启动 SB1')],[C('M1.0','屏上启动')],[C('I0.3','后端 SQ2')],[C('Q0.0','自锁')]]
+              :[[C('I0.0','启动 SB1')],[C('I0.3','后端 SQ2')],[C('Q0.0','自锁')]],
+  series:(hmi?[C('I0.1','停止',1),C('M1.1','屏上停止',1)]:[C('I0.1','停止',1)])
+    .concat([C('I0.2','前端 SQ1',1),C('Q0.1','互锁',1)]),
+  coil:{a:'Q0.0',name:'前进 KM1'}},
+ {n:2,title:hmi?'后退 KM2（加屏上停止）':'后退 KM2',
+  branches:[[C('I0.2','前端 SQ1')],[C('Q0.1','自锁')]],
+  series:(hmi?[C('I0.1','停止',1),C('M1.1','屏上停止',1)]:[C('I0.1','停止',1)])
+    .concat([C('I0.3','后端 SQ2',1),C('Q0.0','互锁',1)]),
+  coil:{a:'Q0.1',name:'后退 KM2'}}];};
+renderLadder('lad-rt',rtNet(false),'前进三条启动路（启动、后端限位、自锁），后退由前端限位启动；限位常闭负责切断本方向。');
+renderLadder('lad-rthmi',rtNet(true),'屏上启动并联进前进网络，屏上停止串联进两个网络，限位仍是实物输入。');
+renderLadder('lad-rtplus',[
+ {n:1,title:'运行标志',branches:[[C('I0.0','启动 SB1')],[C('M0.0','自锁')]],
+  series:[C('I0.1','停止 SB2',1)],coil:{a:'M0.0',name:'运行标志'}},
+ {n:2,title:'前进 KM1',branches:[[C('I0.0','启动 SB1')],[C('I0.3','后端 SQ2')],[C('Q0.0','自锁')]],
+  series:[C('M0.0','运行中'),C('I0.2','前端 SQ1',1),C('Q0.1','互锁',1)],coil:{a:'Q0.0',name:'前进 KM1'}},
+ {n:3,title:'后退 KM2',branches:[[C('I0.2','前端 SQ1')],[C('Q0.1','自锁')]],
+  series:[C('M0.0','运行中'),C('I0.3','后端 SQ2',1),C('Q0.0','互锁',1)],coil:{a:'Q0.1',name:'后退 KM2'}}
+],'前进、后退都多串一个 M0.0：没按启动时哪怕压着 SQ2 也不会自己前进。');
+renderLadder('lad-rtplushmi',[
+ {n:1,title:'运行标志（加屏上按钮）',branches:[[C('I0.0','启动 SB1')],[C('M1.0','屏上启动')],[C('M0.0','自锁')]],
+  series:[C('I0.1','停止 SB2',1),C('M1.1','屏上停止',1)],coil:{a:'M0.0',name:'运行标志'}}
+],'加强版上屏只改运行标志这一个网络。');
+
+/* ---------- 模拟通用 ---------- */
+function bindHold(simEl,state,onChange){
+  simEl.querySelectorAll('[data-hold]').forEach(function(btn){
+    var addr=btn.dataset.hold;
+    function down(e){e.preventDefault();state[addr]=1;btn.classList.add('pressed');onChange();}
+    function up(){if(state[addr]){state[addr]=0;btn.classList.remove('pressed');onChange();}}
+    btn.addEventListener('pointerdown',down);
+    btn.addEventListener('pointerup',up);
+    btn.addEventListener('pointerleave',up);
+    btn.addEventListener('pointercancel',up);
+    btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+  });
+}
+function renderSim(simEl,state,msg){
+  simEl.querySelectorAll('[data-lamp]').forEach(function(l){
+    l.classList.toggle('on',!!state[l.dataset.lamp]);
+  });
+  if(msg!=null){var m=simEl.querySelector('[data-msg]'); if(m)m.textContent=msg;}
+}
+
+/* 练习1 */
+var s1={'I0.0':0,'I0.1':0,'M1.0':0,'M1.1':0,'Q0.0':0};
+function scan1(){
+  for(var i=0;i<3;i++)s1['Q0.0']=((s1['I0.0']||s1['M1.0']||s1['Q0.0'])&&!s1['I0.1']&&!s1['M1.1'])?1:0;
+  var msg;
+  if(s1['I0.1']||s1['M1.1'])msg='停止被按下，常闭触点断开，整条路切断——停止优先，电机停。';
+  else if(s1['Q0.0']&&(s1['I0.0']||s1['M1.0']))msg='启动接通，线圈 Q0.0 得电。松开手看看：自锁触点已经闭合了。';
+  else if(s1['Q0.0'])msg='手已松开，电机还在转——电流改走 Q0.0 自锁这条路，这就是“保”。';
+  else msg='电机停着。按一下启动（实物或屏上都可以）试试。';
+  renderSim(document.getElementById('sim-ex1'),s1,msg);
+  paintLadder('lad-ex1',s1);paintLadder('lad-ex1hmi',s1);
+}
+bindHold(document.getElementById('sim-ex1'),s1,scan1);scan1();
+
+/* 练习2 */
+var s2={'I0.0':0,'M1.0':0,'T37':0,'Q0.0':0},ex2Elapsed=0;
+function scan2(){
+  s2['T37']=ex2Elapsed>=5000?1:0;s2['Q0.0']=s2['T37'];
+  var el=document.getElementById('sim-ex2');
+  el.querySelector('[data-bar]').style.width=Math.min(100,ex2Elapsed/50)+'%';
+  var msg;
+  if(s2['Q0.0'])msg='5 秒到，T37 位变 1，灯亮。断开开关（或屏上复位）灯灭、计时清零。';
+  else if(s2['I0.0']||s2['M1.0'])msg='计时中……已过 '+(ex2Elapsed/1000).toFixed(1)+' 秒，还差 '+((5000-ex2Elapsed)/1000).toFixed(1)+' 秒灯才亮。中途断开会清零重来。';
+  else msg='开关断开，定时器清零，灯灭。合上 SA 或点屏上开始计时。';
+  renderSim(el,s2,msg);paintLadder('lad-ex2',s2);paintLadder('lad-ex2hmi',s2);
+}
+document.querySelector('#sim-ex2 [data-toggle]').addEventListener('click',function(){
+  s2['I0.0']=s2['I0.0']?0:1;this.classList.toggle('on',!!s2['I0.0']);scan2();
+});
+document.getElementById('ex2HmiStart').addEventListener('click',function(){s2['M1.0']=1;scan2();});
+document.getElementById('ex2HmiReset').addEventListener('click',function(){s2['M1.0']=0;scan2();});
+scan2();
+
+/* 练习3 */
+var s3={'I0.0':0,'I0.1':0,'I0.2':0,'M1.0':0,'M1.1':0,'M1.2':0,'Q0.0':0,'Q0.1':0};
+function scan3(){
+  for(var i=0;i<3;i++){
+    var q0=s3['Q0.0'],q1=s3['Q0.1'];
+    s3['Q0.0']=((s3['I0.0']||s3['M1.0']||q0)&&!s3['I0.2']&&!s3['M1.1']&&!q1)?1:0;
+    s3['Q0.1']=((s3['I0.1']||s3['M1.2']||q1)&&!s3['I0.2']&&!s3['M1.1']&&!s3['Q0.0'])?1:0;
+  }
+  var msg;
+  if(s3['I0.2']||s3['M1.1'])msg='停止按下，两个网络都被切断，电机停。';
+  else if((s3['I0.1']||s3['M1.2'])&&s3['Q0.0'])msg='正转中按反转——被互锁挡住了！反转网络串了 Q0.0 的常闭触点，正转时它断开。先停再反转。';
+  else if((s3['I0.0']||s3['M1.0'])&&s3['Q0.1'])msg='反转中按正转——同样被互锁挡住。先停再正转。';
+  else if(s3['Q0.0'])msg='正转中（KM1 吸合），自锁保持。试试直接按反转。';
+  else if(s3['Q0.1'])msg='反转中（KM2 吸合），自锁保持。试试直接按正转。';
+  else msg='电机停着。按正转或反转试试。';
+  renderSim(document.getElementById('sim-ex3'),s3,msg);
+  paintLadder('lad-ex3',s3);paintLadder('lad-ex3hmi',s3);
+}
+bindHold(document.getElementById('sim-ex3'),s3,scan3);scan3();
+
+/* 大题1 Y-△ */
+var syd={'I0.0':0,'I0.1':0,'I0.2':1,'M1.0':0,'M1.1':0,'M0.0':0,'Q0.0':0,'Q0.1':0,'Q0.2':0,'T37':0};
+var ydElapsed=0,ydSpeed=1;
+function scanYD(){
+  for(var i=0;i<3;i++){
+    syd['M0.0']=((syd['I0.0']||syd['M1.0']||syd['M0.0'])&&!syd['I0.1']&&!syd['M1.1']&&syd['I0.2'])?1:0;
+    syd['Q0.0']=syd['M0.0'];
+    syd['T37']=(syd['M0.0']&&ydElapsed>=5000)?1:0;
+    syd['Q0.1']=(syd['M0.0']&&!syd['T37']&&!syd['Q0.2'])?1:0;
+    syd['Q0.2']=(syd['T37']&&syd['M0.0']&&!syd['Q0.1'])?1:0;
+  }
+  if(!syd['M0.0'])ydElapsed=0;
+  var el=document.getElementById('sim-yd');
+  el.querySelector('[data-bar]').style.width=(syd['M0.0']?Math.min(100,ydElapsed/50):0)+'%';
+  var msg;
+  if(!syd['I0.2'])msg='热继电器 FR 动作（I0.2 变 0），运行标志 M0.0 释放，三个接触器全部停——过载保护。恢复 FR 后要重新按启动。';
+  else if(syd['Q0.2'])msg='三角形运行中：KM1 + KM3 吸合，KM2 已释放，全压运行。';
+  else if(syd['Q0.1'])msg='星形启动中：KM1 + KM2 吸合，降压启动。已过 '+(ydElapsed/1000).toFixed(1)+' 秒，满 5 秒切换三角形。';
+  else msg='电机停着。按启动，看星形→三角形的切换。';
+  renderSim(el,syd,msg);paintLadder('lad-yd',syd);paintLadder('lad-ydhmi',syd);
+}
+bindHold(document.getElementById('sim-yd'),syd,scanYD);
+document.getElementById('ydFR').addEventListener('click',function(){
+  syd['I0.2']=syd['I0.2']?0:1;this.classList.toggle('on',!syd['I0.2']);
+  this.textContent=syd['I0.2']?'模拟 FR 过载动作':'FR 已动作，点我恢复';scanYD();
+});
+document.getElementById('ydSpeed').addEventListener('click',function(){
+  ydSpeed=ydSpeed===1?5:1;this.classList.toggle('on',ydSpeed===5);
+  this.textContent=ydSpeed===5?'加速中 ×5（点我恢复）':'加速演示 ×5';
+});
+scanYD();
+
+/* 大题2 往返 */
+var srt={'I0.0':0,'I0.1':0,'I0.2':0,'I0.3':0,'M1.0':0,'M1.1':0,'M0.0':0,'Q0.0':0,'Q0.1':0};
+var rtPos=45,rtEnhanced=false,rtStarted=false,rtFlaw=false;
+function scanRT(){
+  srt['I0.3']=rtPos<=0.5?1:0;
+  srt['I0.2']=rtPos>=99.5?1:0;
+  if(srt['I0.0']||srt['M1.0']){rtStarted=true;rtFlaw=false;}
+  if(srt['I0.1']||srt['M1.1'])rtFlaw=false;
+  for(var i=0;i<3;i++){
+    var q0=srt['Q0.0'],q1=srt['Q0.1'];
+    if(rtEnhanced){
+      srt['M0.0']=((srt['I0.0']||srt['M1.0']||srt['M0.0'])&&!srt['I0.1']&&!srt['M1.1'])?1:0;
+      srt['Q0.0']=((srt['I0.0']||srt['I0.3']||q0)&&srt['M0.0']&&!srt['I0.2']&&!q1)?1:0;
+      srt['Q0.1']=((srt['I0.2']||q1)&&srt['M0.0']&&!srt['I0.3']&&!srt['Q0.0'])?1:0;
+    }else{
+      srt['M0.0']=0;
+      srt['Q0.0']=((srt['I0.0']||srt['M1.0']||srt['I0.3']||q0)&&!srt['I0.1']&&!srt['M1.1']&&!srt['I0.2']&&!q1)?1:0;
+      srt['Q0.1']=((srt['I0.2']||q1)&&!srt['I0.1']&&!srt['M1.1']&&!srt['I0.3']&&!srt['Q0.0'])?1:0;
+    }
+  }
+  var car=document.getElementById('rtCar');
+  car.style.left=(6+rtPos*0.88)+'%';
+  document.getElementById('limSQ1').classList.toggle('hit',!!srt['I0.2']);
+  document.getElementById('limSQ2').classList.toggle('hit',!!srt['I0.3']);
+  var msg;
+  if(srt['I0.1']||srt['M1.1'])msg='停止按下，立即停。松开后不会自己动（除非恰好压着 SQ2 且是考试写法）。';
+  else if(rtFlaw&&srt['Q0.0'])msg='注意！没按启动，工作台压着 SQ2 就自己前进了——这就是考试写法的小隐患。切换加强版再放回原位试试。';
+  else if(srt['I0.2']&&srt['Q0.1'])msg='压到前端 SQ1：前进被切断，后退被启动，自动换向。';
+  else if(srt['I0.3']&&srt['Q0.0'])msg='压到后端 SQ2：后退被切断，前进被启动，自动换向。';
+  else if(srt['Q0.0'])msg='前进中（KM1 吸合）……到前端压 SQ1 会自动后退。';
+  else if(srt['Q0.1'])msg='后退中（KM2 吸合）……到后端压 SQ2 会自动前进。';
+  else if(rtEnhanced&&srt['I0.3'])msg='加强版：压着 SQ2 但没按启动，M0.0 = 0，工作台稳稳停着。隐患修好了。';
+  else msg='工作台停着。按启动开始往返。';
+  renderSim(document.getElementById('sim-rt'),srt,msg);
+  paintLadder('lad-rt',srt);paintLadder('lad-rthmi',srt);
+  paintLadder('lad-rtplus',srt);paintLadder('lad-rtplushmi',srt);
+}
+bindHold(document.getElementById('sim-rt'),srt,scanRT);
+document.getElementById('rtHome').addEventListener('click',function(){
+  rtPos=0;srt['Q0.0']=0;srt['Q0.1']=0;rtStarted=false;rtFlaw=!rtEnhanced;scanRT();
+});
+document.getElementById('rtMode').addEventListener('click',function(){
+  rtEnhanced=!rtEnhanced;srt['M0.0']=0;srt['Q0.0']=0;srt['Q0.1']=0;rtStarted=false;rtFlaw=false;
+  this.classList.toggle('on',rtEnhanced);
+  this.textContent=rtEnhanced?'当前：加强版（点我回考试写法）':'切换：加强版（运行标志）';
+  scanRT();
+});
+scanRT();
+
+/* 全局时钟：练习2 / Y-△ 计时，往返移动 */
+setInterval(function(){
+  var dirty=false;
+  if(s2['I0.0']||s2['M1.0']){if(ex2Elapsed<5000){ex2Elapsed+=50;dirty=true;}}
+  else if(ex2Elapsed!==0){ex2Elapsed=0;dirty=true;}
+  if(dirty)scan2();
+  if(syd['M0.0']&&ydElapsed<5000){ydElapsed=Math.min(5000,ydElapsed+50*ydSpeed);scanYD();}
+  if(srt['Q0.0']||srt['Q0.1']){
+    rtPos+=(srt['Q0.0']?1.15:0)-(srt['Q0.1']?1.15:0);
+    rtPos=Math.max(0,Math.min(100,rtPos));scanRT();
+  }
+},50);
+
+/* ---------- 地基小演示 ---------- */
+var contactVal=0;
+document.getElementById('contactToggle').addEventListener('click',function(){
+  contactVal=contactVal?0:1;
+  this.textContent='I0.0 = '+contactVal+'（点我切换）';
+  this.classList.toggle('on',!!contactVal);
+  var no=document.getElementById('lampNO'),nc=document.getElementById('lampNC');
+  no.classList.toggle('on',!!contactVal);nc.classList.toggle('on',!contactVal);
+  no.lastChild.textContent='常开触点：'+(contactVal?'导通':'断开');
+  nc.lastChild.textContent='常闭触点：'+(contactVal?'断开':'导通');
+});
+document.getElementById('lampNC').classList.add('on');
+
+var scanTexts=[
+ '① 输入采样：PLC 一次性读入全部输入端子的状态，存入输入映像寄存器（I 区）。这一阶段里，外部按钮再怎么变，程序也“看不见”，要等下一圈。',
+ '② 程序执行：按用户程序顺序逐条执行指令，读的是输入映像寄存器的复印件，结果写入输出映像寄存器（Q 区）和其他存储单元。此时输出端子还没变化。',
+ '③ 输出刷新：把输出映像寄存器的结果集中送到输出模块，驱动接触器、指示灯。然后立刻回到 ①，开始下一圈——这就是循环扫描。'
+];
+var scanMsg=document.getElementById('scanMsg');
+scanMsg.textContent=scanTexts[0];
+document.querySelectorAll('#scanSteps button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#scanSteps button').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active');scanMsg.textContent=scanTexts[+b.dataset.step];
+  });
+});
+
+function timerCalc(){
+  var res=+document.getElementById('timerRes').value;
+  var pt=+document.getElementById('timerPT').value||0;
+  var ms=res*pt;
+  document.getElementById('timerOut').textContent='= '+res+'ms × '+pt+' = '+ms+'ms = '+(ms/1000)+'s';
+}
+document.getElementById('timerRes').addEventListener('change',timerCalc);
+document.getElementById('timerPT').addEventListener('input',timerCalc);
+timerCalc();
+
+/* ---------- 目录高亮 + 进度 ---------- */
+var navLinks={};
+document.querySelectorAll('#nav a').forEach(function(a){navLinks[a.getAttribute('href').slice(1)]=a;});
+var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){
+      Object.values(navLinks).forEach(function(a){a.classList.remove('active');});
+      var link=navLinks[en.target.id];
+      if(link){link.classList.add('active');link.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}
+    }
+  });
+},{rootMargin:'-30% 0px -60% 0px'});
+Object.keys(navLinks).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s);});
+window.addEventListener('scroll',function(){
+  var h=document.documentElement;
+  var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;
+  document.getElementById('progress').style.width=p+'%';
+},{passive:true});
+
+/* ---------- 速记清单 ---------- */
+var checks=[
+ '能说清 I0.0 三段读法，以及 I/Q/M/V/SM/S/T/C 各区作用',
+ '能解释停止按钮画常闭、热继电器画常开的原因',
+ '能背出扫描周期三阶段顺序，并解释响应滞后',
+ 'A/AN/O/ON、LD、= 指令含义不会混',
+ 'TON/TOF/TONR 三方面区别能完整说出，延时公式会算',
+ 'SM0.0/0.1/0.5、SMB34 的功能记得住',
+ '中断与子程序的区别说得清，CALL/RET 不写反',
+ 'MOV 后缀、移位指令看名字能判断',
+ '直接寻址与间接寻址各能举一例',
+ 'SR、以太网、SB CM01、Modbus、AM06/AE04 等硬件点认得准',
+ '启保停、正反转互锁梯形图能默画，STL 能默写',
+ 'Y-△ 五个网络能默画，程序说明四句话能写出',
+ '工作台往返两个网络能默画，限位双重作用说得清',
+ '触摸屏上屏规律：启动并联、停止串联常闭，练习2 的例外记得住'
+];
+var cl=document.getElementById('checklist');
+checks.forEach(function(t){
+  var b=document.createElement('button');b.className='check-item';
+  b.innerHTML='<span class="box"></span><span>'+t+'</span>';
+  b.addEventListener('click',function(){
+    b.classList.toggle('done');
+    b.querySelector('.box').textContent=b.classList.contains('done')?'✓':'';
+    var done=cl.querySelectorAll('.done').length;
+    document.getElementById('checkMsg').textContent=
+      done===checks.length?'全部打勾啦，稳稳去考试吧 (๑•̀ㅂ•́)و✧':'已确认 '+done+' / '+checks.length+' 项';
+  });
+  cl.appendChild(b);
+});
+</script>
+
+<script>
+/* ---------- 逐题精讲数据（题目与答案以《复习资料》为准） ---------- */
+var CHOICE1=[
+[1,'CPU SR40 型号中“SR”表示该 CPU 的输出类型为',['晶体管输出','继电器输出','双向可控硅输出','模拟量输出'],1,'SR 是继电器输出的标志，40 是点数规模。晶体管输出是 ST；输出只有开关量/模拟量之分时，SR 特指继电器这种开关量输出形式。','④ 硬件速记','#hardware'],
+[3,'S7-200 SMART 的 CPU 本体不带 RS485 接口，要扩展 RS485 通信应选用',['EM AM06 模拟量模块','EM DR16 数字量模块','SB CM01 信号板','MicroSD 存储卡'],2,'扩展 RS485 用 SB CM01 信号板。EM AM06 管模拟量、EM DR16 管数字量扩展、MicroSD 是存储卡，都不提供 RS485。','④ 硬件速记','#hardware'],
+[4,'下列不属于 S7-200 SMART 支持的编程语言的是',['梯形图（LAD）','语句表（STL）','功能块图（FBD）','C 语言'],3,'支持 LAD、STL、FBD 三种图形/文本语言，不支持 C 语言。','④ 硬件速记','#hardware'],
+[6,'S7-200 SMART 中，双字（DWORD）数据的长度是',['8 位','16 位','32 位','64 位'],2,'字节 8 位、字 16 位、双字 32 位。64 位是双精度浮点，这台 PLC 的基本类型里没有。','① 数据长度','#data'],
+[7,'REAL（实数）型数据在 PLC 中占用',['2 个字节','4 个字节','8 个字节','16 个字节'],1,'REAL 是单精度浮点，占 4 个字节（32 位），和双字一样大。2 字节是字，8 字节是双精度。','① 数据长度','#data'],
+[8,'PLC 断电保持区的范围可以在（　）中设置',['程序块','数据块','系统块','符号表'],2,'断电保持是系统级配置，在系统块中设置。程序块存程序，符号表只是给地址起名字。','④ 硬件速记','#hardware'],
+[10,'定时中断 0 的定时时间由特殊存储器（　）设定',['SMB34','SMB35','SMB36','SMB37'],0,'定时中断 0 配 SMB34，定时中断 1 配 SMB35，顺序对齐记。','③ SM 位','#sm'],
+[11,'中断服务程序的特点是',['由主程序用 CALL 指令调用','每个扫描周期执行一次','由中断事件触发执行','整个程序只执行一次'],2,'中断由事件触发，事件来几次执行几次。CALL 调用的是子程序；每周期执行的是主程序。','③ 中断','#interrupt'],
+[12,'S7-200 SMART 用户程序中的主程序存放在',['数据块 DB1','系统块','程序块（OB1）','存储卡'],2,'主程序在程序块 OB1。系统块存配置，数据块存数据初值。','④ 硬件速记','#hardware'],
+[13,'S7-200 SMART 的编程软件是',['STEP 7','TIA Portal','GX Developer','STEP 7-Micro/WIN SMART'],3,'S7-200 SMART 用 STEP 7-Micro/WIN SMART。STEP 7 / TIA Portal 是 S7-300/400/1200/1500 的，GX Developer 是三菱的。','④ 硬件速记','#hardware'],
+[14,'采用 Modbus RTU 协议通信时，S7-200 SMART 需要具备的接口是',['以太网接口','USB 接口','RS485 接口','PROFIBUS 接口'],2,'Modbus RTU 是串行协议，走 RS485。本体不带 RS485，要加 SB CM01 信号板。','④ 硬件速记','#hardware'],
+[15,'模拟量模块 EM AM06 提供模拟量输入通道',['4 路','2 路','6 路','8 路'],0,'EM AM06 提供 4 路模拟量输入（另有模拟量输出）。和 EM AE04 的 4 路一起记。','④ 硬件速记','#hardware'],
+[16,'梯形图中指令“A”表示',['并联常开触点','串联常开触点','串联常闭触点','输出线圈'],1,'A = And，串联常开。串联常闭是 AN，并联常开是 O，输出线圈是 =。','② STL 对照','#stl'],
+[17,'梯形图中指令“O”表示',['串联常开触点','串联常闭触点','并联常开触点','并联常闭触点'],2,'O = Or，并联常开。并联常闭是 ON，串联的是 A / AN。','② STL 对照','#stl'],
+[19,'置位指令 S 与复位指令 R 配合使用时，位元件的状态是',['S 使其置 1 后一直保持，直到 R 使其复位','每个扫描周期自动复位','只能置位一次，之后不能再置位','不能用于 Q 区'],0,'S 置 1 后保持，R 才复位，像卡住的开关。可以反复置位，也能用于 Q 区。','② STL 对照','#stl'],
+[20,'某 TON 定时器的分辨率为 10ms，设定值 PT=100，则其延时时间为',['0.1s','1s','10s','100s'],1,'延时 = 分辨率 × PT = 10ms × 100 = 1000ms = 1s。注意单位换算，10s 是把 ms 当成 100ms 算的结果。','③ 定时器','#timer'],
+[21,'将一个 16 位数据传送到目标地址，应使用的指令是',['MOV_B','MOV_W','MOV_DW','MOV_R'],1,'16 位是字 Word，所以 MOV_W。MOV_B 传字节（8 位），MOV_DW 传双字（32 位），MOV_R 传实数。','③ 传送指令','#mov'],
+[22,'循环左移字节指令是',['SHL_B','SHR_B','ROL_B','ROR_B'],2,'RO = Rotate 循环，L = Left 左，_B = 字节，所以 ROL_B。SH 是普通移位，ROR 是循环右移。','③ 移位指令','#mov'],
+[23,'关于立即输入、立即输出指令，下列说法正确的是',['可以完全消除输入输出的响应滞后','不受扫描周期限制，直接读写 I/O 点','只有晶体管输出型 CPU 才能使用','只能在中断程序中使用'],1,'立即指令绕过映像寄存器直接读写 I/O 点，不受扫描周期限制。但只能减小滞后、不能完全消除；与输出类型无关，也不局限于中断程序。','② 立即指令','#stl'],
+[24,'三相异步电动机采用 Y-△ 降压启动时，其启动电流和启动转矩分别为直接启动时的',['1/3、1/3','1/2、1/2','1/3、1/2','1/2、1/3'],0,'两个都是 1/3。星形接法每相电压降为 1/√3，电流和转矩都降为 1/3。','⑤ Y-△ 启动','#motor'],
+[25,'接触器自锁（自保持）电路的作用是',['实现过载保护','实现短路保护','松开启动按钮后电路仍保持通电','实现点动控制'],2,'自锁就是松手不停车。过载保护靠热继电器，短路保护靠熔断器；点动恰恰是没有自锁的接法。','② 自锁','#ladder-read']
+];
+var CHOICE2=[
+[1,'在输出刷新阶段，PLC 将（　）中的内容送到输出模块',['输出映像寄存器','输入映像寄存器','变量存储器 V','累加器 AC'],0,'程序执行的结果先存在输出映像寄存器，刷新阶段统一送到输出模块。输入映像寄存器是采样阶段用的。','① 扫描周期','#scan'],
+[2,'S7-200 SMART 系列 PLC 在结构上属于（　）',['整体式（紧凑型）','模块式','机架式','分布式'],0,'CPU、电源、I/O 集成在一个机身里，是整体式（紧凑型），需要时再加扩展模块。','④ 硬件速记','#hardware'],
+[4,'CPU SR20 型号中“SR”表示该 CPU 的输出类型为（　）',['晶体管输出','继电器输出','双向可控硅输出','模拟量输出'],1,'和第一套第 1 题一样：SR = 继电器输出。这类题重复考，说明是必背项。','④ 硬件速记','#hardware'],
+[5,'S7-200 SMART 的 CPU 本体与计算机通信主要采用（　）',['RS232 接口','RS485 接口','以太网（RJ45）接口','USB 接口'],2,'本体集成以太网口，网线直连电脑下载程序。RS485 本体不带，要加信号板。','④ 硬件速记','#hardware'],
+[6,'PLC 一个扫描周期中三个阶段执行的顺序是（　）',['程序执行→输入采样→输出刷新','输入采样→程序执行→输出刷新','输出刷新→输入采样→程序执行','输入采样→输出刷新→程序执行'],1,'先采样、再执行、后刷新。顺序错一个阶段都不行，这是问答题的地基。','① 扫描周期','#scan'],
+[7,'在输入采样阶段，PLC 将外部输入信号的状态读入（　）',['输入映像寄存器','输出映像寄存器','变量存储器 V','累加器 AC'],0,'采样读入输入映像寄存器，程序执行时读这份复印件。','① 扫描周期','#scan'],
+[9,'特殊存储器位 SM0.1 的功能是（　）',['始终为 ON','首次扫描为 ON，且只保持一个扫描周期','产生 1s 时钟脉冲','首次扫描为 OFF'],1,'SM0.1 只在开机第一圈为 ON，常用于初始化。始终 ON 的是 SM0.0，1s 脉冲是 SM0.5。','③ SM 位','#sm'],
+[10,'产生周期为 1s 时钟脉冲的特殊存储器位是（　）',['SM0.0','SM0.1','SM0.4','SM0.5'],3,'SM0.5 是 1s 脉冲（0.5s ON / 0.5s OFF）。SM0.4 是 1 分钟脉冲，SM0.0 始终 ON，SM0.1 首次扫描。','③ SM 位','#sm'],
+[12,'某 TON 定时器的分辨率为 100ms，设定值 PT=50，则其延时时间为（　）',['0.5s','5s','50s','500ms'],1,'100ms × 50 = 5000ms = 5s，正是 Y-△ 大题用的 T37。500ms 和 0.5s 是同一个错误答案的两种写法。','③ 定时器','#timer'],
+[13,'TONR 定时器与 TON 定时器的主要区别是（　）',['TONR 只能延时断开','TONR 不需要设定值','TONR 的分辨率固定为 1ms','TONR 具有记忆功能，IN 端断开后当前值保持'],3,'TONR 有记忆：IN 断开当前值保持，再接通接着累计，靠 R 清零。延时断开的是 TOF。','③ 定时器','#timer'],
+[14,'地址“I0.3”中的“0”和“3”分别表示（　）',['字节地址为 0、位号为 3','位号为 0、字节地址为 3','第 0 号扩展模块、第 3 号通道','字地址为 0、字节号为 3'],0,'地址读法：区 + 字节号 . 位号。I0.3 = 输入区第 0 字节第 3 位。','① 地址怎么读','#addr'],
+[15,'字 VW100 由 V100 和 V101 两个字节组成，其中（　）',['V101 为高字节','V99 为高字节','V100 为高字节','V102 为高字节'],2,'地址小的 V100 是高字节，V101 是低字节。VW100 只由这两个字节组成，与 V99、V102 无关。','① 数据长度','#data'],
+[16,'S7-200 SMART 中 INT（整数）型数据的取值范围是（　）',['0～255','0～65535','-2147483648～2147483647','-32768～32767'],3,'INT 是 16 位有符号整数，范围 −32768～32767。0～255 是字节，0～65535 是无符号字，第三个是 32 位整数。','① 数据长度','#data'],
+[17,'上升沿指令（EU）的作用是（　）',['信号由 OFF 变 ON 时产生一个扫描周期的脉冲','信号由 ON 变 OFF 时产生一个扫描周期的脉冲','使信号保持为 ON','对信号取反'],0,'EU 抓“刚接通”的瞬间，输出一个扫描周期的脉冲。由 ON 变 OFF 的是下降沿 ED。','② STL 对照','#stl'],
+[18,'立即输出指令“=I”的特点是（　）',['在下一个扫描周期才刷新输出','只能用于继电器输出型 CPU','不受扫描周期限制，立即刷新输出模块','可以代替定时器使用'],2,'=I 不等输出刷新阶段，立即把结果送到输出模块。与输出类型无关，也不能代替定时器。','② 立即指令','#stl'],
+[19,'同一程序中同一个输出线圈（如 Q0.0）被多次使用（双线圈），则（　）',['程序无法编译','各次运算结果相“或”','以最后一次运算结果为准','各次运算结果相“与”'],2,'PLC 按顺序往 Q0.0 写值，后写的盖掉先写的，所以以最后一次为准。不报错，也不是或/与关系。','② 双线圈','#ladder-read'],
+[20,'顺序控制继电器指令由下列三条指令组成（　）',['LSCR、SCRT、SCRE','LD、A、O','S、R、=','FOR、NEXT、RET'],0,'LSCR 装载、SCRT 转移、SCRE 结束。LD/A/O 是基本逻辑，S/R 是置位复位，FOR/NEXT 是循环。','③ 顺序控制','#seq'],
+[21,'子程序调用与返回所使用的指令是（　）',['JMP、LBL','FOR、NEXT','CALL、RET','LSCR、SCRE'],2,'CALL 调用、RET 返回。JMP/LBL 是跳转，FOR/NEXT 是循环，LSCR/SCRE 是顺序控制。','③ 子程序','#sub'],
+[22,'模拟量输入模块 EM AE04 有模拟量输入通道（　）',['4 路','2 路','6 路','8 路'],0,'EM AE04 是 4 路模拟量输入，和 EM AM06 一起记。','④ 硬件速记','#hardware'],
+[24,'三相异步电动机正反转控制电路中，两个接触器之间必须设置互锁，其目的是（　）',['减小启动电流','实现过载保护','实现降压启动','防止两个接触器同时吸合造成电源短路'],3,'正、反转接触器同时吸合会让三相电源相间短路，互锁就是防这个。降压启动是 Y-△ 的事，过载保护靠热继电器。','⑤ 电机基础','#motor'],
+[25,'三相异步电动机控制电路中，起过载保护作用的电器是（　）',['熔断器','接触器','热继电器','按钮'],2,'热继电器管过载，熔断器管短路。接触器是执行元件，按钮是操作元件，都不做保护。','⑤ 电机基础','#motor']
+];
+var JUDGE1=[
+[1,'PLC 的扫描周期只与 CPU 的型号有关，与用户程序的长度无关',false,'错。程序越长，一圈扫描走得越久，扫描周期越长。CPU 型号和程序长度都影响它。','① 扫描周期','#scan'],
+[2,'继电器输出型 PLC 既可以驱动交流负载，也可以驱动直流负载，但开关频率较低',true,'对。继电器触点交直流都能通，但机械动作慢，开关频率低。对比晶体管输出：快，但只能直流。','④ 硬件速记','#hardware'],
+[3,'TON 定时器的 IN 端由 ON 变为 OFF 后，当前值自动清零',true,'对。TON 无记忆，一断开就清零。想保持当前值要用 TONR。','③ 定时器','#timer'],
+[6,'同一台 PLC 中，一个子程序只能被调用一次',false,'错。子程序可以多次调用，也可以嵌套调用（层数不宜过多）——这正是它省程序的意义。','③ 子程序','#sub'],
+[7,'中断服务程序由主程序用 CALL 指令调用执行',false,'错。中断由中断事件触发执行；CALL 调用的是子程序。','③ 中断','#interrupt'],
+[8,'SM0.0 在 PLC 运行期间始终为 ON，可作为常开或常闭条件使用',true,'对。SM0.0 始终 ON，需要“永远通”的条件时就用它。','③ SM 位','#sm'],
+[9,'PLC 的输出端子可以直接接三相异步电动机的主电路',false,'错。输出点驱动接触器线圈，由接触器主触点接通电机主电路的大电流。','① PLC 是什么','#foundation'],
+[10,'模拟量输入模块的作用是将外部连续变化的模拟量转换成 PLC 可以处理的数字量',true,'对。温度、压力这类连续量经模拟量输入模块变成数字量，PLC 才能处理。','④ 硬件速记','#hardware']
+];
+var JUDGE2=[
+[1,'S7-200 SMART 的 CPU 本体集成以太网接口，可用网线直接与计算机连接进行程序下载',true,'对。本体带 RJ45 以太网口，这是它下载程序的主要方式。','④ 硬件速记','#hardware'],
+[2,'晶体管输出型 PLC 既能驱动交流负载，也能驱动直流负载',false,'错。晶体管输出只能驱动直流负载。交直流都能驱动的是继电器输出。','④ 硬件速记','#hardware'],
+[3,'字节、字、双字分别由 8 位、16 位、32 位二进制数组成',true,'对。8 / 16 / 32，这组数字背死。','① 数据长度','#data'],
+[4,'采用间接寻址时，通过指针（*）访问指针所指单元中的数据',true,'对。& 取地址存入指针，* 访问指针所指单元的内容。','③ 寻址','#addressing'],
+[5,'输入采样阶段每个扫描周期只进行一次，因此输入信号的持续时间应大于一个扫描周期才能被可靠读入',true,'对。信号太短可能躲过采样瞬间，所以要持续得比一个扫描周期长。','① 扫描周期','#scan'],
+[6,'定时器的设定值 PT 可以直接按秒设定，与定时器的分辨率无关',false,'错。延时 = 分辨率 × PT，PT 只是“数多少下”，必须结合分辨率。','③ 定时器','#timer'],
+[7,'CTUD 是双向（加/减）计数器',true,'对。U = Up 加计数，D = Down 减计数。','③ 计数器','#instructions'],
+[10,'模拟量输出模块将 PLC 内部的数字量转换成模拟量（电压或电流）输出',true,'对。与模拟量输入正好反过来：数字量 → 模拟量。','④ 硬件速记','#hardware']
+];
+var QA=[
+['第一套 · 问答 1','写出 S7-200 SMART 中 I、Q、M、V、SM、S、T、C 存储区的作用。',
+ 'I 是输入的“复印件”，Q 是输出的“待发清单”，M 是中间记号本，V 是大仓库，SM 是 PLC 自己的小广播，S 管顺序控制，T 是定时器，C 是计数器。',
+ 'I 区为输入映像寄存器，存放外部输入信号的状态；Q 区为输出映像寄存器，存放程序运算结果，刷新时送输出模块；M 区为位存储器，用作中间继电器，存放中间状态；V 区为变量存储器，存放数据、运算参数及需要断电保持的数据；SM 区为特殊存储器，存放系统状态、时钟等信息；S 区为顺序控制继电器，用于顺序控制（步进控制）；T 区为定时器，当前值 Txx 为字，位为其状态；C 区为计数器，记录输入脉冲个数。'],
+['第一套 · 问答 2','什么是直接寻址？什么是间接寻址？各举一例说明。',
+ '直接寻址是把门牌号写死在指令里；间接寻址是把门牌号写在一张纸条（指针）上，换纸条就能去不同的房间，适合循环处理成批数据。',
+ '直接寻址是在指令中直接给出操作数的存储区及地址，操作数地址固定不变，例如 I0.0、Q0.1、VW100、MW10，指令“LD I0.0”就是直接寻址。间接寻址是把操作数的地址存放在指针中，指令中给出指针，再用“*”访问指针所指向单元的内容，例如先用“MOVD &VB100, VD200”将 V100 的地址送入 VD200 作指针，再用“*VD200”访问 V100 中的数据；改变指针中的地址，就能访问不同的存储单元，适用于循环处理成批数据。'],
+['第一套 · 问答 3','子程序有何作用？使用子程序时应注意哪些问题？',
+ '子程序是工具包：重复的活儿打包一次，到处调用。注意它不能自己跑、能多次调用、局部变量存不住要保持的数据。',
+ '作用：把需要多次使用或功能相对独立、结构复杂的程序段写成子程序，供主程序反复调用，可以缩短程序长度、减少重复劳动，使程序结构清晰、便于调试和修改，实现程序的模块化。注意：①子程序必须用 CALL 指令调用、用 RET 指令返回，不能单独执行；②子程序可以多次调用，也可以嵌套调用，但嵌套层数不宜过多；③子程序内可以使用局部变量 L，调用时分配、返回时释放，不能用局部变量保存需要保持的数据；④编写子程序时要注意调用条件，避免出现意外的重复执行。'],
+['第一套 · 问答 4','与继电器—接触器控制相比，PLC 控制具有哪些优点？',
+ '六个词：可靠、灵活、功能强、小巧、好诊断、能联网。展开就是背诵版的六条。',
+ '①可靠性高、抗干扰能力强，内部采用大规模集成电路，并有完善的软硬件保护；②通用性、灵活性强，控制逻辑由程序实现，改变控制要求只需修改程序，不必改动硬接线；③功能强，除逻辑控制外还具有定时、计数、运算、数据处理和通信等功能；④体积小、重量轻、功耗低，接线少，安装维护方便；⑤具有监视、诊断和在线修改功能，调试和查找故障方便；⑥可实现复杂的顺序控制、模拟量控制和网络通信，易于与上位机、触摸屏等组成控制系统。'],
+['第二套 · 问答 1','简述 PLC 的循环扫描工作过程，并说明为什么会产生输入、输出响应滞后。',
+ '值班员一圈圈巡逻：抄输入、算程序、发输出。滞后是因为输入只能等下一圈采样才被看见，输出只能等刷新才送出。',
+ 'PLC 采用循环扫描方式工作，一个扫描周期分为三个阶段：①输入采样，PLC 以扫描方式读入全部输入端子的状态，并存入输入映像寄存器；②程序执行，按用户程序的顺序逐条执行指令，运算结果存入输出映像寄存器及其他存储单元；③输出刷新，将输出映像寄存器中的结果集中送到输出模块，驱动外部负载。产生响应滞后的原因：PLC 的输入采样和输出刷新是集中、成批进行的，输入信号的变化只能在下一个扫描周期的采样阶段被读入，输出结果也只能在刷新阶段才送到输出端；再加上扫描周期本身所需的时间，就形成了输入、输出的响应滞后。'],
+['第二套 · 问答 2','S7-200 SMART 的 I、Q、M、V、SM 存储区各有何作用？',
+ '和第一套问答 1 是同一考点，少了 S、T、C。SM 记得举例 SM0.1 和 SM0.5，能加分。',
+ 'I 区为输入映像寄存器，用来存放输入端子送来的信号状态；Q 区为输出映像寄存器，用来存放程序运算的结果，输出刷新时送到输出模块；M 区为位存储器，相当于继电器控制系统中的中间继电器，存放中间状态和标志位；V 区为变量存储器，用来存放数据处理结果、运算参数和需要断电保持的数据；SM 区为特殊存储器，存放 PLC 的运行状态、扫描信息、系统时钟等（如 SM0.1 首次扫描为 ON、SM0.5 产生 1s 时钟脉冲）。'],
+['第二套 · 问答 3','从计时条件、输出动作和复位方式三个方面比较 TON、TOF、TONR 三种定时器的工作特点。',
+ 'TON 通电等、断电清零；TOF 断电等；TONR 能记账、靠 R 清零。按“计时条件 / 输出动作 / 复位方式”三栏对照着写，就是③里的对比表。',
+ 'TON（接通延时）：IN 端为 ON 时开始计时，当前值达到设定值 PT 时输出位变为 ON；IN 端变为 OFF 时定时器自动复位，当前值清零，无记忆功能。TOF（断开延时）：IN 端为 ON 时输出位立即为 ON、当前值清零；IN 端由 ON 变为 OFF 时开始计时，达到 PT 时输出位变为 OFF。TONR（保持型接通延时）：IN 端为 ON 时累计计时，IN 端断开后当前值保持不变（具有记忆功能），再次接通时在原基础上继续累计，必须用复位指令 R 才能将当前值清零。'],
+['第二套 · 问答 4','三相异步电动机正反转控制中为什么必须设置互锁？在 PLC 梯形图中如何实现互锁？',
+ '两个接触器同时吸合等于三相电源短路。梯形图里在对方支路串自己的常闭触点（软件互锁），电气线路上再串常闭辅助触点（硬件互锁），双重保险。',
+ '互锁的原因：如果正、反转两个接触器同时吸合，三相电源会通过两个接触器造成相间短路，因此必须使两者相互制约，任何时候只能有一个接触器得电。梯形图中的实现：在正转控制支路中串入反转接触器的常闭触点，即用“AN Q0.1”指令；在反转控制支路中串入正转接触器的常闭触点，即用“AN Q0.0”指令，形成软件互锁。同时在电气线路上将对方接触器的常闭辅助触点串入各自线圈回路，实现硬件（电气）互锁，双重互锁更加可靠。']
+];
+
+var answered=0,correct=0,totalQ=CHOICE1.length+CHOICE2.length+JUDGE1.length+JUDGE2.length;
+function updateScore(){
+  document.getElementById('scorebar').textContent=
+    '已答 '+answered+' / '+totalQ+' 题 · 答对 '+correct+' 题'+
+    (answered===totalQ?(correct===totalQ?' · 全对，太棒啦 (๑•̀ㅂ•́)و✧':' · 错题回看对应章节再刷一遍'):'');
+}
+function makeChoice(containerId,data,setName){
+  var box=document.getElementById(containerId);
+  data.forEach(function(q){
+    var div=document.createElement('div');div.className='q';
+    var keys=['A','B','C','D'];
+    div.innerHTML='<div class="qhead">'+setName+' · 第 '+q[0]+' 题</div>'
+      +'<div class="qtext">'+q[1]+'</div><div class="opts"></div>'
+      +'<div class="explain"><span class="verdict"></span> '+q[4]
+      +' <a href="'+q[6]+'">回看：'+q[5]+'</a></div>';
+    var opts=div.querySelector('.opts'),explain=div.querySelector('.explain'),verdict=div.querySelector('.verdict');
+    q[2].forEach(function(opt,i){
+      var b=document.createElement('button');b.className='opt';
+      b.innerHTML='<span class="k">'+keys[i]+'</span>'+opt;
+      b.addEventListener('click',function(){
+        if(div.dataset.done)return;div.dataset.done='1';answered++;
+        var ok=i===q[3];if(ok)correct++;
+        opts.querySelectorAll('.opt').forEach(function(o,j){
+          o.disabled=true;
+          if(j===q[3])o.classList.add('right');
+          else if(j===i)o.classList.add('wrong');
+        });
+        verdict.textContent=ok?'答对啦 ✓':'答错了，正确答案是 '+keys[q[3]]+'。';
+        verdict.className='verdict '+(ok?'ok':'no');
+        explain.classList.add('show');updateScore();
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(div);
+  });
+}
+function makeJudge(containerId,data,setName){
+  var box=document.getElementById(containerId);
+  data.forEach(function(q){
+    var div=document.createElement('div');div.className='q';
+    div.innerHTML='<div class="qhead">'+setName+' · 判断第 '+q[0]+' 题</div>'
+      +'<div class="qtext">'+q[1]+'</div><div class="opts"></div>'
+      +'<div class="explain"><span class="verdict"></span> '+q[3]
+      +' <a href="'+q[5]+'">回看：'+q[4]+'</a></div>';
+    var opts=div.querySelector('.opts'),explain=div.querySelector('.explain'),verdict=div.querySelector('.verdict');
+    [['√ 正确',true],['× 错误',false]].forEach(function(pair){
+      var b=document.createElement('button');b.className='opt';b.textContent=pair[0];
+      b.addEventListener('click',function(){
+        if(div.dataset.done)return;div.dataset.done='1';answered++;
+        var ok=pair[1]===q[2];if(ok)correct++;
+        opts.querySelectorAll('.opt').forEach(function(o){
+          o.disabled=true;
+          if((o.textContent.indexOf('√')===0)===q[2])o.classList.add('right');
+          else if(o===b)o.classList.add('wrong');
+        });
+        verdict.textContent=ok?'答对啦 ✓':'答错了，这道题是'+(q[2]?'√ 正确':'× 错误')+'。';
+        verdict.className='verdict '+(ok?'ok':'no');
+        explain.classList.add('show');updateScore();
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(div);
+  });
+}
+makeChoice('choice1',CHOICE1,'第一套');
+makeChoice('choice2',CHOICE2,'第二套');
+makeJudge('judge1',JUDGE1,'第一套');
+makeJudge('judge2',JUDGE2,'第二套');
+
+var qaBox=document.getElementById('qa');
+QA.forEach(function(q){
+  var div=document.createElement('div');div.className='q';
+  div.innerHTML='<div class="qhead">'+q[0]+'</div><div class="qtext">'+q[1]+'</div>'
+    +'<details><summary>先自己答一遍，再点开对照</summary>'
+    +'<div class="callout c-teal" style="margin-top:10px"><p><span class="t">理解版：</span>'+q[2]+'</p></div>'
+    +'<div class="callout c-rose"><p><span class="t">背诵版（考试这样写）：</span>'+q[3]+'</p></div></details>';
+  qaBox.appendChild(div);
+});
+updateScore();
+
+document.getElementById('expandAll').addEventListener('click',function(){
+  document.querySelectorAll('.explain').forEach(function(e){e.classList.add('show');});
+  document.querySelectorAll('#qa details, #programming details').forEach(function(d){d.open=true;});
+});
+document.getElementById('resetQuiz').addEventListener('click',function(){
+  answered=0;correct=0;
+  document.querySelectorAll('.q').forEach(function(div){
+    delete div.dataset.done;
+    div.querySelectorAll('.opt').forEach(function(o){o.disabled=false;o.classList.remove('right','wrong');});
+    var ex=div.querySelector('.explain');if(ex)ex.classList.remove('show');
+  });
+  updateScore();
+  document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
+});
+</script>
+
+<script>
+/* ===== 精华升级：套路库梯形图 ===== */
+renderLadder('pat-1',[{n:1,title:'启保停',branches:[[C('I0.0','启动')],[C('Q0.0','自锁')]],
+ series:[C('I0.1','停止',1)],coil:{a:'Q0.0',name:'接触器 KM'}}],'启动与自锁并联，停止常闭串联。');
+renderLadder('pat-2',[{n:1,title:'自锁保持',branches:[[C('I0.0','触发')],[C('M0.0','自锁')]],
+ series:[C('I0.1','解除',1)],coil:{a:'M0.0',name:'保持标志'}}],'触发一闪而过，M0.0 靠自锁保持，直到解除条件出现。');
+renderLadder('pat-3',[
+ {n:1,title:'正转',branches:[[C('I0.0','正转')],[C('Q0.0','自锁')]],series:[C('Q0.1','互锁',1)],coil:{a:'Q0.0',name:'正转 KM1'}},
+ {n:2,title:'反转',branches:[[C('I0.1','反转')],[C('Q0.1','自锁')]],series:[C('Q0.0','互锁',1)],coil:{a:'Q0.1',name:'反转 KM2'}}],
+ '各串对方常闭触点，两个接触器不能同时吸合。');
+renderLadder('pat-4',[
+ {n:1,title:'运行标志',branches:[[C('I0.0','启动')],[C('M0.0','自锁')]],
+  series:[C('I0.1','停止',1),C('I0.2','热继电器 FR')],coil:{a:'M0.0',name:'运行标志'}},
+ {n:2,title:'执行机构',branches:[[C('M0.0','运行中')]],coil:{a:'Q0.0',name:'接触器 KM'}}],
+ '启停与保护只管 M0.0，执行机构只听 M0.0。');
+renderLadder('pat-5',[
+ {n:1,title:'计时',branches:[[C('M0.0','运行中')]],coil:{a:'T37',box:['TON T37','PT = 50 · 5s']}},
+ {n:2,title:'到时动作',branches:[[C('T37','到时触点')]],coil:{a:'Q0.0',name:'延时输出'}}],
+ '先计时、到时再动作；要先通后断就把 T37 常闭串进前一阶段。');
+renderLadder('pat-6',[
+ {n:1,title:'第一步',branches:[[C('I0.0','启动')],[C('M0.0','第一步标志')]],
+  series:[C('M0.1','第二步已开始',1)],coil:{a:'M0.0',name:'第一步'}},
+ {n:2,title:'第一步计时',branches:[[C('M0.0','第一步中')]],coil:{a:'T37',box:['TON T37','PT = 30 · 3s']}},
+ {n:3,title:'第二步',branches:[[C('T37','第一步完成')],[C('M0.1','自锁')]],
+  series:[C('I0.1','停止/复位',1)],coil:{a:'M0.1',name:'第二步'}},
+ {n:4,title:'第二步动作',branches:[[C('M0.1','第二步中')]],coil:{a:'Q0.1',name:'第二步输出'}}],
+ '上一步完成（到时）置位下一步，下一步标志同时清掉上一步。');
+renderLadder('pat-7',[
+ {n:1,title:'前进',branches:[[C('I0.0','启动')],[C('I0.3','后端 SQ2')],[C('Q0.0','自锁')]],
+  series:[C('I0.2','前端 SQ1',1),C('Q0.1','互锁',1)],coil:{a:'Q0.0',name:'前进 KM1'}},
+ {n:2,title:'后退',branches:[[C('I0.2','前端 SQ1')],[C('Q0.1','自锁')]],
+  series:[C('I0.3','后端 SQ2',1),C('Q0.0','互锁',1)],coil:{a:'Q0.1',name:'后退 KM2'}}],
+ '限位常开启动对方、常闭切断本方，自动交接棒。');
+renderLadder('pat-8',[{n:1,title:'启保停上屏',branches:[[C('I0.0','实物启动')],[C('M1.0','屏上启动')],[C('Q0.0','自锁')]],
+ series:[C('I0.1','实物停止',1),C('M1.1','屏上停止',1)],coil:{a:'Q0.0',name:'接触器 KM'}}],
+ '屏上启动并联多一条路，屏上停止串联常闭多一票否决。');
+
+/* ===== 通用小测渲染（路线过关 + 精华自测） ===== */
+function makeMini(boxId,questions,onUpdate){
+  var box=document.getElementById(boxId); if(!box)return null;
+  var state={answered:0,correct:0,total:questions.length,byChapter:{}};
+  questions.forEach(function(q,qi){
+    var chapter=(q[4]&&q[4].charAt(0)!=='#')?q[4]:null;
+    var link=q[5]||(q[4]&&q[4].charAt(0)==='#'?q[4]:null);
+    var div=document.createElement('div');div.className='mini-q';
+    div.innerHTML='<div class="qtext">'+(chapter?'<span class="tag" style="font-size:13px;background:var(--rose-soft);color:var(--rose-deep);border-radius:999px;padding:2px 10px;font-weight:700">'+chapter+'</span> ':'')
+      +(qi+1)+'. '+q[0]+'</div><div class="mini-opts"></div><div class="mini-explain"></div>';
+    var opts=div.querySelector('.mini-opts'),exp=div.querySelector('.mini-explain');
+    q[1].forEach(function(opt,i){
+      var b=document.createElement('button');b.className='mini-opt';b.textContent=opt;
+      b.addEventListener('click',function(){
+        if(div.dataset.done)return;div.dataset.done='1';
+        var ok=i===q[2];
+        state.answered++;if(ok)state.correct++;
+        if(chapter){
+          state.byChapter[chapter]=state.byChapter[chapter]||{total:0,wrong:0,link:link||'#essence'};
+          state.byChapter[chapter].total++;if(!ok)state.byChapter[chapter].wrong++;
+        }
+        opts.querySelectorAll('.mini-opt').forEach(function(o,j){
+          o.disabled=true;
+          if(j===q[2])o.classList.add('right');else if(j===i)o.classList.add('wrong');
+        });
+        exp.innerHTML='<span class="'+(ok?'ok':'no')+'">'+(ok?'答对啦 ✓':'答错了。')+'</span> '+q[3]
+          +(link?' <a href="'+link+'" style="font-weight:700">回看对应章节</a>':'');
+        exp.classList.add('show');
+        if(onUpdate)onUpdate(state);
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(div);
+  });
+  return state;
+}
+
+/* 路线各阶段过关自测 */
+var STAGE_Q=[
+ [['I0.3 中的 0 和 3 分别表示？',['位号 0、字节号 3','字节号 0、位号 3','模块号 0、通道 3'],1,'地址三段读：区 + 字节号 . 位号。','#addr'],
+  ['M 区的作用是？',['输入映像','中间继电器，存中间状态','模拟量通道'],1,'M 区相当于中间继电器，如运行标志 M0.0。','#addr'],
+  ['一个字（WORD）是多少位？',['8 位','16 位','32 位'],1,'字节 8、字 16、双字 32。','#data']],
+ [['常闭触点什么时候导通？',['地址=1 时','地址=0 时','永远导通'],1,'常闭见 0 就通，常开见 1 就通。','#contacts'],
+  ['热继电器 FR 常闭接入、正常时 I0.2=1，梯形图画？',['常闭触点','常开触点','线圈'],1,'正常要通、过载（=0）要断，所以画常开 A I0.2。','#contacts'],
+  ['串联触点的逻辑是？',['任一通就通','全部通才通','取反'],1,'串联=与，并联=或。','#ladder-read']],
+ [['分辨率 10ms、PT=100，延时多久？',['0.1s','1s','10s'],1,'10ms×100=1000ms=1s。','#timer'],
+  ['SM0.5 的功能是？',['始终 ON','首次扫描 ON','1s 时钟脉冲'],2,'SM0.0 始终 ON，SM0.1 首次扫描，SM0.5 是 1s 脉冲。','#sm'],
+  ['中断服务程序由什么触发？',['CALL 指令','中断事件','每个扫描周期'],1,'中断由事件触发；CALL 调的是子程序。','#interrupt']],
+ [['互锁的目的是？',['减小启动电流','防止两接触器同时吸合短路','过载保护'],1,'正反转同时吸合会造成电源相间短路。','#motor'],
+  ['Y-△ 启动电流是直接启动的？',['1/2','1/3','1/√3'],1,'电流和转矩都是 1/3。','#motor'],
+  ['过载保护靠哪个电器？',['熔断器','热继电器','接触器'],1,'热继电器管过载，熔断器管短路。','#motor']],
+ [['Y-△ 中 KM3 支路串 AN Q0.1 的作用是？',['自锁','等 KM2 释放后 KM3 才合，先断后合','延时'],1,'保证星形先断、三角形再合，防同时吸合。','#programming'],
+  ['往返控制中前端限位 SQ1 的双重作用是？',['启动前进、切断后退','切断前进、启动后退','只报警'],1,'常闭切断前进，常开启动后退。','#programming'],
+  ['运行标志 M0.0 的好处是？',['省一个输出点','启停保护与执行机构分层','提高扫描速度'],1,'启停只管 M0.0，后面只听 M0.0。','#patterns']],
+ [['屏上启动按钮在梯形图里怎么接？',['串联常闭','并联（O M1.0）','直接写 I0.0'],1,'启动并联多一条路，停止串联常闭。','#appendix'],
+  ['练习 2 屏上开始计时，释放时为什么不 ResetBit？',['软件限制','没有自锁，松手清零就永远等不到 5s','防止误触'],1,'延时开关靠保持状态计时，释放清零会让 T37 立刻清零。','#programming'],
+  ['状态图表写 M1.0 有反应、屏上点没反应，问题在哪边？',['PLC 程序','触摸屏连接/变量/事件','电机'],1,'先分边排查：PLC 侧已证明正常，查屏侧 IP、变量地址和事件。','#appendix']],
+ [['考前最后一晚最该看什么？',['从头重读全页','速记页 + 错题','只看目录'],1,'速记页收尾加错题回看，效率最高。','#cram'],
+  ['猜对的题应该怎么办？',['直接跳过','看一眼解析确认真懂','标记为已掌握'],1,'猜对不等于懂，解析讲清其他选项为什么错。','#quiz']]
+];
+STAGE_Q.forEach(function(qs,i){makeMini('stage-q'+i,qs,null);});
+
+/* 阶段进度（仅本页状态） */
+var stageDone={};
+document.querySelectorAll('.done-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var i=btn.dataset.stage;
+    stageDone[i]=!stageDone[i];
+    var card=document.getElementById('stage'+i);
+    card.classList.toggle('is-done',!!stageDone[i]);
+    btn.textContent=stageDone[i]?('阶段 '+i+' 已完成 ✓（点我撤销）'):('标记阶段 '+i+' 完成');
+    var n=Object.values(stageDone).filter(Boolean).length;
+    document.getElementById('routeProgress').textContent=
+      '已完成 '+n+' / 7 个阶段'+(n===7?' · 全部通关，可以去精华自测验收啦 (๑•̀ㅂ•́)و✧':'');
+  });
+});
+
+/* 本章检查点（静态题）判分 */
+document.querySelectorAll('.checkpoint .mini-q').forEach(function(div){
+  var exp=div.querySelector('.mini-explain');
+  div.querySelectorAll('.mini-opt').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      if(div.dataset.done)return;div.dataset.done='1';
+      var ok=btn.dataset.ok==='1';
+      div.querySelectorAll('.mini-opt').forEach(function(o){
+        o.disabled=true;
+        if(o.dataset.ok==='1')o.classList.add('right');
+        else if(o===btn)o.classList.add('wrong');
+      });
+      exp.innerHTML='<span class="'+(ok?'ok':'no')+'">'+(ok?'答对啦 ✓':'答错了。')+'</span> '+exp.innerHTML;
+      exp.classList.add('show');
+    });
+  });
+});
+
+/* 精华自测混合卷 */
+var ESSENCE_Q=[
+ ['读图题：网络为 (I0.0 或 Q0.0) 串联 I0.1 常闭，输出 Q0.0。按下启动又松开后，Q0.0 状态是？',['立即断开','靠自锁保持得电','快速抖动'],1,'Q0.0 常开触点并联在启动旁自锁，松手电流改走自锁路。','② 读梯形图','#ladder-read'],
+ ['停止按钮常开接入（平时=0），梯形图画常闭的原因是？',['习惯画法','平时要通、按下=1 要断，常闭见 0 就通','常开触点不够用'],1,'先想平时地址是几，再想平时要通还是断。','① 地基','#contacts'],
+ ['扫描周期中，程序执行时读的是？',['输入端子实时状态','输入映像寄存器的复印件','输出模块状态'],1,'采样抄进输入映像，执行读复印件，刷新才送输出。','① 地基','#scan'],
+ ['T37 分辨率 100ms，要延时 8 秒 PT 填？',['8','80','800'],1,'8000ms÷100ms=80。','③ 指令','#timer'],
+ ['哪种定时器适合“累计通电时间，断电不清零”？',['TON','TOF','TONR'],2,'TONR 有记忆，靠 R 清零。','③ 指令','#timer'],
+ ['SM0.1 最适合用来做什么？',['常开条件','上电初始化，只执行第一圈','1s 闪烁'],1,'SM0.1 首次扫描为 ON 且只保持一个扫描周期。','③ 指令','#sm'],
+ ['套路应用：“按 SB1 风机转、松手保持、按 SB2 停、过载停”应选哪个骨架？',['限位换向','启保停 + FR 常开串联','顺序控制'],1,'启保停打底，热继电器常开触点串进支路做过载保护。','套路库','#patterns'],
+ ['套路应用：两个动作绝不能同时发生，关键一招是？',['自锁','互锁：在对方支路串自己的常闭','延时'],1,'互锁防同时吸合短路，电气线路再加硬件互锁。','套路库','#patterns'],
+ ['Y-△ 切换时正确的时序是？',['KM3 先合、KM2 后断','KM2 先断、KM3 再合','同时切换'],1,'KM3 支路串 AN Q0.1，保证先断星形再合三角形。','⑦ 编程大题','#programming'],
+ ['工作台压到前端 SQ1 时，梯形图里同时发生什么？',['前进自锁、后退切断','前进被 AN I0.2 切断、后退被 I0.2 启动','全部停止'],1,'限位双重作用：常闭切本方、常开启对方。','⑦ 编程大题','#programming'],
+ ['屏上停止按钮的正确接法是？',['并联 O M1.1','串联常闭 AN M1.1，释放时 ResetBit','直接写 I0.1'],1,'停止串联常闭一票否决；不 ResetBit 会一直停在 1 再也启动不了。','⑧ 触摸屏','#appendix'],
+ ['SR 型 CPU + 要 Modbus RTU，正确组合是？',['继电器输出 + 本体以太网','继电器输出 + SB CM01 扩展 RS485','晶体管输出 + USB'],1,'SR=继电器输出；Modbus RTU 走 RS485，本体不带要加 SB CM01。','④ 硬件','#hardware']
+];
+function essenceFeedback(state){
+  var el=document.getElementById('essenceResult');
+  if(state.answered<state.total){
+    el.textContent='已答 '+state.answered+' / '+state.total+' 题，答对 '+state.correct+' 题。答完给出分层反馈。';
+    return;
+  }
+  var weak=Object.keys(state.byChapter).filter(function(k){return state.byChapter[k].wrong>0;});
+  var msg='精华自测完成：'+state.correct+' / '+state.total+' 题。';
+  if(state.correct===state.total)msg+='全对！精华已经吃透，去⑥逐题精讲刷完整题库，或用⑨速记收尾。';
+  else if(state.correct>=9)msg+='基础很扎实，薄弱在：'+weak.join('、')+'。点对应题解析里的链接回章节补一遍，再刷⑥错题。';
+  else if(state.correct>=6)msg+='主线已通、细节待补，薄弱在：'+weak.join('、')+'。建议按新手路线把这些阶段重走一遍，再回来重做本卷。';
+  else msg+='建议先别刷题：回到精华总览看 10 条结论，再从新手路线阶段 0 一关一关走，薄弱章节：'+weak.join('、')+'。';
+  el.textContent=msg;
+}
+var essenceState=makeMini('essenceQuizBox',ESSENCE_Q,essenceFeedback);
+document.getElementById('resetEssence').addEventListener('click',function(){
+  document.getElementById('essenceQuizBox').innerHTML='';
+  document.getElementById('essenceResult').textContent='';
+  essenceState=makeMini('essenceQuizBox',ESSENCE_Q,essenceFeedback);
+  location.hash='#essence-quiz';
+});
+
+/* 每节末尾：返回路线 / 下一节导航 */
+var SEC_ORDER=[
+ ['essence','精华总览'],['route','新手路线'],['how','怎么用'],['foundation','① 地基'],
+ ['ladder-read','② 读梯形图'],['instructions','③ 指令'],['hardware','④ 硬件通信'],
+ ['motor','⑤ 电机基础'],['patterns','套路库'],['quiz','⑥ 逐题精讲'],
+ ['programming','⑦ 编程大题'],['appendix','⑧ 附录·触摸屏'],['glossary','术语词典'],
+ ['essence-quiz','精华自测'],['cram','⑨ 考前速记']];
+SEC_ORDER.forEach(function(pair,i){
+  var sec=document.getElementById(pair[0]);if(!sec)return;
+  var nav=document.createElement('div');nav.className='sec-nav';
+  var left='<a href="#route">← 返回新手路线</a>';
+  var right=i<SEC_ORDER.length-1
+    ?'<a href="#'+SEC_ORDER[i+1][0]+'">下一节：'+SEC_ORDER[i+1][1]+' →</a>'
+    :'<a href="#essence">回到精华总览 ↑</a>';
+  nav.innerHTML=left+right;
+  sec.appendChild(nav);
+});
+
+/* 打印时展开折叠内容，精华总览与速记单独成页（CSS 已设分页） */
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){d.dataset.wasOpen=d.open?'1':'';d.open=true;});
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details').forEach(function(d){d.open=d.dataset.wasOpen==='1';});
+});
+</script>
+</body>
+</html>
