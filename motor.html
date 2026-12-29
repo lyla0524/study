@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>电机与拖动详细复习图解</title>
+<style>
+:root{
+  --bg:#fff7f9; --card:#ffffff; --ink:#33272e; --muted:#7a6670; --line:#f3d9e2;
+  --rose:#e2547e; --rose-deep:#c23a64; --rose-soft:#fdeef3; --pink:#f9c6d8;
+  --teal:#0e8a7b; --teal-soft:#e2f4f1; --amber:#b97a06; --amber-soft:#fdf3e0;
+  --blue:#3a6fd8; --blue-soft:#e9effc; --bad:#d64545; --bad-soft:#fdecec;
+  --good:#178a50; --good-soft:#e3f5ea; --shadow:0 6px 24px rgba(194,58,100,.08);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#1d151b;--card:#2a1e26;--ink:#f5e8ee;--muted:#c9aebc;--line:#45303d;
+  --rose:#f07ba0;--rose-deep:#f59ab6;--rose-soft:#3a2531;--pink:#6e4256;
+  --teal:#3ec9b6;--teal-soft:#173b37;--amber:#f0b24a;--amber-soft:#40331a;
+  --blue:#8db0f2;--blue-soft:#24304d;--bad:#ff8a8a;--bad-soft:#452626;
+  --good:#5fd598;--good-soft:#1d3a2a;--shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  font-size:17px;line-height:1.85;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;min-height:40px}
+a{color:var(--rose-deep)}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 90px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.3;margin:.2em 0 .3em}
+h2{font-size:clamp(23px,4.5vw,30px);line-height:1.4;margin:0 0 .5em}
+h3{font-size:20px;line-height:1.5;margin:1.2em 0 .4em}
+h4{font-size:17px;margin:1em 0 .3em}
+p{margin:.5em 0}
+section{scroll-margin-top:76px;margin-top:44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow);margin:14px 0}
+.hero{padding:34px 0 6px}
+.hero .sub{color:var(--muted);font-size:18px}
+.tag{display:inline-block;background:var(--rose-soft);color:var(--rose-deep);
+  border:1px solid var(--pink);border-radius:999px;padding:2px 12px;font-size:14px;margin:2px 4px 2px 0}
+.tag.teal{background:var(--teal-soft);color:var(--teal);border-color:var(--teal)}
+.tag.blue{background:var(--blue-soft);color:var(--blue);border-color:var(--blue)}
+.tag.amber{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
+/* sticky nav */
+nav{position:sticky;top:0;z-index:50;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:8px 0}
+nav details{margin:0}
+nav summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;
+  min-height:40px;font-weight:700}
+nav summary::-webkit-details-marker{display:none}
+nav .cur{color:var(--rose-deep);font-weight:700}
+nav .links{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 6px}
+nav .links a{text-decoration:none;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;
+  min-height:36px;display:inline-flex;align-items:center}
+nav .links a.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+/* grids */
+.grid{display:grid;gap:14px}
+@media(min-width:680px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.mapcard{display:block;text-decoration:none;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.mapcard b{font-size:19px;color:var(--rose-deep)}
+.mapcard p{color:var(--muted);font-size:15px;line-height:1.7;margin:.3em 0 0}
+.essence{background:var(--rose-soft);border:1px solid var(--pink);border-radius:var(--radius);padding:18px 20px;margin:14px 0}
+.essence h3{margin-top:0;color:var(--rose-deep)}
+.tip{background:var(--teal-soft);border-radius:14px;padding:14px 18px;margin:12px 0}
+.warn{background:var(--amber-soft);border-radius:14px;padding:14px 18px;margin:12px 0}
+.badbox{background:var(--bad-soft);border-radius:14px;padding:14px 18px;margin:12px 0}
+.bluebox{background:var(--blue-soft);border-radius:14px;padding:14px 18px;margin:12px 0}
+.plain{background:var(--amber-soft);border-radius:14px;padding:14px 18px;margin:12px 0}
+.imagine{background:var(--teal-soft);border-radius:14px;padding:14px 18px;margin:12px 0}
+.plain .lab,.imagine .lab{display:inline-block;font-weight:700;border-radius:999px;
+  padding:1px 12px;margin-right:8px;font-size:14px;background:var(--card)}
+.plain .lab{color:var(--amber)} .imagine .lab{color:var(--teal)}
+.fb .plainline{display:block;background:var(--card);border-radius:10px;padding:9px 13px;margin:9px 0}
+.formula{font-size:20px;font-weight:700;text-align:center;background:var(--card);
+  border:1.5px dashed var(--pink);border-radius:14px;padding:14px 10px;margin:14px 0;line-height:1.6}
+.formula small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:16px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--rose-soft)}
+.tblwrap{overflow-x:auto}
+@media(max-width:640px){table{font-size:15px}th,td{padding:8px}}
+ul,ol{padding-left:1.4em;margin:.5em 0}
+li{margin:.3em 0}
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin:12px 0}
+details.fold summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+svg.diagram{width:100%;height:auto;display:block;margin:10px auto;background:var(--card);
+  border:1px solid var(--line);border-radius:14px}
+.figcap{text-align:center;color:var(--muted);font-size:14px;margin-top:-4px}
+/* stages */
+.stage{position:relative}
+.stage .no{position:absolute;top:-14px;left:16px;background:var(--rose);color:#fff;
+  border-radius:999px;padding:2px 14px;font-weight:700;font-size:15px}
+.stage h3{margin-top:8px}
+.checkline{display:flex;gap:10px;align-items:flex-start;background:var(--teal-soft);
+  border-radius:12px;padding:10px 14px;margin:10px 0;cursor:pointer}
+.checkline input{width:22px;height:22px;margin-top:5px;flex:none;accent-color:var(--teal)}
+.progress{height:14px;background:var(--rose-soft);border-radius:999px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;width:0;background:var(--rose);border-radius:999px;transition:width .4s}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+.q .meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hot{background:var(--bad);color:#fff;border-radius:999px;padding:0 9px;font-size:12px;font-weight:700}
+.q .stem{font-weight:600;margin:.4em 0 .6em}
+.opts{display:grid;gap:9px}
+@media(min-width:680px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:12px;padding:10px 14px;line-height:1.6;min-height:44px}
+.opt:hover{border-color:var(--rose)}
+.opt.right{background:var(--good-soft);border-color:var(--good);color:var(--ink)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--ink)}
+.opt:disabled{cursor:default;opacity:.92}
+.fb{display:none;border-radius:12px;padding:12px 16px;margin-top:12px;font-size:16px}
+.fb.show{display:block}
+.fb.ok{background:var(--good-soft)}
+.fb.no{background:var(--bad-soft)}
+.fb.info{background:var(--blue-soft)}
+.revealbtn{background:var(--rose);color:#fff;border:none;border-radius:999px;padding:8px 20px;font-weight:700}
+.ghostbtn{background:var(--card);color:var(--rose-deep);border:1.5px solid var(--pink);
+  border-radius:999px;padding:7px 18px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:999px;padding:6px 16px;min-height:38px}
+.chip.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+.paperhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.scorebar{font-weight:700;color:var(--rose-deep)}
+/* calculator */
+.calc{background:var(--blue-soft);border-radius:var(--radius);padding:18px 20px;margin:14px 0}
+.calc h4{margin-top:0;color:var(--blue)}
+.calc .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.calc label{font-size:15px}
+.calc input{width:110px;font:inherit;padding:7px 10px;border:1.5px solid var(--line);
+  border-radius:10px;background:var(--card);color:var(--ink);min-height:40px}
+.calc .out{font-weight:700;font-size:18px;background:var(--card);border-radius:12px;padding:12px 16px;margin-top:10px;line-height:1.9}
+input[type=range]{accent-color:var(--rose);width:min(320px,70vw);min-height:36px}
+.dict dt{font-weight:700;color:var(--rose-deep);margin-top:14px}
+.dict dd{margin:2px 0 0 0}
+.kbd{font-family:ui-monospace,Consolas,monospace;background:var(--rose-soft);
+  border-radius:6px;padding:1px 7px;font-size:.95em}
+.small{font-size:14px;color:var(--muted)}
+.ans{background:var(--good-soft);border-radius:12px;padding:12px 16px;margin:10px 0}
+.recite{background:var(--amber-soft);border-radius:12px;padding:12px 16px;margin:10px 0}
+footer{margin-top:60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+@media print{
+  nav,.chips,.revealbtn,.ghostbtn{display:none!important}
+  body{background:#fff;font-size:14px}
+  .card,.q{box-shadow:none;break-inside:avoid}
+  #cheat{break-before:page}
+  .fb{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <span class="tag">仿 PLC 精华学习版形式</span><span class="tag teal">不赶时间 · 达标再前进</span><span class="tag blue">6 套模拟卷逐题精讲</span>
+  <h1>电机与拖动<br>详细复习图解</h1>
+  <p class="sub">完全没基础也能慢慢读：每一块都先给你一个能脑补的画面，用大白话说清，再补上术语和考试说法。看不懂术语时，先只读黄色「大白话版」和绿色「脑补画面」小块，也能跟上。这一页<b>没有任何时间限制</b>——没有日期计划、没有倒计时、没有限时模拟。只有一条复习流程：学完一关、达到完成标准，再进下一关。</p>
+  <div class="warn"><b>先说清资料来源：</b>内容依据老师发的 6 套《电机与拖动》理论模拟试卷（原卷无标准答案）+《电机与拖动期末速记手册》整理。所有答案都是<b>整理答案</b>，考前请对照教材核实。个别题的图或符号在原文件里丢失，页内已明确标注「原题图/符号丢失，待对照原卷」，不编造题干。</div>
+  <div class="tip"><b>一个重要发现：</b>6 套题其实只有约 4 套独立内容——试卷 4 和试卷 6 的选择、判断、简答、计算几乎一模一样，试卷 5 的判断也与 4/6 大量重复。<b>重复出现 = 最高概率</b>，逐题区已用 <span class="hot">高频重复</span> 标出，先吃透这些。</div>
+</header>
+
+<nav aria-label="目录">
+  <details id="toc">
+    <summary>☰ 目录 · 当前：<span class="cur" id="curSec">精华总览</span></summary>
+    <div class="links" id="tocLinks">
+      <a href="#overview">精华总览</a><a href="#flow">复习流程</a><a href="#base">零基础地基</a>
+      <a href="#dc">直流电机</a><a href="#trans">变压器</a><a href="#async">三相异步</a>
+      <a href="#single">单相与特种</a><a href="#control">低压电器与控制</a><a href="#calc">计算套路库</a>
+      <a href="#papers">六套逐题精讲</a><a href="#dict">术语词典</a><a href="#selftest">精华自测</a>
+      <a href="#cheat">考前速记</a><a href="#appendix">附录</a>
+    </div>
+  </details>
+</nav>
+
+<section id="overview">
+  <h2>精华总览：一页看懂电机与拖动</h2>
+  <p>整门课其实只在回答三个问题：<b>电怎么变成转（电动机）、转怎么变成电（发电机）、中间怎么变压变流（变压器）</b>，外加一套「怎么安全地控制电机起停」的低压电器。先看地图，再挑入口。</p>
+  <div class="plain"><span class="lab">大白话版 · 新手先看哪</span>如果你是第一次学，别一上来就刷题。顺序是：<b>①先看下面这张地图</b>（知道整门课有哪几块）→ <b>②去「零基础地基」</b>（把电机、转矩、铭牌这些词用生活画面弄懂）→ <b>③回「复习流程」从阶段 0 一关一关走</b>。为什么这样排？因为后面的公式全是地基里那些词拼起来的，词不懂，公式就像天书；词懂了，公式就是一句话的事。</div>
+  <div class="grid grid2">
+    <a class="mapcard" href="#dc"><b>① 直流电机</b><p>励磁四方式、U 与 E 谁大谁小、三种调速、串励飞车。6 套全考，最高优先级。</p></a>
+    <a class="mapcard" href="#trans"><b>② 变压器与互感器</b><p>变电压/变电流/变阻抗、铁耗铜耗、CT 防开路 PT 防短路。</p></a>
+    <a class="mapcard" href="#async"><b>③ 三相异步电动机</b><p>n₁=60f/p、转差率 s、f₂=s·f₁、T∝U²、起动调速制动。全课心脏。</p></a>
+    <a class="mapcard" href="#single"><b>④ 单相异步与特种电机</b><p>脉振磁场不能自起动、电容分相；测速=信号元件，步进=执行元件。</p></a>
+    <a class="mapcard" href="#control"><b>⑤ 低压电器与继电接触控制</b><p>接触器/熔断器/热继电器别混、点动自锁互锁、Y-Δ 控制。教材没有、试卷常考。</p></a>
+    <a class="mapcard" href="#calc"><b>⑥ 计算套路</b><p>额定电流/转矩、转差率、变压器容量、直流效率、降压起动倍数。套路固定，拿分大头。</p></a>
+  </div>
+
+  <h3>10 条核心精华结论</h3>
+  <p class="small">每条都是「公式/结论 + 为什么重要」，点链接跳到精讲。</p>
+  <ol>
+    <li><b>n₁ = 60f/p</b>（50 Hz：p=1→3000，2→1500，3→1000，4→750 r/min）。<a href="#async">→ 三相异步</a>。大白话：磁场转多快，只看电源频率和磁极对数，跟负载轻重没关系。</li>
+    <li><b>s = (n₁−n)/n₁，f₂ = s·f₁</b>。转子永远追不上旋转磁场，所以叫「异步」；大白话：转子像在后面追磁场，永远差一截，差的这一截就是转差率。<a href="#async">→ 转差率</a></li>
+    <li><b>电磁转矩 T ∝ U₁²，起动电流 ∝ U₁</b>。电压降 20%，转矩只剩约 64%——大白话：电压打八折，力气（转矩）不是打八折，是打六四折，掉得特别狠。<a href="#async">→ 机械特性</a></li>
+    <li><b>Y-Δ 起动：电流和转矩都降为直接起动的 1/3</b>；自耦变压器抽头 k：都降为 k²。大白话：先轻轻推一下再全力跑，电流和力气一起降到三分之一。 <a href="#calc">→ 计算套路</a></li>
+    <li><b>直流电机 U &gt; E<sub>a</sub> 是电动机，U &lt; E<sub>a</sub> 是发电机</b>；U = E<sub>a</sub> + I<sub>a</sub>R<sub>a</sub>。大白话：谁的电压大谁说了算——电源大就用电转起来，自己发的大就往外送电。 <a href="#dc">→ 直流电机</a></li>
+    <li><b>直流调速三法：串电阻、降压、弱磁</b>；弱磁（Φ 减小）转速<b>上升</b>，大白话：磁场越弱，转得越快，跟直觉反着来，专门坑人。<a href="#dc">→ 调速</a></li>
+    <li><b>串励电动机不能空载/轻载</b>（飞车）；并励励磁回路断线，空载转速急剧上升。大白话：没人拉着它、磁场又弱，它就越转越快停不下来。 <a href="#dc">→ 飞车</a></li>
+    <li><b>变压器 k = U₁/U₂ = N₁/N₂ = I₂/I₁，Z₁′ = k²Z₂</b>；主磁通由电压和频率决定，大白话：匝数多的一边电压高、电流小；磁场那一份由电压定死，不随负载变。<a href="#trans">→ 变压器</a></li>
+    <li><b>CT 防开路，PT 防短路</b>（电流互感器副边不许开路，电压互感器副边不许短路）。大白话：两个互感器各怕一件事，记反了会出事故，所以口诀要背死。 <a href="#trans">→ 互感器</a></li>
+    <li><b>保护别混：短路→熔断器， 过载→热继电器，失压欠压→接触器</b>；三种都有的是自动空气开关。大白话：三种故障、三个保安，别让慢吞吞的热继电器去管瞬间短路。 <a href="#control">→ 保护对照</a></li>
+  </ol>
+
+  <h3>三种用法入口</h3>
+  <div class="grid grid3">
+    <a class="mapcard" href="#flow"><b>零基础学新知识</b><p>先去地基把词弄懂，再从阶段 0 一关一关闯，每关有完成标准和过关自测，不用自己排顺序。</p></a>
+    <a class="mapcard" href="#cheat"><b>考前复习</b><p>直接看考前速记一页：公式墙、保护对照、易混对比，再刷高频重复题。</p></a>
+    <a class="mapcard" href="#selftest"><b>查漏补缺</b><p>做精华自测混合卷，系统指出你薄弱的是哪一章，点链接回去补。</p></a>
+  </div>
+</section>
+
+<section id="flow">
+  <h2>复习流程：九个阶段闯关（无时间版）</h2>
+  <p><b>规则只有一条：不赶时间，达标再前进。</b>每一关写清「学什么、先修、学完能做什么、完成标准、过关自测、卡住回哪节补」。完成标准可以勾选，勾选只记在当前页面里（刷新会清空），用来看自己走到哪一关。学累了就停，下次从没勾的那关继续。</p>
+  <div class="imagine"><span class="lab">脑补画面</span>把这九关想成打游戏：每一关只解锁一小块新知识，过关自测就是关底小怪。打不过不用硬扛——每关都写了「卡住回哪节补」，回去把那一节的大白话小块再读一遍，回来通常就过了。千万别跳关，后面的关默认你已经懂前面的词了。</div>
+  <div class="card">
+    <b>闯关进度</b> <span id="progText" class="scorebar">0 / 9 关已达标</span>
+    <div class="progress"><i id="progBar"></i></div>
+    <p class="small">每关勾选「完成标准」后进度自动更新。不用一次学完，达标一关是一关。</p>
+  </div>
+  <div id="stages"></div>
+</section>
+
+<section id="base">
+  <h2>零基础地基：先认识「电机」这个大家庭</h2>
+  <p>这一节不背公式，也不堆术语。我们慢慢来：<b>先看生活里的画面 → 用大白话说清 → 再告诉你考试里这个词叫什么 → 最后来个小例子</b>。一次只认识一个新词。读完这一节，后面章节的词就都有画面了。</p>
+
+  <h3>先想想：你身边哪些东西在转？</h3>
+  <div class="imagine"><span class="lab">脑补画面</span>夏天按一下电风扇开关，扇叶呼呼转起来送风；洗衣机按下启动，滚筒带着衣服翻滚；电梯里按楼层，轿厢被稳稳拉上去；水泵一开，水被抽到高处。这四样东西长得完全不一样，但肚子里都有同一个零件在干活——一台<b>电机</b>，把电变成转动，再由转动去扇风、翻衣服、拉轿厢、抽水。</div>
+  <p><b>开关一按，到底发生了什么？</b>就四步，记住这个链条，后面全是它的细节：</p>
+  <ol>
+    <li><b>电进来</b>：开关接通，电流流进电机的线圈（绕组）。</li>
+    <li><b>磁场出现</b>：通电的线圈周围会产生磁场——这一步先记住「电能生磁」。</li>
+    <li><b>磁场推着转</b>：磁场对另一部分产生推力，转轴被推着转起来。</li>
+    <li><b>转轴干活</b>：转轴连着扇叶、滚筒、钢丝绳或叶轮，把转动变成你想要的活儿。</li>
+  </ol>
+  <div class="plain"><span class="lab">大白话版</span>电机就是「用电换转动的机器」。考试说法：<b>电机是电能与机械能互相转换的机器</b>。「机械能」不用怕，就是「动起来的能量」——转、推、拉、抽水，都算。</div>
+
+  <svg class="diagram" viewBox="0 0 640 230" role="img" aria-label="电能与机械能转换示意：电动机把电能变成机械能，发电机把机械能变成电能，变压器只在电与电之间变">
+    <g font-size="20" fill="currentColor" text-anchor="middle">
+      <rect x="30" y="35" width="130" height="56" rx="14" fill="none" stroke="#e2547e" stroke-width="3"/>
+      <text x="95" y="71">电能</text>
+      <rect x="255" y="35" width="130" height="56" rx="14" fill="none" stroke="#0e8a7b" stroke-width="3"/>
+      <text x="320" y="71">电动机</text>
+      <rect x="480" y="35" width="130" height="56" rx="14" fill="none" stroke="#3a6fd8" stroke-width="3"/>
+      <text x="545" y="71">机械能（转）</text>
+      <text x="207" y="58" font-size="15">通电</text><text x="432" y="58" font-size="15">干活</text>
+      <text x="320" y="140" font-size="17">反过来：机械能 → 发电机 → 电能（发电）</text>
+      <text x="320" y="185" font-size="17">变压器不转：电能 → 变电压/电流 → 电能</text>
+    </g>
+    <g stroke="currentColor" stroke-width="3" fill="none">
+      <line x1="165" y1="63" x2="248" y2="63"/><path d="M248,63 l-12,-6 v12 z" fill="currentColor"/>
+      <line x1="390" y1="63" x2="473" y2="63"/><path d="M473,63 l-12,-6 v12 z" fill="currentColor"/>
+    </g>
+  </svg>
+  <p class="figcap">图：整门课就三种转换。电动机用电换转，发电机用转换电，变压器只在电和电之间「换挡」。</p>
+
+  <h3>新词 1：电动机、发电机，还有「可逆性」</h3>
+  <div class="plain"><span class="lab">大白话版</span><b>电动机</b>：吃电、吐转动（风扇、洗衣机里就是它）。<b>发电机</b>：吃转动、吐电（水电站里水流推着它转，它往外送电）。有意思的是，同一台直流电机，通电能转、被推着转能发电——一个机器两种用法。</div>
+  <p>考试说法：电动机把电能转换成机械能，发电机把机械能转换成电能；直流电机两种状态都能运行，这叫<b>可逆性</b>（试卷 1 填空第 1 题就考这个词）。<b>变压器</b>是家里第三个成员：它不转，只把一种电压的交流电变成另一种电压（比如把 220 V 变成手机充电用的低压），顺带也能变电流、变阻抗。</p>
+  <p><b>小自测：</b>手摇手电筒，摇的时候灯亮——里面那台小电机这时是电动机还是发电机？<br><b>答：</b>发电机。你用手给它转动，它吐出电来点灯。</p>
+
+  <h3>新词 2：磁场——电和转之间的「中间人」</h3>
+  <div class="imagine"><span class="lab">脑补画面</span>拿两块磁铁，相同的一极对着推，手能感觉到一股看不见的推力；换成相反的一极，又会被吸过去。这股「隔空推拉的力」就是磁场在干活。这门课主要讲的电机不靠现成的磁铁去推——它靠<b>通电线圈自己造出磁场</b>（也有用永磁体的电机，这里先不展开），再用磁场隔空推着转子转。电和转动之间不直接接触，全靠磁场这个中间人传话、传力。</div>
+  <p>记住两条最基础的规律，后面所有原理都是它们：</p>
+  <ul>
+    <li><b>通电的导线放在磁场里，会被推着动</b>——这是电动机为什么能转。</li>
+    <li><b>导线在磁场里动（切割磁力线），会产生电压</b>——这是发电机为什么能发电，也是后面「反电动势」的来源。</li>
+  </ul>
+  <p>顺带认识一个符号：<b>磁通 Φ</b>（读作 fī）。大白话就是「磁场有多强、穿过去多少」。后面看到 Φ 变大，就是磁场变强；Φ 变小，就是磁场变弱。先有这个画面就够了。</p>
+
+  <h3>新词 3：定子与转子——一个站着，一个转</h3>
+  <div class="imagine"><span class="lab">脑补画面</span>想想电风扇：机身和外壳站着不动，只有中间的转轴带着扇叶转。电机里面也这样分工——<b>定子</b>是站着不动的那部分（名字里有「定」，就是固定），<b>转子</b>是转的那部分（名字里有「转」）。两者之间留一条很细的缝，叫<b>气隙</b>，磁场就是隔着这条缝传力的。</div>
+  <p>考试说法：定子是静止部分，转子是旋转部分。直流电机稍微特殊：磁极装在定子上，带绕组的部分（叫<b>电枢</b>，就是「干能量转换活儿的那部分」）装在转子上，还多一个换向器——这些到直流电机那一章再慢慢讲，现在先分清「谁站着、谁转」。</p>
+
+  <h3>新词 4：转矩——转动的「劲」</h3>
+  <div class="imagine"><span class="lab">脑补画面</span>拧瓶盖时手使的劲、扳手拧螺丝的劲，都是「让东西转起来的劲」。电机转轴输出的这个劲，就叫<b>转矩</b>，符号 <b>T</b>，单位牛·米（N·m）。电梯电机转矩不够，轿厢就拉不动；风扇转矩要求小，小电机就够了。</div>
+  <p>再分清一对容易混的词：<b>功率</b>（符号 P，单位瓦 W 或千瓦 kW）是「干活的快慢」——劲大、转得又快，功率就大；只有劲大转得慢，或者转得快没劲，功率都不大。后面公式 T=9550P/n 说的就是这件事：功率定下来时，转得越快，劲（转矩）就越小。</p>
+
+  <h3>新词 5：额定值与铭牌——电机的「身份证」</h3>
+  <div class="imagine"><span class="lab">脑补画面</span>每台电机身上都钉着一块小牌子，叫<b>铭牌</b>，就像身份证加说明书：这台电机设计成在多大的电压下工作、正常工作时电流多大、转多快、能输出多大功率，都写在上面。牌子上这组「正常工作时的标称数值」，就叫<b>额定值</b>。</div>
+  <p>额定值在符号上很好认：右下角带一个小 <b>N</b>。比如 <b>P<sub>N</sub></b> 读作「额定功率」，<b>U<sub>N</sub></b> 是额定电压，<b>I<sub>N</sub></b> 是额定电流，<b>n<sub>N</sub></b> 是额定转速。看到下标 N，心里翻译成「正常工作时」就对了。</p>
+  <div class="plain"><span class="lab">大白话版 · 最容易踩的坑</span>铭牌上的 P<sub>N</sub>（比如 2.2 kW）是电机<b>轴上输出</b>的功率，也就是它真正干出去的活，<b>不是</b>它从电网吃进去的电。吃进去的电（输入功率 P₁）要更大一些，因为中间有一部分变成热量浪费掉了。就像工资：公司发的是税前数，到手的是税后数——P<sub>N</sub> 是「到手干活的」，P₁ 是「公司发出的」。输出除以输入，就是<b>效率 η</b>（读作「埃塔」，eta）：η 越接近 1，浪费越少。</div>
+  <p>这正是判断题常客：试卷 4/6 判断第 5 题把 P<sub>N</sub> 说成输入功率，判「错」；试卷 5 判断第 7 题说成输出功率，判「对」。同一个知识点，两种说法，记住「P<sub>N</sub> 是输出」就不会错。</p>
+  <p><b>小例子：</b>铭牌写 P<sub>N</sub>=2.2 kW、n<sub>N</sub>=2970 r/min。大白话读出来就是：这台电机正常工作时，每分钟转 2970 圈，轴上能输出 2.2 千瓦的活儿。r/min 就是「每分钟转多少圈」。</p>
+
+  <h3>常用符号与单位（先混个眼熟，不用背）</h3>
+  <p>读符号有个小窍门：<b>字母说「是什么」，下标说「谁的」，单位说「量的是什么」</b>。比如 I<sub>N</sub>：I 是电流，下标 N 是「额定状态的」，单位安培（A）——合起来就是「正常工作时的电流，多少安」。下面这张表扫一遍有印象即可，用到时回来查。</p>
+  <div class="tblwrap"><table>
+    <tr><th>符号</th><th>含义（大白话）</th><th>单位</th></tr>
+    <tr><td>U / I</td><td>电压（电的「推力」）/ 电流（电的「流量」）</td><td>V / A</td></tr>
+    <tr><td>P / S</td><td>有功功率（真正干活的）/ 视在功率（总容量）</td><td>W（kW）/ VA（kVA）</td></tr>
+    <tr><td>n / n₁</td><td>转速（转子转多快）/ 同步转速（磁场转多快）</td><td>r/min</td></tr>
+    <tr><td>T</td><td>转矩（转动的劲）</td><td>N·m</td></tr>
+    <tr><td>f / p</td><td>频率（交流电每秒变几次，工频 50 Hz）/ 磁极对数</td><td>Hz / —</td></tr>
+    <tr><td>Φ / E<sub>a</sub></td><td>磁通（磁场强弱）/ 电枢电动势（电机自己产生的电压）</td><td>Wb / V</td></tr>
+    <tr><td>s / η</td><td>转差率（转子比磁场慢的比例）/ 效率（输出÷输入）</td><td>—</td></tr>
+    <tr><td>cosφ / k</td><td>功率因数（电用得实不实在）/ 变压器变比</td><td>—</td></tr>
+    <tr><td>R / X / Z</td><td>电阻 / 电抗 / 阻抗（都是「拦着电流的东西」）</td><td>Ω</td></tr>
+    <tr><td>下标 N</td><td>额定值，如 P<sub>N</sub>（正常工作时的标称值）</td><td>—</td></tr>
+  </table></div>
+  <div class="tip"><b>读公式的小窍门：</b>下标 1 一般指一次侧/定子，下标 2 指二次侧/转子；带 ′（撇）表示「折算到另一侧的值」，如 Z₁′ 是二次阻抗折算到一次侧。看到 ∝ 读作「正比于」，大白话就是「一个变大，另一个跟着变大」。</div>
+  <div class="plain"><span class="lab">大白话版 · 试着读一个公式</span>n₁=60f/p，逐字翻译：磁场转速 = 60 × 频率 ÷ 磁极对数。工频 f=50 Hz 时，60×50=3000；p=1（只有一对磁极）磁场每分钟转 3000 圈，p=2 就转 1500 圈，p=3 转 1000 圈，p=4 转 750 圈。磁极对数越多，磁场转得越慢——这张表（3000/1500/1000/750）后面天天用，先眼熟。</div>
+
+  <details class="fold"><summary>章末检查点（点开对答案）</summary>
+    <p>1. 电动机和发电机能量转换方向分别是什么？<br><b>答：</b>电动机电能→机械能；发电机机械能→电能。</p>
+    <p>2. 铭牌 P<sub>N</sub>=2.2 kW 是输入还是输出？<br><b>答：</b>轴上输出的机械功率；输入 P₁=P<sub>N</sub>/η 更大。</p>
+    <p>3. 4 极电机 p 等于几？<br><b>答：</b>p=2（极对数 = 极数的一半）。</p>
+    <p>4. 定子和转子谁动谁不动？中间靠什么传力？<br><b>答：</b>定子不动、转子转，靠磁场隔着气隙传力。</p>
+    <p>5. 转矩和功率有什么区别？<br><b>答：</b>转矩是转动的劲，功率是干活的快慢（劲和转速一起决定）。</p>
+  </details>
+  <div class="badbox"><b>常见误区：</b>把「极数」当「极对数」代进 n₁=60f/p。题目说「六极」时 p=3，不是 6（试卷 4 填空第 6 题、试卷 6 填空第 6 题都考这个）。大白话记法：磁极总是成对出现（一对 = 一个 N 极 + 一个 S 极），公式里要的是「对数」，先除以 2。</div>
+</section>
+
+<section id="dc">
+  <h2>直流电机精讲</h2>
+  <div class="essence"><h3>本章精华卡</h3>
+  <p>三条等式撑起整章：<b>U = E<sub>a</sub> + I<sub>a</sub>R<sub>a</sub></b>（电压平衡）、<b>E<sub>a</sub> = C<sub>e</sub>Φn</b>（电动势随磁通和转速）、<b>T = C<sub>t</sub>ΦI<sub>a</sub></b>（转矩随磁通和电枢电流）。励磁四方式：他励、并励、串励、复励。调速三法：串电阻、降压、弱磁（弱磁转速升）。串励不能空载。</p></div>
+
+  <div class="imagine"><span class="lab">脑补画面 · 先懂两个词</span><b>励磁</b>：给磁极线圈通电、把磁场「造出来」，就叫励磁——就像给电磁铁通电它才有磁性。<b>反电动势</b>：电机一转起来，电枢切割磁场，自己也会产生一个电压，这个电压方向正好顶着电源，像两个人顶牛，所以叫「反」电动势。转得越快，顶牛的劲越大，电流就越小——这一句能解释半章题。</div>
+  <h3>新手导读：直流电机长什么样</h3>
+  <p>定子（不动）：<b>主磁极</b>（产生主磁场）、<b>换向极</b>（装在相邻主磁极之间，改善换向、减小火花）、<b>机座</b>、<b>电刷装置</b>。转子（转动）：<b>电枢铁心、电枢绕组、换向器、转轴</b>。电枢是能量转换的核心——「电能↔机械能的转换就是在电枢中进行的」（试卷 4/6 填空第 1 题）。</p>
+  <p>电刷通过和旋转的<b>换向器</b>表面滑动接触，把转动的电枢绕组和外电路连起来（试卷 4/6 选择第 1 题，答案 C）。电刷组数一般等于主磁极数（试卷 2 判断第 2 题，对）。电枢铁心用<b>硅钢片叠压</b>，不能用整块——转子旋转时铁心中磁通交变，整块会产生大涡流发热（试卷 3 判断第 2 题，错）。</p>
+
+  <h3>励磁方式：磁场线圈怎么接</h3>
+  <p>「励磁」就是给主磁极通电流产生磁场。按励磁绕组和电枢的接法分四种，机械特性（转速 n 与电磁转矩 T 的关系）差别很大：</p>
+  <div class="tblwrap"><table>
+    <tr><th>方式</th><th>接法（大白话）</th><th>机械特性</th><th>考试要点</th></tr>
+    <tr><td><b>他励</b></td><td>励磁电源独立，与电枢无关</td><td>硬（转速随负载变化小）</td><td>调速性能好；作图题常画他励原理图</td></tr>
+    <tr><td><b>并励</b></td><td>励磁绕组与电枢并联</td><td>硬，略向下倾斜</td><td>励磁回路断线→空载飞车（试卷 2 填空第 10 题）</td></tr>
+    <tr><td><b>串励</b></td><td>励磁绕组与电枢串联，电流相同</td><td>软（负载大转速低、转矩大）</td><td><b>不能空载/轻载</b>，否则飞车；起动转矩大，适合起重、牵引</td></tr>
+    <tr><td><b>复励</b></td><td>并励 + 串励都有</td><td>介于并励和串励之间</td><td>记住名字即可，四种要能默写</td></tr>
+  </table></div>
+
+  <div class="plain"><span class="lab">大白话版 · 四种励磁的性格</span><b>他励/并励</b>像脾气稳的人：负载轻重变化，转速只小幅波动（特性「硬」）。<b>串励</b>像力气大但收不住的人：负载重时劲特别大、转速低，负载一轻就越转越快，空载时可能冲到失控——这就是<b>飞车</b>：没人拉着它，越转越快停不下来，所以串励不许空载/轻载。考试说法：串励机械特性软，起动转矩大，适合起重、牵引。</div>
+  <svg class="diagram" viewBox="0 0 640 360" role="img" aria-label="直流电动机机械特性曲线：并励较平，串励陡降">
+    <line x1="80" y1="310" x2="590" y2="310" stroke="currentColor" stroke-width="2"/>
+    <line x1="80" y1="310" x2="80" y2="40" stroke="currentColor" stroke-width="2"/>
+    <text x="560" y="340" font-size="17" fill="currentColor">T 转矩 →</text>
+    <text x="18" y="55" font-size="17" fill="currentColor">n 转速</text>
+    <path d="M80,80 L560,120" fill="none" stroke="#e2547e" stroke-width="3.5"/>
+    <path d="M110,55 C160,150 240,235 560,285" fill="none" stroke="#0e8a7b" stroke-width="3.5"/>
+    <text x="400" y="105" font-size="17" fill="#e2547e" font-weight="bold">并励/他励：硬特性（较平）</text>
+    <text x="300" y="215" font-size="17" fill="#0e8a7b" font-weight="bold">串励：软特性（陡降）</text>
+    <text x="95" y="45" font-size="14" fill="currentColor">空载转速很高→飞车风险</text>
+  </svg>
+  <p class="figcap">图：直流电动机机械特性 n=f(T)。串励空载时转矩近零、转速冲得极高，所以不能空载。</p>
+
+  <h3>E 与 U：判断电动机还是发电机</h3>
+  <div class="formula">电动机：U = E<sub>a</sub> + I<sub>a</sub>R<sub>a</sub>（U &gt; E<sub>a</sub>）<small>发电机：E<sub>a</sub> = U + I<sub>a</sub>R<sub>a</sub>（E<sub>a</sub> &gt; U）。例：U=240 V、E<sub>a</sub>=220 V → 电动机状态（试卷 2 选择第 14 题）</small></div>
+  <p>方向关系也常考：<b>电动机中电动势 E 与电枢电流 I<sub>a</sub> 方向相反</b>（E 是「反电动势」，顶着电源），<b>发电机中方向相同</b>（试卷 3 选择第 13 题，答案 C「相反，相同」）。稳定运行时电磁转矩由<b>负载转矩和空载转矩</b>决定——负载要多少劲，电机就出多少劲（试卷 2 选择第 1 题，答案 C；试卷 3 判断第 10 题，对）。</p>
+
+  <h3>起动、调速、制动、反转</h3>
+  <ul>
+    <li><b>起动串电阻</b>：起动瞬间 n=0、E<sub>a</sub>=0，直接加电压电流高达额定值的 <b>10~20 倍</b>，电枢回路串电阻是为了<b>限制起动电流</b>（试卷 3 选择第 6 题 B；试卷 5 判断第 9 题说「和交流一样 4~7 倍」是错的，4~7 倍是交流电机）。<span class="small">大白话：刚起动时电机还没转起来，没有反电动势顶牛，电源电压几乎全压在很小的电枢电阻上，电流自然冲得极大——串个电阻就是先给它「垫一层」，转起来后再撤掉。</span></li>
+    <li><b>调速三法</b>：①电枢串电阻（转速降、耗能）②降低电枢电压（转速降）③<b>弱磁</b>：减小 Φ，由 E<sub>a</sub>=C<sub>e</sub>Φn 知 n 必须<b>升高</b>来维持电动势（试卷 5 填空第 7 题：Φ 减小、转速升高）。</li>
+    <li><b>电气制动三种</b>：能耗制动、反接制动、回馈（再生发电）制动（试卷 1 填空第 6 题）。</li>
+    <li><b>反转</b>：只改变电枢电流方向<b>或</b>励磁电流方向，二者选一；同时改两个方向不变（试卷 4/6 简答第 4 题）。</li>
+    <li><b>飞车</b>：串励不能空载/轻载（试卷 2 选择第 15 题 D、试卷 5 选择第 10 题 B）；并励励磁回路断线时 Φ 骤减、空载转速急剧上升（试卷 2 填空第 10 题）。</li>
+    <li><b>绕组过热</b>：通风散热不良、过载、匝间短路（试卷 4/6 判断第 12 题，对）。</li>
+  </ul>
+  <div class="tip"><b>为什么弱磁转速升？大白话：</b>电动势 E<sub>a</sub> 要顶住电源电压 U（差不多固定）。E<sub>a</sub>=C<sub>e</sub>Φn，Φ 变小了，只能靠 n 变大把乘积补回来。所以「磁越弱、转越快」，弱到断线就飞车。</div>
+
+  <details class="fold"><summary>章末检查点（点开对答案）</summary>
+    <p>1. U=200 V、E<sub>a</sub>=210 V，是电动机还是发电机？<b>答：</b>E<sub>a</sub>&gt;U，发电机。</p>
+    <p>2. 直流电动机直接起动电流是额定值几倍？串电阻干什么？<b>答：</b>10~20 倍；限制起动电流。</p>
+    <p>3. 想让并励电动机反转，怎么做？<b>答：</b>只对调电枢两端，或只对调励磁绕组两端。</p>
+  </details>
+  <div class="badbox"><b>常见误区：</b>①弱磁以为转速降——正好相反。②把直流起动电流倍数记成 4~7 倍（那是交流）。③反转时电枢和励磁一起对调——等于没调。</div>
+</section>
+
+<section id="trans">
+  <h2>变压器精讲</h2>
+  <div class="essence"><h3>本章精华卡</h3>
+  <p>三大作用：<b>变电压、变电流、变阻抗</b>。k = U₁/U₂ = N₁/N₂ = I₂/I₁；Z₁′ = k²Z₂。铁耗不变、铜耗可变。口诀：<b>CT 防开路，PT 防短路</b>。自耦变压器原副边有电的联系，不能做安全变压器；电焊变压器有陡降外特性。</p></div>
+
+  <div class="imagine"><span class="lab">脑补画面</span>变压器像自行车的变速齿轮：齿轮比定下来，一边转得快、劲小，另一边就转得慢、劲大，能量总量（扣掉损耗）不变。变压器是电的版本：匝数多的一边电压高、电流小，匝数少的一边电压低、电流大。注意类比到此为止——准确原理是电磁感应：一次绕组通交流电造出交变磁通，二次绕组被磁通「感应」出电压，两边没有导线直接相连。</div>
+  <h3>新手导读：变压器怎么「变」</h3>
+  <p>变压器是静止设备（不转），靠电磁感应工作：一次绕组通交流电→铁心中产生交变磁通→二次绕组感应出电动势。所以它<b>只能变交流、不能变直流</b>（试卷 5 判断第 3 题，对）；若把 220 V 变压器接到 220 V 直流电源上，没有感应电动势抵消，电流极大，<b>烧毁一次绕组</b>（试卷 5 选择第 1 题 A）。</p>
+  <p>电磁感应部分包括<b>磁路（铁心）和电路（绕组）</b>两部分（试卷 2 填空第 2 题）。</p>
+  <div class="formula">k = U₁/U₂ = N₁/N₂ = I₂/I₁ ； Z₁′ = k² · Z₂<small>例：匝数比 6、二次阻抗 5 Ω → 折算到一次侧 36×5=180 Ω，电流比 I₁:I₂=1:6（试卷 2 填空第 5 题）</small></div>
+
+  <div class="plain"><span class="lab">大白话版 · 读懂变比公式</span>k 就是「匝数比」：一次匝数是二次的几倍，一次电压就是二次的几倍，但电流正好反过来（电压高的那侧电流小）。阻抗折算要平方（Z₁′=k²Z₂）是因为电压放大 k 倍、电流缩小 k 倍，两头一除就成了 k²——这是最容易漏平方的地方。</div>
+  <h3>主磁通原理与损耗</h3>
+  <p><b>主磁通（恒磁通）原理</b>：只要电源电压和频率不变，铁心主磁通 Φ<sub>m</sub> 基本不变（试卷 4 填空第 10 题、试卷 6 填空第 14 题）。推论一串：从空载到满载，主磁通和铁耗基本不变（试卷 5 判断第 1 题，对；试卷 2 判断第 4 题说「二次电流增大磁通也增大」是错的——一次电流会自动增大来抵消二次磁势）。</p>
+  <ul>
+    <li><b>铁耗</b> = 磁滞损耗 + 涡流损耗，是<b>不变损耗</b>。铁心用 0.35~0.5 mm 硅钢片叠压，主要为减小<b>涡流损耗</b>（试卷 2 选择第 9 题 C）。</li>
+    <li><b>铜耗</b> = 绕组电流热效应（I²R），随负载变化，是<b>可变损耗</b>（试卷 5 填空第 8 题）。</li>
+    <li>电压高于额定 → 空载电流和铁耗<b>增大</b>（试卷 4/6 选择第 9 题 B）。60 Hz 变压器接到 50 Hz 电网：磁通增大、铁耗<b>增加</b>（试卷 3 选择第 8 题 B）。</li>
+    <li>带感性负载从轻载到满载，输出电压<b>降低</b>（试卷 4/6 选择第 5 题 B）。</li>
+    <li><b>空载功率与在哪侧加压无关</b>：变比 k=3，低压侧加额定电压测得空载功率 3000 W，高压侧加额定电压仍是 3000 W（试卷 3 选择第 1 题 C）——空载功率≈铁耗，由磁通决定，两侧加额定电压时磁通相同。</li>
+  </ul>
+
+  <h3>互感器与特殊变压器</h3>
+  <div class="tblwrap"><table>
+    <tr><th></th><th>电流互感器 CT</th><th>电压互感器 PT</th></tr>
+    <tr><td>接法</td><td><b>串联</b>在被测电路</td><td><b>并联</b>在被测电路</td></tr>
+    <tr><td>本质</td><td>升压变压器（试卷 4/6 填空第 4 题）</td><td>降压变压器</td></tr>
+    <tr><td>匝数</td><td>原边匝数少</td><td>原边匝数多、导线细；副边匝数少（试卷 4/6 选择第 6 题 A）</td></tr>
+    <tr><td>禁忌</td><td><b>副边不允许开路</b>（感应高压、铁心过热）</td><td><b>副边不允许短路</b>（大电流烧坏）</td></tr>
+    <tr><td>谁决定谁</td><td>原边电流由被测电路决定，副边随原边（试卷 4/6 选择第 8 题 D）</td><td>—</td></tr>
+  </table></div>
+  <p>口诀再念一遍：<b>CT 防开路，PT 防短路</b>（试卷 5 选择第 9 题 C：开路、短路；判断第 2 题对；试卷 2 判断第 5 题对）。</p>
+  <div class="imagine"><span class="lab">脑补画面 · 为什么怕开路/短路</span><b>CT（电流互感器）副边开路</b>，像水管被堵死还硬开水泵——压力（电压）一下子冲得极高，危及人身和设备，铁心也会过热。准确原理：原边电流由被测电路定死，副边开路后磁势没人抵消，铁心磁通骤增，感应出很高电压。<b>PT（电压互感器）副边短路</b>则相反，像把电源两端直接短接，电流极大烧坏绕组。记住画面，口诀就不会记反。</div>
+  <ul>
+    <li><b>自耦变压器</b>：原副边有<b>电的联系</b>，不能用作安全变压器（试卷 4/6 选择第 7 题 B、试卷 5 判断第 4 题对）。</li>
+    <li><b>电焊变压器</b>：具有<b>陡降外特性</b>（试卷 4/6 填空第 4 题）。</li>
+    <li><b>照明变压器</b>二次侧有一端必须妥善接地（试卷 2 判断第 10 题，对）。互感器式钳形电流表不能交直流两用（试卷 3 判断第 1 题，错）。</li>
+    <li><b>同名端</b>直流法：一次侧接干电池，合上开关瞬间万用表正偏，说明电源正极所接端与万用表正极所接端为同名端。试卷 2 选择第 8 题的图在提取文本中丢失，具体选项字母待对照原卷，原理记这句即可。</li>
+    <li><b>联结组 Y,d11</b>：一次星形、二次三角形，二次线电动势超前一次 30°（即一次超前二次 330°）。每相匝数比 1:2 时，一、二次线电压比为 <b>√3 : 2</b>（试卷 3 填空第 2 题）。</li>
+  </ul>
+  <div class="bluebox"><b>简答题预演（试卷 3 简答第 3 题）：</b>为什么电流互感器副边电流由原边决定，而普通变压器原边电流由副边决定？<br>理解版：CT 原边串在被测电路里，电流被外部电路「定死」，磁势平衡逼着副边电流跟着变。普通变压器副边接负载，负载要多少电流，副边就取多少，原边再从电网补进来。<br>背诵版：CT 原边电流由被测电路决定，副边电流随原边变化（I₁N₁=I₂N₂）；变压器副边电流由负载决定，原边电流随副边变化。</div>
+
+  <details class="fold"><summary>章末检查点（点开对答案）</summary>
+    <p>1. 匝数比 4、二次阻抗 10 Ω，折算到一次侧？<b>答：</b>16×10=160 Ω。</p>
+    <p>2. 铁耗和铜耗哪个是不变损耗？<b>答：</b>铁耗不变，铜耗可变。</p>
+    <p>3. CT 副边为什么不能开路？<b>答：</b>会感应出很高电压，危及人身和设备，铁心也会过热。</p>
+  </details>
+  <div class="badbox"><b>常见误区：</b>①CT/PT 禁忌记反——用口诀锁死。②以为负载大了铁心磁通也大——主磁通由电压频率决定，基本不变。③阻抗变换忘平方：Z₁′=k²Z₂，不是 kZ₂。</div>
+</section>
+
+<section id="async">
+  <h2>三相异步电动机精讲</h2>
+  <div class="essence"><h3>本章精华卡</h3>
+  <p>定子三相对称绕组通三相对称电流→<b>旋转磁场</b>，转速 n₁=60f/p，转向由<b>相序</b>决定。转子被磁场「拖」着转，但永远慢一点：s=(n₁−n)/n₁，f₂=s·f₁。T∝U₁²。起动降压三法、调速三途径、制动三方式、反转对调两相。</p></div>
+
+  <div class="imagine"><span class="lab">脑补画面 · 全章最重要的一幅图</span>想象旋转磁场在前面跑，转子在后面追，中间有一根看不见的「磁力绳子」拖着转子。转子追得越近，绳子拉得越松（切割越弱、电流越小、转矩越小）；真追平了，绳子完全松掉，没人拖了，转子又慢下来。所以转子<b>永远追不上、又永远在追</b>——差的这一截比例就是<b>转差率 s</b>。这就是「异步」两个字的全部含义。</div>
+  <h3>新手导读：为什么叫「异步」</h3>
+  <p>想象旋转磁场是一根转动着的「磁力绳子」，转子被它拖着跑。转子必须比磁场慢一点点，才能持续切割磁力线、感应出电流、产生转矩；一旦追平（n=n₁），切割消失、电流为零、转矩为零，又会慢下来。所以<b>转子转速总是小于旋转磁场转速</b>（试卷 3/4/6 判断题，对），两者不同步——这就是「异步」。</p>
+  <p>结构：定子 = 定子铁心 + 定子绕组 + 机座（试卷 3 填空第 1 题）；转子分<b>鼠笼式</b>和<b>绕线式</b>（试卷 3 填空第 3 题、试卷 4/6 填空第 5 题）。机床用鼠笼式；起重机、卷扬机用绕线式——因为绕线式转子有滑环和电刷，可以串入起动/调速电阻（试卷 4/6 选择第 10 题 C、试卷 5 选择第 8 题 B）。两种转子工作原理相同（试卷 4/6 判断第 7 题说「不同」，错）。</p>
+  <p>产生<b>圆形旋转磁场</b>需要两个条件缺一不可：空间对称的三相绕组 + <b>三相对称电流</b>（试卷 2 判断第 6 题只说「通过交流电流」，错）。气隙磁场对比：三相异步是旋转磁场、直流电机是恒定磁场、单绕组异步是脉振磁场（试卷 2 选择第 11 题 C）。</p>
+
+  <div class="formula">n₁ = 60f / p ； s = (n₁ − n) / n₁ ； f₂ = s · f₁ ； Δn = n₁ − n<small>50 Hz 同步转速表：p=1→3000，p=2→1500，p=3→1000，p=4→750 r/min。起动瞬间 n=0、s=1（试卷 4/6 选择第 2 题 A）</small></div>
+  <div class="plain"><span class="lab">大白话版 · 三个公式连着读</span>n₁ 是磁场转速（3000/1500/1000/750 那张表）；n 是转子实际转速，总比 n₁ 小一点；s 就是「慢了百分之几」；f₂=s·f₁ 是转子电流的频率——转子追得越近、切割越慢，f₂ 就越低。起动那一瞬间转子还没动，慢了 100%，所以 s=1、f₂=50 Hz，电流也最大。</div>
+  <ul>
+    <li>旋转磁场<b>转向</b>取决于三相电流<b>相序</b>；<b>转速</b>取决于<b>频率和磁极对数</b>（试卷 5 填空第 5 题、选择第 4 题 C）。</li>
+    <li>电动状态稳定运行范围：<b>0 &lt; s &lt; s<sub>m</sub></b>（临界转差率）（试卷 3 选择第 2 题 A）。</li>
+    <li>负载越大，转差率<b>越大</b>（转速掉得越多）（试卷 2 选择第 7 题 A）。转速越高 s 越小、转子频率 f₂ 越<b>低</b>（试卷 4/5/6 判断「转速越高频率越高」，错）。</li>
+    <li>例：n<sub>N</sub>=1460、p=2、f=50 Hz，负载转矩减半时转速约 <b>1480 r/min</b>（转差减半：40→20）（试卷 3 选择第 11 题 B）。</li>
+    <li>例：s=0.04、f₁=50 Hz → f₂=0.04×50=<b>2 Hz</b>（试卷 3 填空第 4 题）。p=3 → n₁=<b>1000 r/min</b>（试卷 3 填空第 6 题）。</li>
+    <li>定子感应电动势 E₁=4.44f₁N₁Φ<sub>m</sub> 中，Φ<sub>m</sub> 是<b>旋转磁场每极下磁通最大值</b>（试卷 3 选择第 14 题 B）。</li>
+  </ul>
+
+  <h3>机械特性与 T ∝ U²（本章最重要的一条）</h3>
+  <svg class="diagram" viewBox="0 0 640 370" role="img" aria-label="三相异步电动机机械特性曲线">
+    <line x1="80" y1="320" x2="590" y2="320" stroke="currentColor" stroke-width="2"/>
+    <line x1="80" y1="320" x2="80" y2="40" stroke="currentColor" stroke-width="2"/>
+    <text x="545" y="350" font-size="17" fill="currentColor">T 转矩 →</text>
+    <text x="15" y="55" font-size="17" fill="currentColor">n 转速</text>
+    <path d="M80,70 C200,78 300,95 380,140 C450,180 470,250 440,320" fill="none" stroke="#e2547e" stroke-width="3.5"/>
+    <circle cx="80" cy="70" r="5" fill="#e2547e"/>
+    <text x="92" y="66" font-size="15" fill="currentColor">n₁（s=0，无转矩）</text>
+    <circle cx="380" cy="140" r="5" fill="#0e8a7b"/>
+    <text x="392" y="132" font-size="15" fill="#0e8a7b" font-weight="bold">最大转矩 T_m（临界点）</text>
+    <circle cx="440" cy="320" r="5" fill="#3a6fd8"/>
+    <text x="300" y="312" font-size="15" fill="#3a6fd8" font-weight="bold">起动点 n=0，s=1，T=T_st</text>
+    <text x="150" y="120" font-size="15" fill="currentColor">稳定运行段（0&lt;s&lt;s_m）</text>
+  </svg>
+  <p class="figcap">图：异步电动机机械特性。三个重要转矩：额定转矩、最大转矩（反映过载能力）、起动转矩。</p>
+  <ul>
+    <li><b>T ∝ U₁²</b>（试卷 5 选择第 5 题 B）；<b>起动电流 ∝ U₁</b>（线性，试卷 5 选择第 6 题 A）。这一对「平方 vs 线性」是降压起动计算的全部秘密。<span class="small">大白话：电压像电机的「饭量」，力气对饭量特别敏感——饭量打八折，力气打六四折；电流就老实得多，跟着电压等比例打折。</span></li>
+    <li>电压降低、负载不变时：转矩按 U² 减小→转速<b>下降</b>→转差增大→定子、转子电流<b>增大</b>（试卷 4/6 判断第 1 题说「电流减小」，错）。电压降得太多，拖不动额定负载，电流过大发热甚至烧毁（试卷 4/6 简答第 1、2 题）。</li>
+    <li>判断题陷阱：「T∝U²，所以电压越高转矩越大」（试卷 4/6 判断第 2 题）整理答案判<b>错</b>——公式在额定电压附近成立，电压不能无限升高（绝缘、饱和、发热都受不了）。</li>
+    <li>起动电流随转速升高逐渐减小到稳定值（判断题，对）。但空载起动电流并不比重载小很多——起动电流主要由电压和阻抗决定（试卷 3 判断第 4 题，错）。</li>
+    <li>同功率两台电机，转速 2 倍的转矩是一半（T=9550P/n）（判断题，对）。磁极对数越多转速越<b>低</b>（判断题说「越高」，错）。</li>
+    <li>额定功率 P<sub>N</sub> = √3·U<sub>N</sub>·I<sub>N</sub>·η<sub>N</sub>·cosφ<sub>N</sub>（轴上输出）。试卷 3 选择第 4 题选项中的根号符号丢失，公式记这一条即可。</li>
+    <li>损耗：定子铜耗、转子铜耗、铁耗、机械损耗和附加杂散损耗（试卷 2 填空第 6 题）。</li>
+  </ul>
+  <div class="calc">
+    <h4>动手试：电压变了，转矩和电流变多少？</h4>
+    <div class="row"><label>电压变为原来的 <b id="uPct">80</b>%</label>
+    <input type="range" id="uRange" min="40" max="110" value="80" aria-label="电压百分比"></div>
+    <div class="out" id="uOut"></div>
+    <p class="small">记住 80% 这个点：电压降 20%，转矩只剩 64%。试卷 1 大题选抽头、电压下降简答题都用它。</p>
+  </div>
+
+  <h3>起动：为什么要降压</h3>
+  <p>大型异步电动机不允许直接起动，原因是<b>起动电流太大、对电网冲击太大</b>（试卷 3 选择第 5 题 D）。起动基本要求：起动转矩足够大、起动电流尽量小、设备简单可靠（试卷 1 简答第 1 题）。</p>
+  <p><b>降压起动</b> = 起动时降低定子绕组电压、起动后再恢复额定电压（试卷 1 简答第 2 题）。方法：定子串电阻/电抗、自耦变压器、Y-Δ、延边三角形。串电阻降压的目的是<b>限制起动电流</b>，不是提高功率因数（试卷 2 判断第 3 题，错）。</p>
+  <div class="tblwrap"><table>
+    <tr><th>方法</th><th>起动电流</th><th>起动转矩</th><th>适用/要点</th></tr>
+    <tr><td><b>Y-Δ 起动</b></td><td>直接起动的 <b>1/3</b></td><td>直接起动的 <b>1/3</b></td><td>只适用于正常运行为 <b>△接</b>的电机（试卷 3 选择第 9 题 A）</td></tr>
+    <tr><td><b>自耦变压器</b></td><td>直接起动的 <b>k²</b></td><td>直接起动的 <b>k²</b></td><td>k 为抽头系数（如 64%→k=0.64）</td></tr>
+    <tr><td>定子串电阻/电抗</td><td>按降压比 a 减小</td><td>按 a² 减小</td><td>简单但耗能/需算电抗值</td></tr>
+    <tr><td>绕线式转子串电阻</td><td>减小</td><td>可增大</td><td>或用频敏变阻器：起动转矩平稳、电流冲击小（试卷 3 选择第 10 题 C）</td></tr>
+  </table></div>
+
+  <div class="plain"><span class="lab">大白话版 · 降压起动在干什么</span>直接起动像一脚油门踩到底：电流冲得太大，电网受不了。降压起动就是<b>先轻轻推一下</b>——起动时少给点电压把电流压住，转速升起来后再给全压。代价是力气也变小（还按平方变小），所以负载太重时降压起动可能推不动，计算题选抽头就是在「电流够小」和「力气够大」之间找平衡。</div>
+  <svg class="diagram" viewBox="0 0 640 300" role="img" aria-label="Y接与三角形接法示意">
+    <text x="120" y="35" font-size="18" font-weight="bold" fill="#e2547e">Y（星形）起动</text>
+    <text x="420" y="35" font-size="18" font-weight="bold" fill="#0e8a7b">△（三角形）运行</text>
+    <g stroke="currentColor" stroke-width="2.5" fill="none">
+      <line x1="170" y1="60" x2="170" y2="150"/><line x1="90" y1="230" x2="170" y2="150"/><line x1="250" y1="230" x2="170" y2="150"/>
+      <polygon points="470,70 400,220 540,220"/>
+    </g>
+    <g font-size="16" fill="currentColor">
+      <text x="158" y="55">L1</text><text x="70" y="255">L2</text><text x="252" y="255">L3</text>
+      <text x="150" y="140">中点</text>
+      <text x="455" y="60">L1</text><text x="375" y="245">L2</text><text x="542" y="245">L3</text>
+    </g>
+    <text x="40" y="288" font-size="14" fill="currentColor">每相电压=线电压/√3，电流转矩降为 1/3</text>
+    <text x="380" y="288" font-size="15" fill="currentColor">每相电压 = 线电压（额定运行）</text>
+  </svg>
+  <p class="figcap">图：Y-Δ 起动接法示意。先 Y 接降压起动，转速升起来后切换 △ 接全压运行。</p>
+
+  <h3>调速、制动、反转、铭牌</h3>
+  <ul>
+    <li><b>调速三途径</b>（由 n=60f(1−s)/p 看出）：变极（改 p）、变频（改 f）、变转差率（改 s，绕线式串电阻）（试卷 1 填空第 8 题）。</li>
+    <li><b>双速电机</b>：△-YY 为<b>恒功率</b>调速（试卷 2 选择第 10 题 C）；Y-YY 为恒转矩。△-YY 接法：低速 △（1、2、3 接电源，4、5、6 空着），高速 YY（4、5、6 接电源，1、2、3 短接）（试卷 3 选择第 12 题 D）。</li>
+    <li><b>制动</b>：能耗制动（切断三相电源、<b>定子通直流</b>，试卷 5 选择第 7 题 D）、反接制动、回馈制动。</li>
+    <li><b>反转</b>：对调任意两相电源线（改变相序→旋转磁场反向）。</li>
+    <li><b>380/220 V 电机</b>：电源线电压 380 V 用 Y 接，220 V 用 △ 接——两种接法每相绕组承受的电压都是 220 V（试卷 4/6 简答第 3 题）。</li>
+    <li><b>缺相运行</b>：运行中断一根电源线，转速<b>下降</b>、电流增大、易烧毁（试卷 2 填空第 9 题）。三角形接法电机用<b>带断相保护</b>的热继电器做过载和断相保护（试卷 5 填空第 2 题）。</li>
+    <li><b>绕线式转子滑环电刷全断开</b>：转子开路、无电流无转矩，<b>不能转动</b>（试卷 5 简答第 4 题）。</li>
+    <li>额定电流估算：380 V 电机每 1 kW 约 2 A。</li>
+  </ul>
+
+  <details class="fold"><summary>章末检查点（点开对答案）</summary>
+    <p>1. n<sub>N</sub>=975 r/min、50 Hz，p 和 s 各是多少？<b>答：</b>n₁ 取 1000，p=3，s=(1000−975)/1000=0.025（试卷 6 填空第 6 题）。</p>
+    <p>2. Y-Δ 起动转矩是直接起动的几分之几？<b>答：</b>1/3，电流也是 1/3。</p>
+    <p>3. 电压降到 70%，转矩剩多少？<b>答：</b>0.7²=49%。</p>
+  </details>
+  <div class="badbox"><b>常见误区：</b>①p 和极数混淆。②f₂ 随转速升高而升高——正好相反。③Y-Δ 用在 Y 接运行的电机上——只能用在 △ 接运行的电机。④以为 P<sub>N</sub> 是输入功率。</div>
+</section>
+
+<section id="single">
+  <h2>单相异步与特种电机</h2>
+  <div class="essence"><h3>本章精华卡</h3>
+  <p>单相绕组产生<b>脉振磁场</b>，<b>不能自行起动</b>。要有工作绕组 + 起动绕组（空间差 90° 电角度），电容<b>串联</b>在起动绕组中。测速发电机是<b>信号元件</b>，步进电机是<b>执行元件</b>。</p></div>
+  <div class="imagine"><span class="lab">脑补画面</span>单相绕组产生的磁场只会原地「一胀一缩」，不转圈——像有人站在秋千正前方，一会儿推、一会儿拉，秋千不知道该往哪边摆，静止时合力为零，所以单相电机自己起不来（<b>脉振磁场不能自起动</b>）。解决办法是再加一个起动绕组，并串上电容让它的电流「错开时间」发力，两个力错开节奏，就合成出转圈的磁场，电机就转起来了。</div>
+  <ul>
+    <li>单相异步电动机定子上两套绕组：<b>工作（主）绕组</b>和<b>起动（副）绕组</b>，空间相差 90° 电角度（试卷 5 填空第 1 题）。脉振磁场可分解为两个大小相等、方向相反的旋转磁场，静止时合成转矩为零，所以不能自起动（试卷 4/6 判断第 8 题，对）。</li>
+    <li><b>电容分相式</b>：电容<b>串联于起动绕组</b>（试卷 3 选择第 3 题 B），使两绕组电流产生相位差，形成旋转磁场。</li>
+    <li><b>罩极式</b>：极面上的短路环起<b>移相</b>作用，产生旋转磁场分量（试卷 5 填空第 9 题）。</li>
+    <li><b>反转</b>：对调工作绕组<b>或</b>起动绕组其中一个的接线端（两个不能同时对调）（试卷 4/6 简答第 5 题）。</li>
+  </ul>
+  <h3>特种电机速记</h3>
+  <div class="tblwrap"><table>
+    <tr><th>分类</th><th>成员</th><th>一句话</th></tr>
+    <tr><td>功率用特种电机</td><td>—</td><td>输出功率干活</td></tr>
+    <tr><td>控制用 · 测量（信号）元件</td><td><b>测速发电机</b></td><td>把转速变成电压信号（试卷 4/6 选择第 3 题 B、试卷 6 填空第 8 题）</td></tr>
+    <tr><td>控制用 · 执行元件</td><td><b>步进电动机</b>、交/直流伺服电动机</td><td>步进是数字系统中的执行元件（试卷 4/6 选择第 4 题 A）</td></tr>
+  </table></div>
+  <div class="plain"><span class="lab">大白话版 · 测速与步进别记反</span><b>测速发电机</b>是「报信的」：转多快，它就输出多大的电压信号，所以是信号（测量）元件。<b>步进电机</b>是「干活的」：给它一个电脉冲，它就精确地走一小步，所以是执行元件。记法：测速用来测→信号；步进用来动→执行。</div>
+  <p>特种电机分<b>功率用</b>和<b>控制用</b>两大类，控制用又分测量元件和执行元件（试卷 6 填空第 7 题）。步进电机：改变<b>通电方式（拍数）</b>可以改变步距角（试卷 3 填空第 5 题）。</p>
+  <details class="fold"><summary>章末检查点（点开对答案）</summary>
+    <p>1. 单相电机为什么不能自起动？<b>答：</b>单绕组产生脉振磁场，静止时合成起动转矩为零。</p>
+    <p>2. 电容串在哪个绕组？<b>答：</b>起动（副）绕组。</p>
+    <p>3. 测速发电机和步进电机各是什么元件？<b>答：</b>信号（测量）元件；执行元件。</p>
+  </details>
+  <div class="badbox"><b>常见误区：</b>电容并联/串联记反（串联）；测速与步进的元件类别记反——「测速是用来测的→信号，步进是用来动的→执行」。</div>
+</section>
+
+<section id="control">
+  <h2>低压电器与继电接触控制</h2>
+  <div class="warn"><b>这一章教材里没有，但试卷 1、2、3、5、6 都考。</b>靠本节速记：保护对照、文字符号、型号、点动/自锁/互锁。图形题要手画练习，别只看。</div>
+  <div class="essence"><h3>本章精华卡</h3>
+  <p>短路→熔断器 FU；过载→热继电器 FR；失压欠压→接触器 KM；三种都有→自动空气开关 QF。自锁 = 自身辅助常开并联在起动按钮上；互锁 = 对方常闭串在自己线圈回路；多处控制：起动并联、停止串联。</p></div>
+
+  <div class="imagine"><span class="lab">脑补画面 · 接触器是干什么的</span>电机电流大，人手直接合闸既危险又费劲。<b>接触器</b>就像一个遥控开关：你按小按钮给线圈通一点小电流，线圈吸合铁心，带动大触点接通电机的大电流——<b>小电流指挥大电流</b>。电压一消失，线圈吸不住自动断开，来电也不会自己乱起动，这就是它的失压保护。</div>
+  <h3>保护对照表（必须默写）</h3>
+  <div class="tblwrap"><table>
+    <tr><th>保护</th><th>器件</th><th>原理一句话</th></tr>
+    <tr><td><b>短路保护</b></td><td>熔断器 FU、自动空气开关 QF、过电流继电器</td><td>电流瞬间极大，熔体熔断切断电路</td></tr>
+    <tr><td><b>过载保护</b></td><td>热继电器 FR</td><td>双金属片受热弯曲（热膨胀系数不同）</td></tr>
+    <tr><td><b>失压/欠压保护</b></td><td>接触器 KM、欠压脱扣器</td><td>电压消失线圈释放，恢复供电不会自起动</td></tr>
+    <tr><td>三种都有</td><td><b>自动空气开关 QF</b></td><td>过电流、欠压（失压）、热脱扣器（试卷 1 填空第 4 题）</td></tr>
+  </table></div>
+  <p>热继电器<b>不能做短路保护</b>（有热惯性，动作慢）（试卷 1 选择第 6 题 B、试卷 2 填空第 3 题）。反过来，起动电流虽大但时间短，双金属片来不及弯曲，<b>起动时热继电器不会动作</b>（试卷 1 简答第 3 题）。热继电器额定电流 ≠ 其触点额定电流（试卷 2 判断第 9 题，错）。</p>
+
+  <div class="plain"><span class="lab">大白话版 · 三个保安各管一摊</span><b>熔断器</b>是牺牲自己型保安：短路电流瞬间极大，它先熔断自己、保住线路，反应最快。<b>热继电器</b>是慢热型保安：过载时电流只是偏大，它靠发热慢慢弯曲双金属片再跳闸，所以它<b>管不了短路</b>（等它热起来，线路早烧了），但起动时电流虽大时间短，它也来不及动作——这正是考试爱问的两面。<b>接触器</b>管失压：没电就自动断开。</div>
+  <h3>文字符号与型号（默写清单）</h3>
+  <div class="tblwrap"><table>
+    <tr><th>器件</th><th>符号</th><th>器件</th><th>符号</th><th>型号速记</th></tr>
+    <tr><td>按钮</td><td><span class="kbd">SB</span></td><td>行程（位置）开关</td><td><span class="kbd">SQ</span></td><td>LA19 按钮</td></tr>
+    <tr><td>接触器</td><td><span class="kbd">KM</span></td><td>时间继电器</td><td><span class="kbd">KT</span></td><td>LX19 行程开关</td></tr>
+    <tr><td>热继电器</td><td><span class="kbd">FR</span></td><td>熔断器</td><td><span class="kbd">FU</span></td><td>LW6 万能转换开关</td></tr>
+    <tr><td>中间继电器</td><td><span class="kbd">KA</span></td><td>电压/电流继电器</td><td><span class="kbd">KV / KI</span></td><td>RL1 螺旋式熔断器</td></tr>
+    <tr><td>速度继电器</td><td><span class="kbd">KS</span></td><td>自动空气开关</td><td><span class="kbd">QF</span></td><td>RLS2 快速（保护晶闸管）</td></tr>
+  </table></div>
+  <p class="small">更多型号：RC1A 瓷插式、RT0 有填料封闭管式、CJ0 交流接触器（11 kW 电机额定电流约 22 A，可选 CJ0-40，试卷 3 判断第 9 题对）。行程开关型号题：LX19-111（试卷 1 选择第 10 题 B）。保护晶闸管选 RLS2（试卷 2 选择第 3 题 A）。</p>
+
+  <h3>交流接触器（高频）</h3>
+  <ul>
+    <li>组成：<b>电磁系统</b>（线圈、铁心、衔铁）+ <b>触头系统</b>（含灭弧装置）（试卷 4 填空第 8 题；电磁机构由线圈、铁心、衔铁构成，试卷 2 填空第 4 题）。不仅控制通断，还起<b>欠压、失压</b>保护。</li>
+    <li>铁心用<b>硅钢片叠压</b>减小涡流和磁滞损耗；端面嵌<b>短路环（分磁环）</b>消除振动和噪声（试卷 1 填空第 9 题）。</li>
+    <li><b>噪声原理</b>（试卷 3 简答第 2 题）：交流电流过零时吸力为零，衔铁颤动；短路环使两部分磁通产生相位差，合成吸力不过零，噪声减小。</li>
+    <li>交流接触器<b>铁心发热</b>是主要的（试卷 1 选择第 1 题 B）；直流接触器用<b>磁吹灭弧</b>（选择第 2 题 C）；电弧使分断时间<b>加长</b>（选择第 3 题 A）。</li>
+    <li>容量估算：380 V、100 A 接触器按 1 kW≈2 A 可控制约 <b>50 kW</b>（试卷 1 选择第 4 题，答案 A；速记手册答案表此处标 B，与正文「50 kW」矛盾，以计算为准）。</li>
+    <li><b>线圈通电衔铁卡住</b>：气隙大、线圈阻抗小、电流很大，线圈烧毁（试卷 5 简答第 2 题）。</li>
+    <li><b>两个交流线圈不允许串联</b>：阻抗不同分压不均，先吸合的电感增大分压更大，另一个吸不合、电流大而烧毁（试卷 5 简答第 3 题）。</li>
+    <li><b>交直流继电器不能互代</b>：直流线圈接交流电流小吸力不足；交流线圈接直流电阻小电流大烧线圈（试卷 5 简答第 1 题）。</li>
+  </ul>
+
+  <h3>熔断器、时间继电器、按钮</h3>
+  <ul>
+    <li>熔断器作用：<b>短路保护</b>。选择参数：额定电压、熔管（熔断器）额定电流、熔体额定电流、极限分断能力（试卷 1 简答第 4 题）。</li>
+    <li>螺旋式熔管内填石英砂，作用是<b>灭弧</b>（试卷 1 选择第 9 题 A）。接线：电源接<b>底座中心（下）接线端</b>，负载接<b>金属螺纹壳（上）接线端</b>（试卷 5 填空第 6 题、试卷 2 选择第 2 题 A）——这样换熔管时螺纹壳不带电，更安全。</li>
+    <li>选熔体：电机额定电流×(1.5~2.5)；满载起动取额定电流×3 或 kW×6。5.5 kW 电机约 33 A，取 <b>35 A</b>，全型号 <b>RL1-60/35</b>（试卷 2 填空第 7 题）。</li>
+    <li>时间继电器按延时方式分<b>通电延时</b>和<b>断电延时</b>型（试卷 1 填空第 5 题），另有瞬动触点。延时精度要求不高、电源电压波动大时用<b>空气阻尼式</b>（试卷 1 选择第 5 题 A）；晶体管式精度高。触点符号（通电/断电延时常开、常闭）要会画，试卷 2 第 4、12 题的符号图在提取文本中丢失，待对照原卷。</li>
+    <li>复合按钮按下时<b>动断（常闭）先断开，动合（常开）后闭合</b>（试卷 1 选择第 7 题 A）。</li>
+    <li>欠电流继电器：正常电流时吸合，电流低于规定值时释放（试卷 2 判断第 7 题说法反了，错）。速度继电器靠机械转速控制触点，线圈不接电源（试卷 3 判断第 7 题，错）。中间继电器 JZ7 有常闭触头（试卷 3 判断第 8 题，错）。</li>
+  </ul>
+
+  <h3>典型线路：点动、自锁、互锁、多处控制</h3>
+  <svg class="diagram" viewBox="0 0 640 340" role="img" aria-label="自锁控制电路示意">
+    <g stroke="currentColor" stroke-width="2.5" fill="none">
+      <line x1="70" y1="40" x2="570" y2="40"/><line x1="70" y1="300" x2="570" y2="300"/>
+      <line x1="150" y1="40" x2="150" y2="300"/>
+      <line x1="330" y1="40" x2="330" y2="105"/>
+      <line x1="330" y1="140" x2="330" y2="190"/>
+      <line x1="330" y1="225" x2="330" y2="300"/>
+      <line x1="470" y1="105" x2="470" y2="190"/>
+      <line x1="330" y1="105" x2="470" y2="105"/><line x1="330" y1="190" x2="470" y2="190"/>
+    </g>
+    <g font-size="16" fill="currentColor">
+      <text x="60" y="32">L（控制电源）</text><text x="60" y="328">N</text>
+      <text x="105" y="165">SB1 停止</text><text x="105" y="188">（常闭）</text>
+      <text x="345" y="130">SB2 起动（常开）</text>
+      <text x="482" y="155">KM 辅助常开</text>
+      <text x="482" y="178">（自锁触点）</text>
+      <text x="345" y="262">KM 线圈</text>
+    </g>
+    <rect x="300" y="238" width="60" height="34" fill="none" stroke="#e2547e" stroke-width="2.5"/>
+    <line x1="128" y1="150" x2="172" y2="138" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="308" y1="140" x2="352" y2="122" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="448" y1="175" x2="492" y2="157" stroke="currentColor" stroke-width="2.5"/>
+  </svg>
+  <p class="figcap">图：自锁控制回路示意。按下 SB2→KM 线圈得电→KM 辅助常开闭合把 SB2「短路」保持通电，松手也不停。点动则没有这条自锁支路。</p>
+  <ul>
+    <li><b>点动</b>：按下起动、松开即停，无自锁（试卷 6 填空第 11 题）。</li>
+    <li><b>自锁</b>：用接触器自身的<b>辅助常开</b>触点并联在起动按钮上（试卷 1 填空第 10 题）。</li>
+    <li><b>互锁</b>：用对方的常闭触点串在自己线圈回路，正反转电路防同时得电短路。</li>
+    <li><b>多处控制</b>：起动按钮<b>并联</b>，停止按钮<b>串联</b>（试卷 2 选择第 13 题 A）。</li>
+    <li>接触器三对<b>主触点串接在主电路</b>，<b>线圈接在控制回路</b>；辅助常开起自锁作用，辅助常闭起互锁作用（试卷 6 填空第 12 题）。</li>
+  </ul>
+
+  <div class="imagine"><span class="lab">脑补画面 · 自锁与互锁</span><b>自锁</b>：起动按钮要人一直按着才通电，太累；接触器得电后用自己的一个辅助触点「替你按住」按钮，你松手它也不停——自锁就是这个替身。<b>互锁</b>：正转和反转像两扇不能同时打开的门，一边开着，另一边的回路就被对方的常闭触点锁死，防止同时得电短路。<b>点动</b>则没有替身：按住转、松手停。</div>
+  <h3>机床电路与看图方法</h3>
+  <ul>
+    <li>金属切削机床运动分<b>主运动</b>和<b>进给运动</b>（还有辅助运动）（试卷 6 填空第 13 题）。车床：主运动 = 主轴<b>旋转</b>，进给运动 = 刀架<b>直线</b>移动（试卷 2 填空第 8 题）。</li>
+    <li>M7475B 平面磨床电磁吸盘通<b>直流</b>（试卷 2 选择第 6 题 B）。镗床平旋盘只能旋转（试卷 2 判断第 8 题，对）。</li>
+    <li><b>看图方法</b>：先分主电路（粗线：电源→FU→KM 主触点→FR→电机）和控制回路（细线：按钮→线圈）；再追线圈得电路径；最后看自锁、互锁、延时触点各在谁的回路里。</li>
+    <li><b>改错题思路</b>（试卷 3 分析第 2 题、试卷 5 分析题，图均在提取文本中丢失，待对照原卷）：常见错误有——自锁触点接错位置、停止按钮接成常开、线圈串联、互锁缺失、延时后 KM2 得电却不断开 KM1 和 KT（应用 KM2 常闭触点断开）、SB1 没串在总控制回路。先按「设计本意」走一遍动作流程，再逐个触点核对。</li>
+    <li>电动机绕组大修后浸漆：提高绝缘强度、防潮防腐、增强机械强度、改善散热（试卷 3 简答第 4 题）。</li>
+  </ul>
+  <details class="fold"><summary>章末检查点（点开对答案）</summary>
+    <p>1. 短路、过载、失压分别靠谁？<b>答：</b>熔断器、热继电器、接触器。</p>
+    <p>2. 自锁触点是哪种触点、并联在哪里？<b>答：</b>接触器自身辅助常开，并联在起动按钮两端。</p>
+    <p>3. 螺旋式熔断器电源接哪端？<b>答：</b>底座中心（下）接线端，负载接金属螺纹壳。</p>
+  </details>
+  <div class="badbox"><b>常见误区：</b>①热继电器做短路保护。②多处控制起动串联/停止并联记反。③主触点和线圈回路混淆。④熔断器接线端接反。</div>
+</section>
+
+<section id="calc">
+  <h2>计算题套路库</h2>
+  <p>计算题套路固定，是拿分大头。每类给公式、单位、代入步骤和完整例题，再配一个小计算器——先自己算，再用计算器对。</p>
+  <div class="plain"><span class="lab">大白话版 · 做计算题先问三句话</span>①题目问的到底是输入还是输出？（P<sub>N</sub> 是输出，求电流要先除以效率换成输入）②单位对不对？（kW 还是 W，T=9550P/n 里 P 必须用 kW）③有没有漏乘除 √3、η、cosφ？三句话过一遍，计算题的坑就躲掉大半。</div>
+  <div class="formula">T = 9550 · P(kW) / n(r/min)<small>转矩万能式：P 用 kW、n 用 r/min，T 直接得 N·m。9550≈60×1000/(2π)</small></div>
+
+  <h3>套路 1：三相异步额定量（试卷 4/6 计算第 2 题）</h3>
+  <div class="plain"><span class="lab">大白话版</span>先把「干出去的活」换算成「吃进去的电」，再算电流；转矩直接套 9550。</div>
+  <p>公式：P₁ = P<sub>N</sub>/η<sub>N</sub>；I<sub>N</sub> = P₁/(√3·U<sub>N</sub>·cosφ<sub>N</sub>)；T<sub>N</sub> = 9550P<sub>N</sub>/n<sub>N</sub>。注意 P<sub>N</sub> 是输出，先除以效率得输入，再求电流。</p>
+  <div class="ans"><b>例题演算：</b>Y 接，P<sub>N</sub>=2.2 kW，U<sub>N</sub>=380 V，n<sub>N</sub>=2970 r/min，η<sub>N</sub>=82%，cosφ<sub>N</sub>=0.83。<br>
+  P₁ = 2.2/0.82 ≈ <b>2.68 kW</b>；I<sub>N</sub> = 2680/(√3×380×0.83) ≈ <b>4.91 A</b>；T<sub>N</sub> = 9550×2.2/2970 ≈ <b>7.07 N·m</b>。</div>
+  <div class="calc"><h4>计算器：三相异步额定量</h4>
+    <div class="row"><label>P<sub>N</sub>(kW) <input id="c1pn" type="number" value="2.2" step="0.1"></label>
+    <label>U<sub>N</sub>(V) <input id="c1un" type="number" value="380"></label>
+    <label>η <input id="c1eta" type="number" value="0.82" step="0.01"></label></div>
+    <div class="row"><label>cosφ <input id="c1cos" type="number" value="0.83" step="0.01"></label>
+    <label>n<sub>N</sub>(r/min) <input id="c1n" type="number" value="2970"></label>
+    <button class="revealbtn" data-calc="c1">计算</button></div>
+    <div class="out" id="c1out">点「计算」看结果</div>
+  </div>
+
+  <h3>套路 2：转差率全家桶（试卷 5 计算第 1 题）</h3>
+  <div class="plain"><span class="lab">大白话版</span>先猜磁场转速——取比实际转速大一点点的那个同步转速（3000/1500/1000/750），其余全是减法和除法。</div>
+  <p>步骤：①由 n<sub>N</sub> 猜 n₁——取比 n<sub>N</sub> 略大的同步转速（3000/1500/1000/750）；②p=60f/n₁；③s=(n₁−n)/n₁；④f₂=s·f₁；⑤Δn=n₁−n。</p>
+  <div class="ans"><b>例题演算：</b>n<sub>N</sub>=1430 r/min，f=50 Hz。n₁=1500 → p=2；s<sub>N</sub>=(1500−1430)/1500≈<b>0.0467</b>；f₂=0.0467×50≈<b>2.33 Hz</b>；Δn=<b>70 r/min</b>。</div>
+  <div class="calc"><h4>计算器：转差率</h4>
+    <div class="row"><label>n(r/min) <input id="c2n" type="number" value="1430"></label>
+    <label>f(Hz) <input id="c2f" type="number" value="50"></label>
+    <button class="revealbtn" data-calc="c2">计算</button></div>
+    <div class="out" id="c2out">点「计算」看结果（自动匹配同步转速）</div>
+  </div>
+
+  <h3>套路 3：变压器容量与阻抗（试卷 4/6 计算第 1 题、试卷 2 填空）</h3>
+  <div class="plain"><span class="lab">大白话版</span>带灯数就是分蛋糕：总容量乘功率因数，再除以每盏灯的功率；阻抗折算记住平方。</div>
+  <p>容量 S=U·I（kVA）；灯数 = 容量×cosφ/每盏功率。阻抗折算 Z₁′=k²Z₂。</p>
+  <div class="ans"><b>例题演算：</b>20 kVA 照明变压器供 220 V、40 W 灯。白炽灯 cosφ=1：20000÷40=<b>500 盏</b>。日光灯功率因数题面数字在提取文本中丢失，按速记手册取 cosφ=0.5：20000×0.5÷40=<b>250 盏</b>（若原卷给功率因数，以原卷为准）。</div>
+  <div class="calc"><h4>计算器：变压器带灯 + 阻抗折算</h4>
+    <div class="row"><label>容量(kVA) <input id="c3s" type="number" value="20"></label>
+    <label>每盏(W) <input id="c3w" type="number" value="40"></label>
+    <label>cosφ <input id="c3cos" type="number" value="0.5" step="0.1"></label></div>
+    <div class="row"><label>变比 k <input id="c3k" type="number" value="6"></label>
+    <label>Z₂(Ω) <input id="c3z" type="number" value="5"></label>
+    <button class="revealbtn" data-calc="c3">计算</button></div>
+    <div class="out" id="c3out">点「计算」看结果</div>
+  </div>
+
+  <h3>套路 4：直流电机额定量与降压调速（试卷 4/6 计算第 3 题、试卷 5 计算第 2 题）</h3>
+  <div class="plain"><span class="lab">大白话版</span>效率就是输出除以输入；降压调速抓住「负载转矩不变→电流不变、电动势跟着转速同比例变」。</div>
+  <p>公式：P₁=U·I；η=P<sub>N</sub>/P₁；T<sub>N</sub>=9550P<sub>N</sub>/n<sub>N</sub>；E<sub>a</sub>=U−I<sub>a</sub>R<sub>a</sub>，且 E<sub>a</sub>∝Φn。</p>
+  <div class="ans"><b>例题 1：</b>Z373 直流电动机 P<sub>N</sub>=17 kW，U<sub>N</sub>=440 V，I<sub>N</sub>=46 A，n<sub>N</sub>=1000 r/min。P₁<sub>N</sub>=440×46=<b>20.24 kW</b>；η<sub>N</sub>=17/20.24≈<b>84%</b>；T<sub>N</sub>=9550×17/1000≈<b>162.4 N·m</b>（按额定输出转矩近似）。</div>
+  <div class="ans"><b>例题 2（降压调速）：</b>并励 P<sub>N</sub>=10 kW，U<sub>N</sub>=220 V，I<sub>N</sub>=50 A，n<sub>N</sub>=1500 r/min，R<sub>a</sub>=0.25 Ω，负载转矩不变、转速降 20%。转矩不变且磁通不变→I<sub>a</sub> 不变，取 I<sub>a</sub>≈50 A（题未给励磁电流）。E<sub>a1</sub>=220−50×0.25=207.5 V；n 降 20%→E<sub>a2</sub>=0.8×207.5=166 V；U₂=166+50×0.25=<b>178.5 V</b>。</div>
+  <div class="calc"><h4>计算器：直流额定量 + 降压调速</h4>
+    <div class="row"><label>P<sub>N</sub>(kW) <input id="c4pn" type="number" value="17"></label>
+    <label>U<sub>N</sub>(V) <input id="c4un" type="number" value="440"></label>
+    <label>I<sub>N</sub>(A) <input id="c4in" type="number" value="46"></label>
+    <label>n<sub>N</sub> <input id="c4n" type="number" value="1000"></label></div>
+    <div class="row"><label>调速：U(V) <input id="c4u" type="number" value="220"></label>
+    <label>I<sub>a</sub>(A) <input id="c4ia" type="number" value="50"></label>
+    <label>R<sub>a</sub>(Ω) <input id="c4ra" type="number" value="0.25" step="0.05"></label>
+    <label>转速降(%) <input id="c4drop" type="number" value="20"></label>
+    <button class="revealbtn" data-calc="c4">计算</button></div>
+    <div class="out" id="c4out">点「计算」看结果</div>
+  </div>
+
+  <h3>套路 5：降压起动选择（试卷 1 计算大题）</h3>
+  <div class="plain"><span class="lab">大白话版</span>像选台阶：先试最省的 Y-Δ，力气不够再试自耦抽头，选刚好够力气、电流又最小的那个。</div>
+  <p>步骤：①T<sub>N</sub>=9550P<sub>N</sub>/n<sub>N</sub>，T<sub>st</sub>=K<sub>T</sub>T<sub>N</sub>，I<sub>st</sub>=K<sub>I</sub>I<sub>N</sub>；②先试 Y-Δ（电流转矩都 1/3），转矩够不够、电流超不超限；③不行再试自耦抽头，选<b>满足转矩的最小抽头</b>（电流最小）；④串电抗则由允许电流反算阻抗。</p>
+  <div class="ans"><b>例题演算：</b>P<sub>N</sub>=28 kW，△接，U<sub>N</sub>=380 V，I<sub>N</sub>=58 A，n<sub>N</sub>=1455 r/min，K<sub>I</sub>=6，K<sub>T</sub>=1.1，负载起动转矩 73.5 N·m。（题中「供电变压器允许起动电流」数值在提取文本中丢失，待对照原卷。）<br>
+  T<sub>N</sub>=9550×28/1455≈183.8 N·m；T<sub>st</sub>=1.1×183.8≈202.2 N·m；I<sub>st</sub>=6×58=348 A。<br>
+  Y-Δ：T<sub>st</sub>/3≈67.4 &lt; 73.5，转矩不够，不能用。<br>
+  自耦 55%：0.55²×202.2≈61.2，不够；<b>64%：0.64²×202.2≈82.8 ≥ 73.5，满足</b>，I<sub>st</sub>′=0.64²×348≈142.5 A（再核对不超过允许电流）；73% 也满足但电流更大。故选 <b>64% 抽头</b>。<br>
+  串电抗思路：由允许电流得降压比 a=I<sub>st</sub>′/I<sub>st</sub>，起动阻抗 |Z′|=U<sub>相</sub>/I<sub>st相</sub>′（△接相电压 380 V），X=√(Z′²−Z<sub>st</sub>²)，并校核转矩按 a² 缩小后是否够。</div>
+  <div class="calc"><h4>计算器：降压起动倍数</h4>
+    <div class="row"><label>I<sub>st</sub>(A) <input id="c5i" type="number" value="348"></label>
+    <label>T<sub>st</sub>(N·m) <input id="c5t" type="number" value="202.2"></label>
+    <label>自耦抽头 k <input id="c5k" type="number" value="0.64" step="0.01"></label>
+    <button class="revealbtn" data-calc="c5">计算</button></div>
+    <div class="out" id="c5out">点「计算」看 Y-Δ 与自耦的电流、转矩</div>
+  </div>
+  <div class="warn"><b>计算题通用防错：</b>kW 与 W 换算、√3 别漏、η 和 cosφ 别漏乘除、T=9550P/n 中 P 必须用 kW。写步骤分：公式一行、代入一行、结果带单位。</div>
+</section>
+
+<section id="papers">
+  <h2>六套逐题精讲</h2>
+  <p>用法很简单：选择、判断<b>先自己点一个答案</b>，页面立刻判分，并先给你一句「脑补画面」大白话，再给正式解析——先有画面，再记结论。填空先自己默答，再点「看答案」；简答给理解版 + 背诵版；计算、设计、分析、作图给分步解答。<span class="hot">高频重复</span> 表示这道题在多套卷里重复出现，优先吃透。答错的题会自动记进「只看错题」筛选（仅本页）。</p>
+  <div class="chips" id="paperChips">
+    <button class="chip on" data-f="all">全部 6 套</button>
+    <button class="chip" data-f="1">试卷 1</button><button class="chip" data-f="2">试卷 2</button>
+    <button class="chip" data-f="3">试卷 3</button><button class="chip" data-f="4">试卷 4</button>
+    <button class="chip" data-f="5">试卷 5</button><button class="chip" data-f="6">试卷 6</button>
+    <button class="chip" data-f="hot">只看高频重复</button>
+    <button class="chip" data-f="wrong">只看错题</button>
+  </div>
+  <div class="chips" id="typeChips">
+    <button class="chip on" data-t="all">全部题型</button>
+    <button class="chip" data-t="fill">填空</button><button class="chip" data-t="choice">选择</button>
+    <button class="chip" data-t="judge">判断</button><button class="chip" data-t="short">简答/计算/分析</button>
+  </div>
+  <p class="scorebar" id="paperScore">已答 0 题，答对 0 题</p>
+  <div id="paperList"></div>
+</section>
+
+<section id="dict">
+  <h2>术语词典：大白话 + 考试说法</h2>
+  <p>读到哪个词卡住了，就回来查这里：每条先用大白话说清「它到底是个什么东西」，再给考试里要写的正式说法。先看懂大白话，再背考试说法，顺序别反。</p>
+  <dl class="dict">
+    <dt>可逆性</dt><dd>大白话：同一台直流电机既能发电又能当电动机。考试说法：直流电机具有可逆性，作发电机时机械能→电能，作电动机时电能→机械能。</dd>
+    <dt>励磁</dt><dd>大白话：给磁极线圈通电产生磁场。考试说法：按励磁方式分他励、并励、串励、复励。</dd>
+    <dt>电枢反应 / 换向</dt><dd>大白话：电枢电流会扰乱主磁场、换向时容易打火花。考试说法：换向极装在相邻主磁极之间，改善换向、减小火花。</dd>
+    <dt>机械特性</dt><dd>大白话：负载变重时转速掉多少。考试说法：转速 n 与电磁转矩 T 的关系 n=f(T)。</dd>
+    <dt>同步转速 n₁</dt><dd>大白话：旋转磁场转的速度。考试说法：n₁=60f/p。</dd>
+    <dt>转差率 s</dt><dd>大白话：转子比磁场慢的比例。考试说法：s=(n₁−n)/n₁，起动瞬间 s=1。</dd>
+    <dt>临界转差率 s<sub>m</sub></dt><dd>大白话：转矩最大那个点的转差率。考试说法：电动状态稳定运行范围 0&lt;s&lt;s<sub>m</sub>，最大转矩反映过载能力。</dd>
+    <dt>主磁通原理</dt><dd>大白话：电压频率不变，铁心磁通就不变。考试说法：只要电源电压和频率不变，交流电机铁心工作主磁通基本不变。</dd>
+    <dt>铁耗 / 铜耗</dt><dd>大白话：铁心发热的损耗 / 绕组发热的损耗。考试说法：铁耗=磁滞+涡流（不变损耗）；铜耗为可变损耗。</dd>
+    <dt>同名端</dt><dd>大白话：两个绕组感应电动势极性相同的端子。考试说法：直流法测同名端，合闸瞬间万用表正偏则电源正极端与表正极端同名。</dd>
+    <dt>脉振磁场</dt><dd>大白话：只变大小不变方向的磁场，推不动转子起步。考试说法：单相绕组产生脉振磁场，不能自行起动。</dd>
+    <dt>自锁 / 互锁</dt><dd>大白话：自己保持通电 / 互相不让对方通电。考试说法：自锁用自身辅助常开并联起动按钮；互锁用对方常闭串入线圈回路。</dd>
+    <dt>点动</dt><dd>大白话：按住转、松手停。考试说法：按下起动按钮电动机运转、松开停转的控制方式叫点动控制。</dd>
+    <dt>飞车</dt><dd>大白话：转速失控冲得极高。考试说法：串励电动机不能空载或轻载运行；并励励磁回路断线空载转速急剧上升。</dd>
+    <dt>能耗制动</dt><dd>大白话：断交流、通直流，用磁场刹车。考试说法：切断三相电源的同时给定子绕组通入直流电。</dd>
+    <dt>脱扣器</dt><dd>大白话：空气开关里负责「跳闸」的部件。考试说法：自动空气开关有过电流、欠压（失压）、热脱扣器。</dd>
+  </dl>
+</section>
+
+<section id="selftest">
+  <h2>精华自测：混合小卷</h2>
+  <p>跨章抽题，含计算与读图判断。全部点选完后看分层反馈，指出薄弱章并链接回去补。没有时间限制，慢慢做——做错不可怕，点开解析里的脑补画面，把画面记住再重做。</p>
+  <div id="selfList"></div>
+  <div class="card">
+    <button class="revealbtn" id="selfBtn">看自测结果</button>
+    <div id="selfResult" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section id="cheat">
+  <h2>考前速记一页</h2>
+  <p class="small">打印时这一节单独分页。闭卷要默写的都在这里。背之前先想想每条公式背后的画面（追不上的转子、顶牛的反电动势、堵死的水管），有画面的公式忘不掉。</p>
+  <div class="card">
+    <h3>公式墙</h3>
+    <ul>
+      <li>n₁=60f/p；s=(n₁−n)/n₁；f₂=s·f₁；T=9550P(kW)/n</li>
+      <li>直流：U=E<sub>a</sub>+I<sub>a</sub>R<sub>a</sub>；E<sub>a</sub>=C<sub>e</sub>Φn；T=C<sub>t</sub>ΦI<sub>a</sub>；P₁=UI；η=P<sub>N</sub>/P₁</li>
+      <li>变压器：k=U₁/U₂=N₁/N₂=I₂/I₁；Z₁′=k²Z₂；S=UI</li>
+      <li>三相：P<sub>N</sub>=√3U<sub>N</sub>I<sub>N</sub>η<sub>N</sub>cosφ<sub>N</sub>；P₁=P<sub>N</sub>/η；I<sub>N</sub>=P₁/(√3U<sub>N</sub>cosφ)</li>
+      <li>降压起动：Y-Δ 电流转矩都 1/3；自耦抽头 k 都 k²；T∝U²、I<sub>st</sub>∝U</li>
+    </ul>
+    <h3>保护对照</h3>
+    <p>短路→熔断器 FU / 空气开关 QF / 过电流继电器；过载→热继电器 FR；失压欠压→接触器 KM；三种都有→自动空气开关 QF。热继电器不能做短路保护。</p>
+    <h3>符号与型号</h3>
+    <p>SB 按钮、SQ 行程开关、KT 时间继电器、KM 接触器、FR 热继电器、FU 熔断器、KA 中间继电器、KV/KI 电压/电流继电器、KS 速度继电器、QF 空气开关。LA19 按钮、LX19 行程开关、LW6 转换开关、RL1 螺旋式、RLS2 快速、RC1A 瓷插式、RT0 有填料管式、CJ0 接触器。</p>
+    <h3>口诀</h3>
+    <p><b>CT 防开路，PT 防短路；串励不空载；弱磁转速升；T 正比于 U²；起动并联、停止串联；测速是信号，步进是执行。</b></p>
+    <h3>易混对比</h3>
+    <div class="tblwrap"><table>
+      <tr><th>易混点</th><th>正确说法</th></tr>
+      <tr><td>P<sub>N</sub> 输入还是输出</td><td>轴上输出机械功率</td></tr>
+      <tr><td>极数 vs 极对数</td><td>六极→p=3；n₁=60f/p</td></tr>
+      <tr><td>转速↑ 转子频率</td><td>f₂=s·f₁，转速越高 f₂ 越低</td></tr>
+      <tr><td>直流起动电流倍数</td><td>10~20 倍（交流才是 4~7 倍）</td></tr>
+      <tr><td>电容串/并联</td><td>串联在起动绕组</td></tr>
+      <tr><td>△-YY / Y-YY</td><td>△-YY 恒功率；Y-YY 恒转矩</td></tr>
+      <tr><td>380/220 V 接法</td><td>380 V 用 Y，220 V 用 △</td></tr>
+      <tr><td>铁耗/铜耗</td><td>铁耗不变，铜耗可变</td></tr>
+    </table></div>
+    <h3>手画清单</h3>
+    <p>自锁、点动、正反转互锁、多处控制、Y-Δ 控制、△-YY 双速、小车往返——各手画到不看资料能画出为止。</p>
+  </div>
+  <h3>错题复盘清单</h3>
+  <p>把逐题精讲里答错的题号抄下来（或用「只看错题」筛选），逐条勾掉复盘完成的：</p>
+  <div id="reviewList">
+    <label class="checkline"><input type="checkbox" class="rev"><span>错题已重做一遍，并能说出「为什么对、其他选项错在哪」</span></label>
+    <label class="checkline"><input type="checkbox" class="rev"><span>记不住的公式已默写一遍（公式墙）</span></label>
+    <label class="checkline"><input type="checkbox" class="rev"><span>符号、型号、保护对照已默写一遍</span></label>
+    <label class="checkline"><input type="checkbox" class="rev"><span>自锁/互锁/Y-Δ 电路已手画一遍</span></label>
+    <label class="checkline"><input type="checkbox" class="rev"><span>五类计算套路各独立算对一遍</span></label>
+  </div>
+</section>
+
+<section id="appendix">
+  <h2>附录：公式总表、符号总表与资料说明</h2>
+  <h3>公式总表</h3>
+  <div class="tblwrap"><table>
+    <tr><th>对象</th><th>公式</th><th>说明</th></tr>
+    <tr><td>同步转速</td><td>n₁=60f/p</td><td>50 Hz：3000/1500/1000/750</td></tr>
+    <tr><td>转差率</td><td>s=(n₁−n)/n₁；f₂=s·f₁；Δn=n₁−n</td><td>起动 s=1</td></tr>
+    <tr><td>转矩</td><td>T=9550P(kW)/n(r/min)</td><td>P 为轴功率</td></tr>
+    <tr><td>直流电机</td><td>U=E<sub>a</sub>+I<sub>a</sub>R<sub>a</sub>；E<sub>a</sub>=C<sub>e</sub>Φn；T=C<sub>t</sub>ΦI<sub>a</sub></td><td>U&gt;E<sub>a</sub> 电动机</td></tr>
+    <tr><td>变压器</td><td>k=U₁/U₂=N₁/N₂=I₂/I₁；Z₁′=k²Z₂</td><td>三大作用：变压、变流、变阻抗</td></tr>
+    <tr><td>三相额定</td><td>P<sub>N</sub>=√3U<sub>N</sub>I<sub>N</sub>η<sub>N</sub>cosφ<sub>N</sub>；P₁=P<sub>N</sub>/η</td><td>P<sub>N</sub> 为输出</td></tr>
+    <tr><td>降压起动</td><td>Y-Δ：1/3；自耦：k²；T∝U²；I<sub>st</sub>∝U</td><td>电流转矩同倍数</td></tr>
+    <tr><td>熔体选择</td><td>I<sub>熔体</sub>≈I<sub>N</sub>×(1.5~2.5)；满载起动 ×3 或 kW×6</td><td>5.5 kW→35 A，RL1-60/35</td></tr>
+  </table></div>
+  <h3>符号总表</h3>
+  <p>SB 按钮 · SQ 行程（位置）开关 · KT 时间继电器 · KM 接触器 · FR 热继电器 · FU 熔断器 · KA 中间继电器 · KV 电压继电器 · KI 电流继电器 · KS 速度继电器 · QF 自动空气开关。</p>
+  <h3>资料说明</h3>
+  <ul>
+    <li>源材料：6 套《电机与拖动》理论模拟试卷（无标准答案）+《电机与拖动期末速记手册》。本页答案为依据速记手册与电机学知识整理的答案，考前请对照教材核实。</li>
+    <li>低压电器与继电接触控制部分教材（模块一至七）中没有，本页依据速记手册整理；试卷 3 提到「参看 P210 页图 6-22」，说明题目出自另一本书。</li>
+    <li>符号/图丢失题已逐题标注：试卷 1 计算题「允许起动电流」数值、试卷 2 第 4/8/12 题图、试卷 3 第 4 题选项根号与第 15 题图、试卷 3/5 分析题图、试卷 4/6 日光灯功率因数。能可靠还原的已还原并注明，无法确认的只给原理与思路。</li>
+    <li>两处与速记手册答案表不一致、已按专业知识修正：试卷 1 选择第 4 题（100 A÷2=50 kW，答案 A）、试卷 3 选择第 13 题（电动机 E 与 I<sub>a</sub> 相反、发电机相同，答案 C）。</li>
+    <li>复习流程借鉴原复习计划的阶段划分与完成标准，已彻底去掉日期、时长与限时要求，改为达标闯关。</li>
+  </ul>
+</section>
+<footer>
+  <p>电机与拖动详细复习图解 · 不赶时间，达标再前进。答案为整理答案，考前对照教材核实；标注「待对照原卷」的题请翻原卷确认图与数值。</p>
+</footer>
+</div>
+<script>
+var QUESTIONS=[];
+var STAGES=[
+{n:"阶段 0",t:"先看地图与符号",learn:"精华总览的知识地图、10 条核心结论；零基础地基的符号单位表。",pre:"无，从这里开始。",can:"能说出整门课六大块各讲什么，能读懂铭牌符号 P_N、U_N、I_N、n_N。",std:"能默写 n₁=60f/p 和 50 Hz 同步转速表（3000/1500/1000/750）",back:"卡住回「零基础地基」",href:"#base",
+ quiz:[{s:"4 极三相异步电动机 p 等于几？",o:["4","2","1"],a:1,e:"极对数 p = 极数/2 = 2，n₁=1500 r/min。"},
+       {s:"铭牌 P_N 指的是？",o:["输入电功率","轴上输出机械功率"],a:1,e:"P_N 是输出，输入 P₁=P_N/η 更大。"}]},
+{n:"阶段 1",t:"S 级 · 直流电机",learn:"三条等式 U=E_a+I_aR_a、E_a=C_eΦn、T=C_tΦI_a；励磁四方式；起动串电阻；三种调速；飞车。",pre:"阶段 0 的符号表。",can:"能判断电动机/发电机状态，能说清弱磁为什么转速升。",std:"能说出「弱磁转速为什么升」，且过关自测全对",back:"卡住回「直流电机精讲」",href:"#dc",
+ quiz:[{s:"U=240 V、E_a=220 V，电机处于？",o:["电动机状态","发电机状态"],a:0,e:"U>E_a 是电动机（试卷 2 选择 14）。"},
+       {s:"减小励磁电流（弱磁），转速将？",o:["下降","升高","不变"],a:1,e:"E_a=C_eΦn，Φ 减小 n 升高（试卷 5 填空 7）。"},
+       {s:"不能空载/轻载运行的是？",o:["并励","他励","串励"],a:2,e:"串励空载飞车（试卷 5 选择 10）。"}]},
+{n:"阶段 2",t:"S 级 · 三相异步核心",learn:"n₁=60f/p、转差率 s、f₂=s·f₁、T∝U²；旋转磁场与相序。",pre:"阶段 0 同步转速表。",can:"独立算出 p、s、f₂；解释电压下降时转速电流怎么变。",std:"能独立算出 n_N=1430 时 p=2、s≈0.0467、f₂≈2.33 Hz",back:"卡住回「三相异步精讲」",href:"#async",
+ quiz:[{s:"n_N=1430 r/min、f=50 Hz，p 等于？",o:["1","2","3"],a:1,e:"n₁ 取 1500，p=60×50/1500=2。"},
+       {s:"电压降到 80%，电磁转矩变为原来的？",o:["80%","64%","20%"],a:1,e:"T∝U²，0.8²=0.64。"},
+       {s:"转速越高，转子频率 f₂？",o:["越高","越低"],a:1,e:"f₂=s·f₁，转速高 s 小 f₂ 低。"}]},
+{n:"阶段 3",t:"变压器与互感器",learn:"变比与阻抗变换、铁耗铜耗、主磁通原理、CT/PT 禁忌、自耦与电焊变压器。",pre:"阶段 0 符号表。",can:"会算 Z₁′=k²Z₂ 和照明变压器带灯数，背出口诀。",std:"能背出「CT 防开路，PT 防短路」并说清原因",back:"卡住回「变压器精讲」",href:"#trans",
+ quiz:[{s:"电流互感器副边不允许？",o:["短路","开路"],a:1,e:"CT 防开路，开路感应高压。"},
+       {s:"匝数比 6、二次阻抗 5 Ω，折算到一次侧？",o:["30 Ω","180 Ω","5/6 Ω"],a:1,e:"Z₁′=k²Z₂=36×5=180 Ω。"}]},
+{n:"阶段 4",t:"保护电器与控制线路",learn:"保护对照表、文字符号与型号、接触器/熔断器/热继电器、点动自锁互锁多处控制。",pre:"无（教材没有这部分，靠本页）。",can:"不看资料画出自锁电路，说清三种保护各靠谁。",std:"保护对照 + 符号表能默写，自锁电路能手画",back:"卡住回「低压电器与控制」",href:"#control",
+ quiz:[{s:"过载保护靠哪个器件？",o:["熔断器 FU","热继电器 FR","接触器 KM"],a:1,e:"过载→热继电器；短路→熔断器。"},
+       {s:"多处控制中起动按钮、停止按钮分别怎么接？",o:["串联、并联","并联、串联"],a:1,e:"起动并联、停止串联（试卷 2 选择 13）。"}]},
+{n:"阶段 5",t:"计算题套路",learn:"五类套路：三相额定量、转差率、变压器容量/阻抗、直流效率与降压调速、降压起动选择。",pre:"阶段 1、2、3 的公式。",can:"五类计算各自独立算对一遍（先手算，再用计算器对）。",std:"五类计算题各自独立算对一遍",back:"卡住回「计算题套路库」对应套路",href:"#calc",
+ quiz:[{s:"T=9550P/n 中 P 的单位是？",o:["W","kW"],a:1,e:"P 用 kW、n 用 r/min，T 得 N·m。"},
+       {s:"Y-Δ 起动电流和转矩是直接起动的？",o:["1/√3","1/3","1/2"],a:1,e:"电流转矩都降为 1/3。"}]},
+{n:"阶段 6",t:"起动 / 调速 / 制动 / 反转专题",learn:"降压起动三法倍数关系、调速三途径、双速电机、能耗制动、反转方法汇总对比。",pre:"阶段 2、5。",can:"说清 Y-Δ 与自耦的倍数关系，能选对降压起动抽头。",std:"能说出为什么试卷 1 大题选 64% 抽头",back:"卡住回「三相异步」起动调速部分",href:"#async",
+ quiz:[{s:"自耦变压器抽头 k=0.64，起动转矩是直接起动的？",o:["64%","约 41%","36%"],a:1,e:"k²=0.4096≈41%。"},
+       {s:"能耗制动是切断三相电源的同时？",o:["定子通直流","转子通直流","定子通交流"],a:0,e:"定子通直流产生静止磁场刹车（试卷 5 选择 7）。"}]},
+{n:"阶段 7",t:"单相与特种电机",learn:"脉振磁场、电容分相、罩极移相、反转；测速/步进/伺服的元件类别。",pre:"阶段 2 旋转磁场概念。",can:"背出三句速记并解释单相为什么不能自起动。",std:"背出「测速=信号元件，步进=执行元件，电容串在起动绕组」",back:"卡住回「单相与特种」",href:"#single",
+ quiz:[{s:"电容分相式电容接法是？",o:["并联于起动绕组","串联于起动绕组","串联于工作绕组"],a:1,e:"串联于起动绕组（试卷 3 选择 3）。"},
+       {s:"测速发电机是？",o:["执行元件","信号元件"],a:1,e:"把转速变成电压信号。"}]},
+{n:"阶段 8",t:"六套卷逐题验收与错题复盘",learn:"逐题精讲全部做完（先做高频重复），简答背诵版默写，图形题手画，错题复盘清单勾完。",pre:"阶段 1~7 达标。",can:"六套卷客观题独立做对，错题能说清错因。",std:"高频重复题全对，错题复盘清单全部勾完",back:"错哪章回哪章精讲，再重做该题",href:"#papers",
+ quiz:[{s:"试卷 4 与试卷 6 的关系是？",o:["完全不同","选择判断简答计算几乎一模一样"],a:1,e:"重复题=最高概率，先吃透。"},
+       {s:"做错的题正确处理方式是？",o:["看一眼答案就过","回对应章节补，再重做一遍"],a:1,e:"能说出为什么对、其他选项错在哪才算过关。"}]}
+];
+var SELF=[
+{ch:"直流电机",href:"#dc",s:"并励电动机励磁回路断线空载试车，转速将？",o:["急剧上升（飞车）","迅速下降到零","基本不变"],a:0,e:"Φ 骤减，n 急剧上升（试卷 2 填空 10）。"},
+{ch:"直流电机",href:"#dc",s:"直流电动机起动时电枢回路串电阻是为了？",o:["增加起动转矩","限制起动电流","增加主磁通"],a:1,e:"直接起动电流 10~20 倍额定值（试卷 3 选择 6）。"},
+{ch:"变压器",href:"#trans",s:"变压器从空载到满载，铁心主磁通和铁耗？",o:["明显增大","基本不变","明显减小"],a:1,e:"主磁通由电压频率决定（试卷 5 判断 1）。"},
+{ch:"变压器",href:"#trans",s:"20 kVA 变压器供 40 W 白炽灯（cosφ=1），可供？",o:["250 盏","500 盏","800 盏"],a:1,e:"20000÷40=500 盏。"},
+{ch:"三相异步",href:"#async",s:"六极电机工频运行，n₁ 等于？",o:["500 r/min","1000 r/min","1500 r/min"],a:1,e:"p=3，n₁=60×50/3=1000。"},
+{ch:"三相异步",href:"#async",s:"s=0.04、f₁=50 Hz，转子频率 f₂ 等于？",o:["2 Hz","48 Hz","50 Hz"],a:0,e:"f₂=s·f₁=2 Hz（试卷 3 填空 4）。"},
+{ch:"三相异步",href:"#async",s:"负载不变电压降低，定子电流将？",o:["减小","增大","不变"],a:1,e:"转矩按 U² 降、转速降、电流增大。"},
+{ch:"单相与特种",href:"#single",s:"单相异步电动机不能自行起动是因为？",o:["电压太低","单绕组产生脉振磁场","没有电容就完全没磁场"],a:1,e:"脉振磁场静止时合成转矩为零。"},
+{ch:"低压控制",href:"#control",s:"读图判断：自锁触点应该并联在？",o:["停止按钮两端","起动按钮两端","线圈两端"],a:1,e:"自身辅助常开并联在起动按钮上。"},
+{ch:"低压控制",href:"#control",s:"热继电器能不能做短路保护？",o:["能","不能，有热惯性动作慢"],a:1,e:"短路靠熔断器/空气开关（试卷 1 选择 6）。"},
+{ch:"计算套路",href:"#calc",s:"P_N=2.2 kW、n_N=2970 r/min，T_N 约为？",o:["7.07 N·m","70.7 N·m","0.707 N·m"],a:0,e:"9550×2.2/2970≈7.07 N·m。"},
+{ch:"计算套路",href:"#calc",s:"自耦抽头 55% 时起动转矩是直接起动的？",o:["55%","约 30%","约 74%"],a:1,e:"0.55²=0.3025≈30%。"}
+];
+</script>
+<script>
+QUESTIONS.push(
+/* ===== 试卷1 ===== */
+{p:1,t:"fill",no:"填空1",s:"直流电机具有____性，既可作发电机运行，又可作电动机运行。作发电机运行时将____变成____输出，作电动机运行时将____变成____输出。",ans:"可逆；机械能→电能；电能→机械能",e:"可逆性是直流电机第一考点。",ch:"直流电机",href:"#dc"},
+{p:1,t:"fill",no:"填空2",s:"直流电动机根据励磁方式的不同可分为____、____、____和____电动机。",ans:"他励、并励、串励、复励",e:"四种要能默写，多套卷重复。",ch:"直流电机",href:"#dc",hot:1},
+{p:1,t:"fill",no:"填空3",s:"直流电动机的机械特性是指____与____之间的关系。",ans:"转速 n；电磁转矩 T",e:"n=f(T)，并励硬、串励软。",ch:"直流电机",href:"#dc"},
+{p:1,t:"fill",no:"填空4",s:"自动空气开关常有的脱扣器有____、____、____。",ans:"过电流脱扣器、欠电压（失压）脱扣器、热脱扣器",e:"所以空气开关三种保护都有。",ch:"低压控制",href:"#control"},
+{p:1,t:"fill",no:"填空5",s:"时间继电器按延时方式可分为____和____型。",ans:"通电延时；断电延时",e:"另有瞬动触点，符号要会画。",ch:"低压控制",href:"#control"},
+{p:1,t:"fill",no:"填空6",s:"直流电动机的电气制动按产生电磁制动转矩的方法不同可分为____、____、____。",ans:"能耗制动、反接制动、回馈（再生发电）制动",e:"三种制动直流交流通用。",ch:"直流电机",href:"#dc"},
+{p:1,t:"fill",no:"填空7",s:"变压器的三大作用是____、____和____。",ans:"变电压、变电流、变阻抗",e:"对应 k 与 k² 两个公式。",ch:"变压器",href:"#trans",hot:1},
+{p:1,t:"fill",no:"填空8",s:"交流异步电动机的调速途径有____、____、____。",ans:"变极调速、变频调速、变转差率调速",e:"由 n=60f(1−s)/p 三个变量得出。",ch:"三相异步",href:"#async"},
+{p:1,t:"fill",no:"填空9",s:"交流接触器的铁心一般用____叠压而成，以减少____；其铁心端面嵌有____，作用是____。",ans:"硅钢片；涡流和磁滞损耗；短路环（分磁环）；消除振动和噪声",e:"短路环原理见试卷 3 简答 2。",ch:"低压控制",href:"#control"},
+{p:1,t:"fill",no:"填空10",s:"接触器或继电器的自锁一般是利用自身的____触头保证线圈继续通电。",ans:"辅助常开",e:"并联在起动按钮两端。",ch:"低压控制",href:"#control",hot:1},
+{p:1,t:"choice",no:"选择1",s:"交流接触器的____发热是主要的。",o:["线圈","铁心","触头"],a:1,e:"交流接触器铁心发热为主。",ch:"低压控制",href:"#control"},
+{p:1,t:"choice",no:"选择2",s:"直流接触器通常采用的灭弧方法是____。",o:["栅片灭弧","电动力灭弧","磁吹灭弧"],a:2,e:"直流电弧无过零点，靠磁吹拉长熄灭。",ch:"低压控制",href:"#control"},
+{p:1,t:"choice",no:"选择3",s:"由于电弧的存在将导致____。",o:["电路分断时间加长","电路分断时间缩短","电路分断时间不变"],a:0,e:"电弧维持导通，分断变慢。",ch:"低压控制",href:"#control"},
+{p:1,t:"choice",no:"选择4",s:"某交流接触器额定电压 380 V 时额定工作电流 100 A，它能控制的电机功率约为____（1 kW 为 2 A）。",o:["50 kW","20 kW","100 kW"],a:0,e:"100÷2=50 kW。注：速记手册答案表此处标 B，与其正文「50 kW」矛盾，以计算为准。",ch:"低压控制",href:"#control"},
+{p:1,t:"choice",no:"选择5",s:"延时精度要求不高、电源电压波动较大的场合，应使用____时间继电器。",o:["空气阻尼式","电动式","晶体管式"],a:0,e:"晶体管式精度高但怕电压波动。",ch:"低压控制",href:"#control"},
+{p:1,t:"choice",no:"选择6",s:"下列电器中不能实现短路保护的是____。",o:["熔断器","热继电器","空气开关","过电流继电器"],a:1,e:"热继电器有热惯性，只做过载保护。",ch:"低压控制",href:"#control",hot:1},
+{p:1,t:"choice",no:"选择7",s:"按下复合按钮时____。",o:["动断点先断开","动合点先闭合","动断动合点同时动作"],a:0,e:"常闭先断、常开后合，保证互锁可靠。",ch:"低压控制",href:"#control"},
+{p:1,t:"choice",no:"选择8",s:"热继电器过载时双金属片弯曲是由于双金属片的____。",o:["机械强度不同","热膨胀系数不同","温差效应"],a:1,e:"两层金属膨胀不一样多，于是弯曲。",ch:"低压控制",href:"#control"},
+{p:1,t:"choice",no:"选择9",s:"螺旋式熔断器熔管内填充石英砂，石英砂的作用是____。",o:["灭弧","导电","固定熔体使其不摇动"],a:0,e:"石英砂冷却电弧、帮助灭弧。",ch:"低压控制",href:"#control"},
+{p:1,t:"choice",no:"选择10",s:"下列型号中，行程开关的型号为____。",o:["LA19-2H","LX19-111","LW6-3"],a:1,e:"LA19 按钮、LW6 万能转换开关、LX19 行程开关。",ch:"低压控制",href:"#control"},
+{p:1,t:"short",no:"简答1",s:"三相异步电动机的起动基本要求有哪些？",ans:"<b>理解版：</b>劲要够（拖得动负载）、电流别太大（不冲击电网）、设备别太复杂。<br><b>背诵版：</b>起动转矩大；起动电流小；起动设备简单可靠；起动时间短、功耗小。",ch:"三相异步",href:"#async"},
+{p:1,t:"short",no:"简答2",s:"什么叫三相异步电动机的降压起动？有哪几种降压起动的方法？",ans:"<b>理解版：</b>起动时先少给电压压电流，转起来再给全压。<br><b>背诵版：</b>起动时降低定子绕组电压、起动后恢复额定电压。方法：定子串电阻（电抗）、自耦变压器、Y-Δ、延边三角形。",ch:"三相异步",href:"#async"},
+{p:1,t:"short",no:"简答3",s:"电动机起动电流很大，起动时热继电器会不会动作？为什么？",ans:"<b>理解版：</b>热继电器靠发热弯曲，反应慢；起动电流虽大但持续时间短，来不及弯。<br><b>背诵版：</b>不会。热继电器有热惯性，起动时间短，双金属片来不及弯曲动作。",ch:"低压控制",href:"#control"},
+{p:1,t:"short",no:"简答4",s:"熔断器的作用是什么？选择熔断器时主要考虑哪些技术参数？",ans:"<b>理解版：</b>熔断器是短路时的「保险丝」，选型看电压、电流够不够、分断能力强不强。<br><b>背诵版：</b>作用是短路保护。参数：额定电压、熔断器（熔管）额定电流、熔体额定电流、极限分断能力。",ch:"低压控制",href:"#control"},
+{p:1,t:"short",no:"设计题",s:"设计小车运行控制电路及主电路：小车由原位前进，到终点自动停止；在终点停留 2 分钟后自动返回原位停止。（原位 SQ1、终点 SQ2）",ans:"<b>思路：</b>主电路正反转（KM1 前进、KM2 后退，两相对调）+ FR + FU。控制：SB2→KM1 得电自锁前进；压 SQ2→KM1 断电、KT 得电延时 2 分钟；KT 延时到→KM2 得电后退；压 SQ1→KM2 断电停止。KM1/KM2 互锁，SQ1/SQ2 用常闭触点串入对应线圈回路。画图要点：主/控回路分开、自锁互锁齐全、KT 触点接 KM2 回路。",ch:"低压控制",href:"#control"},
+{p:1,t:"short",no:"计算题",s:"三相异步电动机 P_N=28 kW，△接，U_N=380 V，I_N=58 A，n_N=1455 r/min，起动电流倍数 K_I=6，起动转矩倍数 K_T=1.1，负载起动转矩 73.5 N·m。选择合适的降压起动方法（自耦抽头 55%/64%/73%；能用 Y-Δ 不用其他）。注：题中「供电变压器允许起动电流」数值在提取文本中丢失，待对照原卷。",ans:"<b>分步：</b>T_N=9550×28/1455≈183.8 N·m；T_st=1.1×183.8≈202.2 N·m；I_st=6×58=348 A。Y-Δ：T_st/3≈67.4&lt;73.5，转矩不够。自耦 55%：0.3025×202.2≈61.2 不够；64%：0.4096×202.2≈82.8≥73.5 满足，I_st′≈142.5 A（核对不超过允许电流）；73% 满足但电流更大。<b>选 64% 抽头</b>（满足转矩的最小抽头）。串电抗：由允许电流得降压比 a，X=√(Z′²−Z_st²)，△接相电压 380 V，并校核转矩按 a² 缩小。",ch:"计算套路",href:"#calc"},
+/* ===== 试卷2 ===== */
+{p:2,t:"fill",no:"填空1",s:"直流电机的换向极安装在____，其作用是____。",ans:"相邻主磁极之间（几何中性线处）；改善换向、减小火花",e:"换向极在定子上。",ch:"直流电机",href:"#dc"},
+{p:2,t:"fill",no:"填空2",s:"变压器的电磁感应部分包括____和____两部分。",ans:"磁路（铁心）；电路（绕组）",e:"铁心导磁、绕组导电。",ch:"变压器",href:"#trans"},
+{p:2,t:"fill",no:"填空3",s:"热继电器在电路中作为____保护，熔断器在电路中作为____保护。",ans:"过载；短路",e:"保护对照第一行。",ch:"低压控制",href:"#control",hot:1},
+{p:2,t:"fill",no:"填空4",s:"电磁机构一般由____、____和____等构成。",ans:"线圈、铁心、衔铁",e:"接触器电磁系统三件套。",ch:"低压控制",href:"#control"},
+{p:2,t:"fill",no:"填空5",s:"单相变压器一、二侧匝数比为 6，二次侧阻抗 5 Ω，反映到一次侧的等效阻抗为____Ω，一、二次电流比为____。",ans:"180；1:6",e:"Z₁′=k²Z₂=36×5=180；I₁:I₂=1:k。",ch:"变压器",href:"#trans"},
+{p:2,t:"fill",no:"填空6",s:"异步电动机的损耗有____、____、____和附加杂散损耗。",ans:"定子铜耗、转子铜耗、铁耗（及机械损耗）",e:"铜耗随电流变、铁耗基本不变。",ch:"三相异步",href:"#async"},
+{p:2,t:"fill",no:"填空7",s:"380 V、5.5 kW 满载起动的三相鼠笼式异步电动机，应选用____A 的熔体；如选用螺旋式熔断器，全型号是____。（经验公式＝额定电流×3 或千瓦×6，取中间值）",ans:"35；RL1-60/35",e:"5.5×6=33，取 35 A 熔体、60 A 熔管。",ch:"低压控制",href:"#control"},
+{p:2,t:"fill",no:"填空8",s:"车床的主运动为____运动，进给运动为____运动。",ans:"旋转（主轴旋转）；直线（刀架移动）",e:"主运动切削、进给运动送刀。",ch:"低压控制",href:"#control"},
+{p:2,t:"fill",no:"填空9",s:"三相鼠笼式异步电动机运行中断了一根电源线，电机转速____。",ans:"下降",e:"缺相运行：转速降、电流升、易烧毁。",ch:"三相异步",href:"#async"},
+{p:2,t:"fill",no:"填空10",s:"并励直流电动机空载试车时转速急剧上升、大大超过额定值，故障原因是____。",ans:"励磁回路断线（失磁）",e:"Φ 骤减→飞车。",ch:"直流电机",href:"#dc"},
+{p:2,t:"judge",no:"判断1",s:"直流电动机电磁转矩在电动状态时是驱动性质的转矩，当增大电磁转矩时，电动机转速将会上升。",o:["对","错"],a:1,e:"稳态机械特性上转矩增大对应转速下降（n=f(T) 向下倾斜）；整理答案判错。",ch:"直流电机",href:"#dc"},
+{p:2,t:"judge",no:"判断2",s:"直流电机电刷组的数目一般等于主磁极的数目。",o:["对","错"],a:0,e:"电刷组数=主磁极数。",ch:"直流电机",href:"#dc"},
+{p:2,t:"judge",no:"判断3",s:"三相异步电动机定子串联电阻降压起动的目的是提高功率因数。",o:["对","错"],a:1,e:"目的是限制起动电流。",ch:"三相异步",href:"#async"},
+{p:2,t:"judge",no:"判断4",s:"变压器维持一次侧电压不变，当二次侧电流增大时，铁心中的磁通也会随之增大。",o:["对","错"],a:1,e:"主磁通由电压频率决定基本不变，一次电流自动增大抵消二次磁势。",ch:"变压器",href:"#trans"},
+{p:2,t:"judge",no:"判断5",s:"电流互感器运行中二次绕组绝不能开路，否则会感应出很高的电压，容易造成人身和设备事故（二次侧开路会造成铁芯过热损坏互感器）。",o:["对","错"],a:0,e:"CT 防开路。",ch:"变压器",href:"#trans",hot:1},
+{p:2,t:"judge",no:"判断6",s:"三相异步电动机的定子只要满足有空间对称的三相绕组中通过交流电流即可产生圆形旋转磁场。",o:["对","错"],a:1,e:"还必须是三相对称电流，缺一不可。",ch:"三相异步",href:"#async"},
+{p:2,t:"judge",no:"判断7",s:"欠电流继电器一般情况下衔铁处于释放状态，当电流超过规定值衔铁吸合。",o:["对","错"],a:1,e:"说反了：正常电流吸合，低于规定值释放。",ch:"低压控制",href:"#control"},
+{p:2,t:"judge",no:"判断8",s:"镗床在工作过程中，平旋盘只能旋转。",o:["对","错"],a:0,e:"机床结论题，记结论即可。",ch:"低压控制",href:"#control"},
+{p:2,t:"judge",no:"判断9",s:"热继电器的额定电流就是其触点的额定电流。",o:["对","错"],a:1,e:"两者不是一回事。",ch:"低压控制",href:"#control"},
+{p:2,t:"judge",no:"判断10",s:"机床控制电路中，照明变压器二次侧线圈有一头必须妥善接地。",o:["对","错"],a:0,e:"安全接地要求。",ch:"变压器",href:"#trans"},
+{p:2,t:"choice",no:"选择1",s:"直流电机工作在电动机状态稳定运行时，电磁转矩的大小由____决定。",o:["电压的大小","电枢电阻的大小","负载转矩和空载转矩的大小","磁场的大小"],a:2,e:"稳定运行时电磁转矩与负载转矩基本平衡，负载要多少出多少。",ch:"直流电机",href:"#dc"},
+{p:2,t:"choice",no:"选择2",s:"螺旋式熔断器与金属螺纹壳相连的接线端应与____相连。",o:["负载","电源","负载或电源"],a:0,e:"电源接底座中心端，负载接螺纹壳端，换熔管更安全。",ch:"低压控制",href:"#control"},
+{p:2,t:"choice",no:"选择3",s:"保护晶闸管，可选用____型熔断器。",o:["RLS2","RC1A","RT0","RL1"],a:0,e:"RLS2 快速熔断器；RC1A 瓷插式、RT0 有填料管式、RL1 螺旋式。",ch:"低压控制",href:"#control"},
+{p:2,t:"choice",no:"选择4",s:"下图符号中，表示断电延时型时间继电器常开触头的是____。（原题符号图丢失，待对照原卷）",o:["A（图丢失）","B（图丢失）","C（图丢失）","D（图丢失）"],a:-1,e:"原题图/符号丢失，无法确认选项字母。原理：断电延时常开触点——线圈断电后延时断开，符号带延时标记且触点画成闭合方向待断开。考前对照原卷和教材符号表手画。",ch:"低压控制",href:"#control"},
+{p:2,t:"choice",no:"选择5",s:"三相异步电动机 Y-△降压起动时，其起动转矩是全压起动转矩的____倍。（原题选项分数符号丢失）",o:["1/3","1/√3","√3","不能确定"],a:0,e:"Y-Δ 电流转矩都降为 1/3。",ch:"三相异步",href:"#async",hot:1},
+{p:2,t:"choice",no:"选择6",s:"M7475B 平面磨床磨削加工时，流过电磁吸盘线圈的电流是____。",o:["交流","直流","单方向脉动电流"],a:1,e:"电磁吸盘通直流吸住工件。",ch:"低压控制",href:"#control"},
+{p:2,t:"choice",no:"选择7",s:"异步电动机运行时，转轴上机械负载愈大，则转差率____。",o:["愈大","愈小","基本不变","在临界转差率范围内愈大"],a:0,e:"负载大→转速掉得多→s 大。",ch:"三相异步",href:"#async"},
+{p:2,t:"choice",no:"选择8",s:"变压器一次侧经开关 S 接干电池，万用表接二次侧直流电压档，合上 S 瞬间指针正偏，表示哪两个端子是同名端？（原题接线图丢失，待对照原卷）",o:["U1、u2","U1、u1","U2、u1","无法确定"],a:-1,e:"原题图丢失，无法确认。原理：合闸瞬间正偏，说明电源正极所接端与万用表正极所接端为同名端，对照原图判断。",ch:"变压器",href:"#trans"},
+{p:2,t:"choice",no:"选择9",s:"变压器铁心采用 0.35~0.5 mm 厚硅钢片叠压制成，主要目的是降低____。",o:["铜耗","磁滞损耗","涡流损耗","磁滞和涡流损耗"],a:2,e:"叠片切断涡流回路，主要减小涡流损耗。",ch:"变压器",href:"#trans"},
+{p:2,t:"choice",no:"选择10",s:"机床电动机要求调速范围较大、具有恒功率输出特性时一般采用____。",o:["直流电动机","Y-YY 双速电动机","△-YY 双速电动机"],a:2,e:"速记手册答案 C（△-YY 为恒功率）；但题干「调速范围较大」也指向直流电机，两种说法冲突，整理答案按手册取 C，考前对照教材/老师说法核实。",ch:"三相异步",href:"#async"},
+{p:2,t:"choice",no:"选择11",s:"三相异步电动机气隙磁场为____，直流电动机气隙磁场为____，单绕组异步电动机气隙磁场为____。",o:["恒定磁场、脉振磁场、旋转磁场","旋转磁场、恒定磁场、旋转磁场","旋转磁场、恒定磁场、脉振磁场"],a:2,e:"三相旋转、直流恒定、单相脉振。",ch:"三相异步",href:"#async"},
+{p:2,t:"choice",no:"选择12",s:"选择时间继电器触头符号填空：通电延时型常开触点为____；断电延时型常开触点为____。（原题符号图丢失，待对照原卷）",o:["（符号图丢失）","（符号图丢失）"],a:-1,e:"原题符号丢失。原理：通电延时常开=线圈通电后延时闭合；断电延时常开=线圈断电后延时断开。符号画法对照教材手画练习。",ch:"低压控制",href:"#control"},
+{p:2,t:"choice",no:"选择13",s:"多处控制原则中，起动按钮应____，停止按钮应____。",o:["并联、串联","串联、并联","并联、并联","串联、串联"],a:0,e:"起动并联（任一处可起动）、停止串联（任一处可停止）。",ch:"低压控制",href:"#control",hot:1},
+{p:2,t:"choice",no:"选择14",s:"直流电机 U=240 V，E_a=220 V，则此电机为____。",o:["电动机状态","发电机状态"],a:0,e:"U>E_a 是电动机。",ch:"直流电机",href:"#dc"},
+{p:2,t:"choice",no:"选择15",s:"不能轻载、空载运行的直流电机是____。",o:["永磁","他励","并励","串励","复励"],a:3,e:"串励空载飞车。",ch:"直流电机",href:"#dc",hot:1},
+{p:2,t:"short",no:"作图题",s:"画出他励、并励直流电动机励磁方式原理图，并标出各物理量极性（或方向）。（原卷作图题共 2 小题，提取文本只保留第 1 题，第 2 题待对照原卷）",ans:"<b>画图要点：</b>他励——励磁绕组接独立直流电源，与电枢回路分开，标 U、I_a、E_a（与 I_a 反向）、励磁电流 I_f 方向。并励——励磁绕组与电枢并联在同一电源 U 上，I=I_a+I_f，同样标 E_a 与 I_a 反向。记住区别只在励磁电源来源。",ch:"直流电机",href:"#dc"}
+);
+</script>
+<script>
+QUESTIONS.push(
+/* ===== 试卷3 ===== */
+{p:3,t:"choice",no:"选择1",s:"变比 k=3 的三相变压器，低压侧加额定电压测出空载功率 P0=3000 W；高压侧加额定电压，测得功率为____。",o:["1000 W","9000 W","3000 W","300 W"],a:2,e:"空载功率≈铁耗，由磁通决定，两侧加额定电压磁通相同，与在哪侧加压无关。",ch:"变压器",href:"#trans"},
+{p:3,t:"choice",no:"选择2",s:"三相异步电动机在电动状态稳定运行时的范围是____。",o:["转差率在零和临界转差率之间 0<s<s临界","转差率在额定转差率和 1 之间","转差率大于 1","转差率在临界转差率和 1 之间"],a:0,e:"稳定段 0<s<s_m。",ch:"三相异步",href:"#async"},
+{p:3,t:"choice",no:"选择3",s:"单相电容分相式异步电动机的电容____。",o:["并联于起动绕组","串联于起动绕组","串联于工作绕组","并联于工作绕组"],a:1,e:"电容串联在起动绕组中移相。",ch:"单相与特种",href:"#single",hot:1},
+{p:3,t:"choice",no:"选择4",s:"U_N、I_N、η_N、cosφ_N 分别是三相异步电动机额定线电压、线电流、效率和功率因数，额定功率 P_N 为____。（原题选项根号符号丢失）",o:["P_N=√3·U_N·I_N·η_N·cosφ_N","P_N=√3·U_N·I_N","P_N=U_N·I_N·cosφ_N","P_N=U_N·I_N·η_N"],a:0,e:"P_N 是轴上输出：输入 √3UIcosφ 再乘效率 η。选项为按公式还原，待对照原卷。",ch:"三相异步",href:"#async"},
+{p:3,t:"choice",no:"选择5",s:"大型异步电动机不允许直接起动，其原因是____。",o:["机械强度不够","电机温升过高","起动过程太快","对电网冲击太大"],a:3,e:"起动电流大，拉低电网电压冲击其他负载。",ch:"三相异步",href:"#async"},
+{p:3,t:"choice",no:"选择6",s:"直流电动机起动时电枢回路串入电阻是为了____。",o:["增加起动转矩","限制起动电流","增加主磁通","减少起动时间"],a:1,e:"起动瞬间 E_a=0，不串电阻电流达 10~20 倍额定值。",ch:"直流电机",href:"#dc",hot:1},
+{p:3,t:"choice",no:"选择7",s:"并励直流发电机的额定输出功率 P_N 等于____。",o:["U_N·I_N·η_N","U_N·I_N/η_N","U_N·I_N","U_N·I_a"],a:2,e:"发电机额定输出是电功率 U_N·I_N（与电动机 P_N 是轴功率区分）。",ch:"直流电机",href:"#dc"},
+{p:3,t:"choice",no:"选择8",s:"60 Hz 变压器运行在同样额定电压的 50 Hz 电网上，其铁耗将____。",o:["减少","增加","保持不变","减少 1.2 倍"],a:1,e:"频率降→磁通增→铁耗增加。",ch:"变压器",href:"#trans"},
+{p:3,t:"choice",no:"选择9",s:"采用星-三角降压起动的电动机，正常工作时定子绕组接成____。",o:["三角形","星形","星形或三角形","定子绕组中间带抽头"],a:0,e:"Y-Δ 只适用于正常运行 △接的电机。",ch:"三相异步",href:"#async",hot:1},
+{p:3,t:"choice",no:"选择10",s:"频敏变阻器起动控制的优点是____。",o:["起动转矩平稳，电流冲击大","起动转矩大，电流冲击大","起动转矩平稳，电流冲击小","起动转矩小，电流冲击大"],a:2,e:"绕线式转子串频敏变阻器，平稳小冲击。",ch:"三相异步",href:"#async"},
+{p:3,t:"choice",no:"选择11",s:"三相异步电动机额定转速 1460 r/min，p=2，f=50 Hz，负载转矩为额定转矩一半时转速为____。",o:["1500 r/min","1480 r/min","1460 r/min","1440 r/min"],a:1,e:"n₁=1500，转差 40，负载减半转差约减半为 20，n≈1480。",ch:"三相异步",href:"#async"},
+{p:3,t:"choice",no:"选择12",s:"单绕组双速电动机（△-YY）高速时端子该如何接？（参看原书 P210 图 6-22）",o:["1,2,3 接电源，4,5,6 空着","1,2,3 接电源，4,5,6 短接","4,5,6 接电源，1,2,3 空着","4,5,6 接电源，1,2,3 短接"],a:3,e:"低速 △：1,2,3 接电源 4,5,6 空着；高速 YY：4,5,6 接电源 1,2,3 短接。",ch:"三相异步",href:"#async"},
+{p:3,t:"choice",no:"选择13",s:"直流电动机中电动势方向与电枢电流方向____，直流发电机中电动势方向与电枢电流方向____。",o:["相同，相同","相同，相反","相反，相同","相反，相反"],a:2,e:"电动机 E 是反电动势与 I_a 相反；发电机相同。注：速记手册答案表标 D，与其正文矛盾，以原理为准取 C。",ch:"直流电机",href:"#dc"},
+{p:3,t:"choice",no:"选择14",s:"三相异步电动机定子绕组感应电动势 E1=4.44f1N1Φm，其中 Φm 为____。",o:["通过每相绕组的磁通最大值","旋转磁场每极下磁通最大值","按正弦变化的磁通","按正弦变化的磁通的平均值"],a:1,e:"Φm 是每极磁通最大值。",ch:"三相异步",href:"#async"},
+{p:3,t:"choice",no:"选择15",s:"下列哪个控制电路能正常工作？（原题电路图丢失，待对照原卷）",o:["A（图丢失）","B（图丢失）","C（图丢失）","D（图丢失）"],a:-1,e:"原题图丢失无法确认。判断方法：追线圈得电路径，看自锁/互锁是否正确、有无短路、停止按钮是否常闭串联。",ch:"低压控制",href:"#control"},
+{p:3,t:"fill",no:"填空1",s:"三相异步电动机的定子由____、____、____等三部分组成。",ans:"定子铁心、定子绕组、机座",e:"定子三件套。",ch:"三相异步",href:"#async"},
+{p:3,t:"fill",no:"填空2",s:"Y,d11 联结组变压器，每相一、二次绕组匝数比 1:2，则一、二次额定电压之比为____，一、二次线电动势相位差为____。",ans:"√3:2；330°（二次超前一次 30°）",e:"一次星形线电压=√3×相电压，二次三角形线电压=相电压。",ch:"变压器",href:"#trans"},
+{p:3,t:"fill",no:"填空3",s:"异步电动机的转子可分为____和____两种。",ans:"笼型（鼠笼式）；绕线型（绕线式）",e:"机床用笼型，起重用绕线型。",ch:"三相异步",href:"#async",hot:1},
+{p:3,t:"fill",no:"填空4",s:"三相 50 Hz 异步电动机额定运行时转差率 s=0.04，转子绕组感应电动势和电流的频率为____Hz。",ans:"2",e:"f₂=s·f₁=0.04×50=2 Hz。",ch:"三相异步",href:"#async"},
+{p:3,t:"fill",no:"填空5",s:"对一台结构确定的步进电机，改变____可以改变其步距角。",ans:"通电方式（拍数）",e:"拍数越多步距角越小。",ch:"单相与特种",href:"#single"},
+{p:3,t:"fill",no:"填空6",s:"三相异步电动机极对数 p=3，接工频 380 V 交流电源，旋转磁场转速为____r/min。",ans:"1000",e:"n₁=60×50/3=1000。",ch:"三相异步",href:"#async",hot:1},
+{p:3,t:"judge",no:"判断1",s:"互感器式钳形电流表可以交直流两用。",o:["对","错"],a:1,e:"互感器靠电磁感应，只能测交流。",ch:"变压器",href:"#trans"},
+{p:3,t:"judge",no:"判断2",s:"直流电机电枢铁芯在直流状态下工作、磁通不变，可以用整块导磁材料制造，不必用硅钢片叠成。",o:["对","错"],a:1,e:"转子旋转时铁心中磁通交变，整块涡流大，必须硅钢片叠压。",ch:"直流电机",href:"#dc"},
+{p:3,t:"judge",no:"判断3",s:"电动机的额定功率既表示输入功率也表示输出功率。",o:["对","错"],a:1,e:"P_N 只表示轴上输出机械功率。",ch:"三相异步",href:"#async",hot:1},
+{p:3,t:"judge",no:"判断4",s:"电动机空载起动电流比重载起动电流至少小 7 倍以上。",o:["对","错"],a:1,e:"起动电流主要由电压和阻抗决定，与负载关系不大。",ch:"三相异步",href:"#async"},
+{p:3,t:"judge",no:"判断5",s:"两台功率相同的异步电动机，甲转速是乙的二倍，则甲转矩是乙的一半。",o:["对","错"],a:0,e:"T=9550P/n，P 相同 n 加倍 T 减半。",ch:"三相异步",href:"#async",hot:1},
+{p:3,t:"judge",no:"判断6",s:"异步电动机的转子旋转速度总是小于旋转磁场速度。",o:["对","错"],a:0,e:"这就是「异步」的含义。",ch:"三相异步",href:"#async",hot:1},
+{p:3,t:"judge",no:"判断7",s:"速度继电器使用时必须将线圈接通交流或直流电源，触头才能依据转速高低动作。",o:["对","错"],a:1,e:"速度继电器靠机械转速动作，线圈不接电源。",ch:"低压控制",href:"#control"},
+{p:3,t:"judge",no:"判断8",s:"JZ7-80 型中间继电器没有常闭触头。",o:["对","错"],a:1,e:"JZ7 有常闭触点。",ch:"低压控制",href:"#control"},
+{p:3,t:"judge",no:"判断9",s:"11 kW、380 V 三相鼠笼式异步电动机可以选用 CJ0-40 型交流接触器起动。",o:["对","错"],a:0,e:"11 kW 约 22 A，CJ0-40 额定 40 A 够用。",ch:"低压控制",href:"#control"},
+{p:3,t:"judge",no:"判断10",s:"电动机稳定运行时，其电磁转矩与负载转矩基本相等。",o:["对","错"],a:0,e:"稳定运行转矩平衡。",ch:"三相异步",href:"#async"},
+{p:3,t:"short",no:"简答1",s:"时间继电器触点有哪几种？画出其图形符号。",ans:"<b>理解版：</b>按延时方式分通电延时、断电延时，各有常开常闭，再加瞬动触点。<br><b>背诵版：</b>通电延时常开/常闭、断电延时常开/常闭，另有瞬动触点。符号画法对照教材手画（延时触点带延时标记）。",ch:"低压控制",href:"#control"},
+{p:3,t:"short",no:"简答2",s:"交流接触器工作时为什么会有噪声和振动？铁心端面装短路环后为什么可以减少？",ans:"<b>理解版：</b>交流吸力随电流过零而消失，衔铁一秒颤动上百次；短路环让一部分磁通「错峰」，总吸力永不为零。<br><b>背诵版：</b>交流电流过零时吸力为零，衔铁振动产生噪声；短路环使两部分磁通有相位差，合成吸力不为零，噪声减小。",ch:"低压控制",href:"#control"},
+{p:3,t:"short",no:"简答3",s:"电流互感器为什么副边电流由原边决定？而变压器副边电流决定原边电流？",ans:"<b>理解版：</b>CT 原边串在被测电路被「定死」，副边只能跟着；普通变压器副边负载要多少，原边补多少。<br><b>背诵版：</b>CT 原边电流由被测电路决定，磁势平衡使副边电流随原边（I₁N₁=I₂N₂）；变压器副边电流由负载决定，原边电流随副边变化。",ch:"变压器",href:"#trans"},
+{p:3,t:"short",no:"简答4",s:"电动机绕组大修后，为什么要进行浸漆处理？",ans:"<b>背诵版：</b>提高绝缘强度、防潮防腐、增强机械强度、改善散热。",ch:"低压控制",href:"#control"},
+{p:3,t:"short",no:"分析1",s:"试分析三角-双星双速异步电动机电路图并说明起动工作过程。（原题电路图丢失，待对照原卷）",ans:"<b>思路：</b>按低速按钮 KM1 吸合，绕组△接低速运行；按高速按钮 KM1 断开、KM2 与 KM3 吸合，绕组 YY 接高速运行（4,5,6 接电源、1,2,3 短接）。若用时间继电器，则先低速起动、延时自动转高速。△-YY 为恒功率调速。",ch:"三相异步",href:"#async"},
+{p:3,t:"short",no:"分析2",s:"分析控制电路是否合理并改正。设计本意：按下 SB2，KM1 得电，延时一段时间后 KM2 得电运行、KM1 失电；按下 SB1 整个电路失电。（原题图丢失，待对照原卷）",ans:"<b>改错要点：</b>延时后 KM2 得电的同时应断开 KM1 和 KT（用 KM2 常闭触点串入 KM1/KT 回路）；KM1、KM2 要互锁；SB1（常闭）串在总控制回路。原图具体错误待对照原卷。",ch:"低压控制",href:"#control"}
+);
+</script>
+<script>
+QUESTIONS.push(
+/* ===== 试卷4（与试卷6高度重复） ===== */
+{p:4,t:"fill",no:"填空1",s:"____是直流电机的核心，由铁心和绕组共同组成。电能到机械能、机械能到电能的转换就是在____中进行的。",ans:"电枢；电枢",e:"电枢在转子上。",ch:"直流电机",href:"#dc",hot:1},
+{p:4,t:"fill",no:"填空2",s:"直流电动机的调速方法有：____调速、____调速和____调速。",ans:"电枢串电阻；降低电枢电压（降压）；弱磁",e:"弱磁转速升。",ch:"直流电机",href:"#dc",hot:1},
+{p:4,t:"fill",no:"填空3",s:"变压器是静止电气设备，改变变比 k 可实现变换____、变换____和变换____的作用。",ans:"电压；电流；阻抗",e:"三大作用。",ch:"变压器",href:"#trans",hot:1},
+{p:4,t:"fill",no:"填空4",s:"____互感器是升压变压器，____互感器是降压变压器，____变压器不能用作安全变压器，____变压器具有陡降的外特性。",ans:"电流；电压；自耦；电焊",e:"CT 升压、PT 降压。",ch:"变压器",href:"#trans",hot:1},
+{p:4,t:"fill",no:"填空5",s:"三相异步电动机按转子结构分为____式和____式。机床通常采用____式，起重/卷扬机构通常采用绕线式。",ans:"笼型（鼠笼）；绕线；笼型（鼠笼）",e:"绕线式可串电阻起动调速。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"fill",no:"填空6",s:"六极三相异步电动机工频 50 Hz 工作，极对数 p=____，旋转磁场转速为____r/min。",ans:"3；1000",e:"六极 p=3，n₁=1000。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"fill",no:"填空7",s:"直流电动机按励磁方式可分为____、____、____和____电动机四种。",ans:"他励、并励、串励、复励",e:"与试卷 1 填空 2 重复。",ch:"直流电机",href:"#dc",hot:1},
+{p:4,t:"fill",no:"填空8",s:"交流接触器包含____系统和____系统两大部分；不仅控制电动机电路通断，还可以起____和____保护作用；文字符号是____。",ans:"电磁；触头；欠压；失压；KM",e:"接触器兼失压欠压保护。",ch:"低压控制",href:"#control",hot:1},
+{p:4,t:"fill",no:"填空9",s:"控制按钮文字符号____；行程开关文字符号____；时间继电器文字符号____。",ans:"SB；SQ；KT",e:"符号默写。",ch:"低压控制",href:"#control",hot:1},
+{p:4,t:"fill",no:"填空10",s:"主磁通原理指出：只要电源电压的____和____不变，交流电机铁心中工作主磁通 Φm 将基本维持不变。",ans:"（有效）值；频率",e:"推论：空载到满载铁耗基本不变。",ch:"变压器",href:"#trans",hot:1},
+{p:4,t:"choice",no:"选择1",s:"电刷装置通过电刷和旋转的____表面的滑动接触，把转动的电枢绕组和外电路连接起来。",o:["电枢","电枢绕组","换向器","换向极"],a:2,e:"电刷压在换向器表面。",ch:"直流电机",href:"#dc",hot:1},
+{p:4,t:"choice",no:"选择2",s:"三相异步电动机起动瞬间的转差率是____。",o:["1","0.02","大于 1","小于 1"],a:0,e:"n=0 时 s=(n₁−0)/n₁=1。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"choice",no:"选择3",s:"测速发电机将机械转速转换为电压信号，在自动控制系统中常用作测量转速的____。",o:["功率元件","信号元件","执行元件","解算元件"],a:1,e:"测速=信号元件。",ch:"单相与特种",href:"#single",hot:1},
+{p:4,t:"choice",no:"选择4",s:"数字系统中，步进电动机常用作____。",o:["执行元件","信号元件","功率元件","解算元件"],a:0,e:"步进=执行元件。",ch:"单相与特种",href:"#single",hot:1},
+{p:4,t:"choice",no:"选择5",s:"变压器带感性负载，从轻载到满载，其输出电压将会____。",o:["升高","降低","不变"],a:1,e:"感性负载电压调整率使输出下降。",ch:"变压器",href:"#trans",hot:1},
+{p:4,t:"choice",no:"选择6",s:"电压互感器是降压变压器，其原、副方匝数及导线截面情况是____。",o:["原方匝数多，导线截面小","副方匝数多，导线截面小"],a:0,e:"PT 原边匝数多、导线细。",ch:"变压器",href:"#trans",hot:1},
+{p:4,t:"choice",no:"选择7",s:"自耦变压器不能作为安全电源变压器的原因是____。",o:["公共部分电流太小","原副边有电的联系","原副边有磁的联系"],a:1,e:"有电的联系，高压可能窜到低压侧。",ch:"变压器",href:"#trans",hot:1},
+{p:4,t:"choice",no:"选择8",s:"决定电流互感器原边电流大小的因素是____。",o:["副边电流","副边所接负载","变流比","被测电路"],a:3,e:"CT 原边串在被测电路，电流由被测电路决定。",ch:"变压器",href:"#trans",hot:1},
+{p:4,t:"choice",no:"选择9",s:"电源电压高于额定电压，变压器空载电流和铁耗比原来将____。",o:["减少","增大","不变"],a:1,e:"电压高→磁通大→空载电流和铁耗增大。",ch:"变压器",href:"#trans",hot:1},
+{p:4,t:"choice",no:"选择10",s:"绕线式三相异步机转子三个滑环和电刷的功用是____。",o:["联接三相电源","通入励磁电流","短接转子绕组或接入起动、调速电阻"],a:2,e:"滑环电刷用来串电阻。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断1",s:"加在定子绕组上的电压降低时，将引起转速下降，电流减小。",o:["对","错"],a:1,e:"转速下降对，但电流增大。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断2",s:"电动机的电磁转矩与电源电压的平方成正比，因此电压越高电磁转矩越大。",o:["对","错"],a:1,e:"整理答案判错：T∝U² 在额定附近成立，电压不能无限升高（绝缘、饱和、发热限制）。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断3",s:"起动电流会随着转速的升高而逐渐减小，最后达到稳定值。",o:["对","错"],a:0,e:"转速升、转差小、电流降。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断4",s:"异步电动机转子电路的频率随转速而改变，转速越高，频率越高。",o:["对","错"],a:1,e:"f₂=s·f₁，转速越高 s 越小 f₂ 越低。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断5",s:"电动机的额定功率指的是电动机输入的电功率。",o:["对","错"],a:1,e:"P_N 是轴上输出机械功率。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断6",s:"电动机的转速与磁极对数有关，磁极对数越多转速越高。",o:["对","错"],a:1,e:"n₁=60f/p，p 越多转速越低。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断7",s:"鼠笼式异步机和绕线式异步机的工作原理不同。",o:["对","错"],a:1,e:"原理相同，只是转子结构不同。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断8",s:"单相异步机的磁场是脉振磁场，因此不能自行起动。",o:["对","错"],a:0,e:"脉振磁场静止时合成转矩为零。",ch:"单相与特种",href:"#single",hot:1},
+{p:4,t:"judge",no:"判断9",s:"两台功率相同的异步电动机，甲转速是乙的二倍，则甲转矩是乙的一半。",o:["对","错"],a:0,e:"T=9550P/n。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断10",s:"异步电动机的转子旋转速度总是小于旋转磁场的旋转速度。",o:["对","错"],a:0,e:"异步的含义。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"judge",no:"判断11",s:"串励机和并励机一样，可以空载起动或轻载起动。",o:["对","错"],a:1,e:"串励不能空载/轻载，会飞车。",ch:"直流电机",href:"#dc",hot:1},
+{p:4,t:"judge",no:"判断12",s:"直流电机绕组过热的主要原因是通风散热不良、过载或匝间短路。",o:["对","错"],a:0,e:"三条过热原因记牢。",ch:"直流电机",href:"#dc",hot:1},
+{p:4,t:"short",no:"简答1",s:"三相异步电动机在一定负载下运行，电源电压因故降低时，转矩、电流及转速如何变化？",ans:"<b>理解版：</b>电压降→转矩按平方掉→拖着吃力转速掉→电流反而涨。<br><b>背诵版：</b>T∝U²，电压降低转矩减小、转速下降、电流增大。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"short",no:"简答2",s:"三相异步电动机电磁转矩与哪些因素有关？带动额定负载时电源电压下降过多，为什么会发热甚至烧毁？",ans:"<b>背诵版：</b>电磁转矩与 U₁²、f₁、转差率 s、转子电阻 R₂、电抗 X₂₀ 有关。电压下降过多，转矩按 U² 大幅减小，带不动额定负载，转速下降、转差增大、电流过大，绕组过热烧毁。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"short",no:"简答3",s:"有的三相异步电动机有 380/220 V 两种额定电压，定子绕组可接成星形或三角形，何时用星形、何时用三角形？",ans:"<b>背诵版：</b>电源线电压 380 V 用星形（Y），线电压 220 V 用三角形（△）；两种接法每相绕组承受电压都是 220 V。",ch:"三相异步",href:"#async",hot:1},
+{p:4,t:"short",no:"简答4",s:"如何改变直流并励电动机的旋转方向？",ans:"<b>背诵版：</b>只改变电枢电压极性，或只改变励磁电流方向，二者选一；同时改变则方向不变。",ch:"直流电机",href:"#dc",hot:1},
+{p:4,t:"short",no:"简答5",s:"如何改变单相异步电动机的旋转方向？",ans:"<b>背诵版：</b>对调工作绕组（或起动绕组）其中一个绕组的两端接线，两个绕组不能同时对调。",ch:"单相与特种",href:"#single",hot:1},
+{p:4,t:"short",no:"计算1",s:"20 kVA 照明变压器，电压 6600/220 V，能供应 220 V、40 W 白炽灯多少盏？能供 220 V、40 W 日光灯多少盏？（日光灯功率因数题面数字丢失）",ans:"<b>分步：</b>白炽灯 cosφ=1：20000÷40=<b>500 盏</b>。日光灯按速记手册取 cosφ=0.5：20000×0.5÷40=<b>250 盏</b>（原卷若给功率因数以原卷为准）。",ch:"计算套路",href:"#calc",hot:1},
+{p:4,t:"short",no:"计算2",s:"三相异步电动机 Y 联接，P_N=2.2 kW，U_N=380 V，n_N=2970 r/min，η_N=82%，cosφ_N=0.83。求额定电流、额定输入功率和额定转矩。",ans:"<b>分步：</b>P₁=P_N/η=2.2/0.82≈<b>2.68 kW</b>；I_N=P₁/(√3U_Ncosφ)=2680/(√3×380×0.83)≈<b>4.91 A</b>；T_N=9550×2.2/2970≈<b>7.07 N·m</b>。",ch:"计算套路",href:"#calc",hot:1},
+{p:4,t:"short",no:"计算3",s:"Z373 直流电动机 P_N=17 kW，U_N=440 V，I_N=46 A，n_N=1000 r/min。求额定输入功率 P₁N、额定效率 η_N 和额定电磁转矩 T_N。",ans:"<b>分步：</b>P₁N=440×46=<b>20.24 kW</b>；η_N=17/20.24≈<b>84%</b>；T_N=9550×17/1000≈<b>162.4 N·m</b>（按额定输出转矩近似）。",ch:"计算套路",href:"#calc",hot:1}
+);
+</script>
+<script>
+QUESTIONS.push(
+/* ===== 试卷5 ===== */
+{p:5,t:"fill",no:"填空1",s:"单相异步电动机常在定子上安装两套绕组，一套叫____，另一套叫____，两套绕组通常在空间相差 90° 电角。",ans:"工作（主）绕组；起动（副）绕组",e:"原题「单向」应为「单相」。",ch:"单相与特种",href:"#single"},
+{p:5,t:"fill",no:"填空2",s:"三角形接法的三相异步电动机，应选用____的热继电器做____保护和____保护。",ans:"带断相保护；过载；断相",e:"△接缺相时线电流变化不明显，需断相保护。",ch:"低压控制",href:"#control"},
+{p:5,t:"fill",no:"填空3",s:"直流电动机定子主要由____、____、____和____四部分组成；转子由____、____、____和____四部分组成。",ans:"定子：主磁极、换向极、机座、电刷装置；转子：电枢铁心、电枢绕组、换向器、转轴",e:"定子转子各四件套。",ch:"直流电机",href:"#dc"},
+{p:5,t:"fill",no:"填空4",s:"分析异步电动机运行性能时，三个重要转矩分别是____转矩、____转矩和电磁转矩。其中____转矩反映电动机的过载能力。",ans:"额定；起动（最大）；最大",e:"速记手册记为额定、起动（最大）、电磁；最大转矩反映过载能力。",ch:"三相异步",href:"#async"},
+{p:5,t:"fill",no:"填空5",s:"旋转磁场的旋转方向与三相电流的____有关；异步电动机转动方向与____方向相同；旋转磁场转速决定于电动机的____。",ans:"相序；旋转磁场；极对数和电源频率",e:"转向看相序，转速看 f 和 p。",ch:"三相异步",href:"#async"},
+{p:5,t:"fill",no:"填空6",s:"螺旋式熔断器与底座相连的接线端应接____，与金属螺纹壳相连的上接线端应接____。",ans:"电源；负载",e:"电源进底座中心端。",ch:"低压控制",href:"#control"},
+{p:5,t:"fill",no:"填空7",s:"减少直流电动机励磁电流，使主磁通 Φ____，电动机转速将____。",ans:"减小；升高（上升）",e:"弱磁转速升。",ch:"直流电机",href:"#dc",hot:1},
+{p:5,t:"fill",no:"填空8",s:"变压器绕组电流热效应引起的损耗称____损耗；交变磁场在铁心中引起的____损耗和____损耗合称____损耗。其中____损耗是不变损耗，____损耗是可变损耗。",ans:"铜；磁滞；涡流；铁；铁；铜",e:"铁耗不变、铜耗可变。",ch:"变压器",href:"#trans"},
+{p:5,t:"fill",no:"填空9",s:"罩极式单相异步电动机，罩在极面上的短路环起____作用。",ans:"移相",e:"产生旋转磁场分量。",ch:"单相与特种",href:"#single"},
+{p:5,t:"judge",no:"判断1",s:"变压器从空载到满载，铁心中的工作主磁通和铁耗基本不变。",o:["对","错"],a:0,e:"主磁通原理。",ch:"变压器",href:"#trans"},
+{p:5,t:"judge",no:"判断2",s:"电压互感器的副边不允许短路，否则会产生很大的电流烧坏互感器。",o:["对","错"],a:0,e:"PT 防短路。",ch:"变压器",href:"#trans",hot:1},
+{p:5,t:"judge",no:"判断3",s:"变压器是只能变换交流电、不能变换直流电的设备。",o:["对","错"],a:0,e:"靠电磁感应，直流无感应电动势。",ch:"变压器",href:"#trans"},
+{p:5,t:"judge",no:"判断4",s:"自耦变压器原副边有电的联系，所以不能作为安全变压器使用。",o:["对","错"],a:0,e:"与试卷 4 选择 7 同知识点。",ch:"变压器",href:"#trans",hot:1},
+{p:5,t:"judge",no:"判断5",s:"起动电流会随着转速的升高而逐渐减小，最后达到稳定值。",o:["对","错"],a:0,e:"与试卷 4/6 判断 3 重复。",ch:"三相异步",href:"#async",hot:1},
+{p:5,t:"judge",no:"判断6",s:"异步机转子电路的频率随转速而改变，转速越高，频率越高。",o:["对","错"],a:1,e:"f₂=s·f₁，转速越高频率越低。与试卷 4/6 判断 4 重复。",ch:"三相异步",href:"#async",hot:1},
+{p:5,t:"judge",no:"判断7",s:"电动机的额定功率指的是电动机轴上输出的机械功率。",o:["对","错"],a:0,e:"与试卷 4/6 判断 5 互为正反说法。",ch:"三相异步",href:"#async",hot:1},
+{p:5,t:"judge",no:"判断8",s:"直流电动机中换向器的作用是构成电枢回路的通路。",o:["对","错"],a:1,e:"换向器作用是换向（把电枢交流电变成直流引出），整理答案判错。",ch:"直流电机",href:"#dc"},
+{p:5,t:"judge",no:"判断9",s:"直流电动机的直接起动电流和交流电动机一样，都是额定值的 4~7 倍。",o:["对","错"],a:1,e:"直流 10~20 倍，交流才是 4~7 倍。",ch:"直流电机",href:"#dc"},
+{p:5,t:"judge",no:"判断10",s:"串励机和并励机一样，可以空载起动或轻载起动。",o:["对","错"],a:1,e:"串励不能空载。与试卷 4/6 判断 11 重复。",ch:"直流电机",href:"#dc",hot:1},
+{p:5,t:"choice",no:"选择1",s:"额定电压 220 V 的变压器接到 220 V 直流电源上，结果是____。",o:["烧毁一次绕组","烧毁二次绕组","产生较小的励磁电流","和接到交流上一样"],a:0,e:"直流无感应电动势，电流极大烧一次绕组。",ch:"变压器",href:"#trans"},
+{p:5,t:"choice",no:"选择2",s:"直流电机的磁极和电枢的铁心选材应是____。",o:["电枢用硅钢片，磁极用整块铸钢","电枢用整块铸钢，磁极用钢板冲片叠成","电枢用硅钢片，磁极用钢板冲片叠成","两者均可用整块铸钢"],a:2,e:"按速记手册以教材「主磁极用钢板叠压」为准取 C；若老师讲法不同以老师为准。",ch:"直流电机",href:"#dc"},
+{p:5,t:"choice",no:"选择3",s:"不属于直流电动机定子部分的器件是____。",o:["机座","主磁极","换向器","电刷装置"],a:2,e:"换向器在转子上。",ch:"直流电机",href:"#dc"},
+{p:5,t:"choice",no:"选择4",s:"三相异步电动机旋转磁场的转速与____有关。",o:["负载大小","定子绕组上电压大小","电源频率","三相转子绕组所串电阻大小"],a:2,e:"n₁=60f/p，与频率和极对数有关。",ch:"三相异步",href:"#async"},
+{p:5,t:"choice",no:"选择5",s:"三相异步电动机的电磁转矩与____。",o:["电压成正比","电压平方成正比","电压成反比","电压平方成反比"],a:1,e:"T∝U²。",ch:"三相异步",href:"#async",hot:1},
+{p:5,t:"choice",no:"选择6",s:"三相异步电动机的起动电流与起动时的____。",o:["电压成正比","电压平方成正比","电压成反比","电压平方成反比"],a:0,e:"I_st∝U（线性），与转矩的平方关系区分。",ch:"三相异步",href:"#async"},
+{p:5,t:"choice",no:"选择7",s:"能耗制动的方法是在切断三相电源的同时____。",o:["给转子绕组通入交流电","给转子绕组通入直流电","给定子绕组通入交流电","给定子绕组通入直流电"],a:3,e:"定子通直流产生静止磁场。",ch:"三相异步",href:"#async"},
+{p:5,t:"choice",no:"选择8",s:"起重设备中常选用____异步电动机。",o:["鼠笼式","绕线式","单相"],a:1,e:"绕线式可串电阻起动调速。",ch:"三相异步",href:"#async"},
+{p:5,t:"choice",no:"选择9",s:"电流互感器副边不允许____，电压互感器副边不允许____。",o:["短路，短路","短路，开路","开路，短路","开路，开路"],a:2,e:"CT 防开路，PT 防短路。",ch:"变压器",href:"#trans",hot:1},
+{p:5,t:"choice",no:"选择10",s:"使用中不能空载或轻载的直流电动机是____。",o:["并励","串励","他励","复励"],a:1,e:"串励空载飞车。",ch:"直流电机",href:"#dc",hot:1},
+{p:5,t:"short",no:"简答1",s:"额定电压相同的交、直流继电器是否能相互代用？为什么？",ans:"<b>背诵版：</b>不能。直流线圈接交流，电流小、吸力不足；交流线圈接直流，电阻小、电流大，烧线圈。",ch:"低压控制",href:"#control"},
+{p:5,t:"short",no:"简答2",s:"交流接触器线圈通电后衔铁因故卡住不能吸合，将出现什么后果？为什么？",ans:"<b>背诵版：</b>线圈烧毁。衔铁卡住气隙大，线圈阻抗小，电流很大，长时间通电烧毁线圈。",ch:"低压控制",href:"#control"},
+{p:5,t:"short",no:"简答3",s:"两个相同的接触器线圈串联，在交流控制电路中允不允许？为什么？（原题图示线圈串联）",ans:"<b>背诵版：</b>不允许。两线圈阻抗不同分压不均，先吸合者电感增大分压更大，另一个吸不合，电流大而烧毁。",ch:"低压控制",href:"#control"},
+{p:5,t:"short",no:"简答4",s:"绕线式异步电动机转子三相滑环与电刷全部分开，定子加额定电压，转子能否转动？为什么？",ans:"<b>背诵版：</b>不能。转子开路，无转子电流、无电磁转矩。",ch:"三相异步",href:"#async"},
+{p:5,t:"short",no:"计算1",s:"三相异步电动机额定运行转速 1430 r/min，电源频率 50 Hz。求磁极对数 p、额定转差率 s_N、转子电路频率 f₂ 和转差速度 Δn。",ans:"<b>分步：</b>n₁ 取 1500，p=60×50/1500=<b>2</b>；s_N=(1500−1430)/1500≈<b>0.0467</b>；f₂=s·f₁≈<b>2.33 Hz</b>；Δn=1500−1430=<b>70 r/min</b>。",ch:"计算套路",href:"#calc"},
+{p:5,t:"short",no:"计算2",s:"并励直流电动机 P_N=10 kW，U_N=220 V，I_N=50 A，n_N=1500 r/min，R_a=0.25 Ω。负载转矩不变，降压调速使转速下降 20%，电枢电压应降到多少？",ans:"<b>分步：</b>转矩不变、磁通不变→I_a 不变，取 I_a≈50 A。E_a1=220−50×0.25=207.5 V；E_a2=0.8×207.5=166 V；U₂=166+50×0.25=<b>178.5 V</b>。",ch:"计算套路",href:"#calc"},
+{p:5,t:"short",no:"分析题",s:"图示各控制电路存在哪些错误？会造成什么后果？试分析并改正。（原题电路图 (a)(b) 丢失，待对照原卷）",ans:"<b>改错思路：</b>逐图追线圈得电路径，查：自锁触点位置对不对、停止按钮是否常闭串联、有无触点短接电源、线圈是否串联、互锁是否缺失。常见后果：按起动即短路、松手就停（无自锁）、停不下来、两接触器同时得电。原图具体错误待对照原卷。",ch:"低压控制",href:"#control"},
+/* ===== 试卷6（与试卷4高度重复，独有题单独标注） ===== */
+{p:6,t:"fill",no:"填空1",s:"____是直流电机的核心，电能↔机械能转换在____中进行。（与试卷 4 填空 1 重复）",ans:"电枢；电枢",e:"同试卷 4 填空 1。",ch:"直流电机",href:"#dc",hot:1},
+{p:6,t:"fill",no:"填空2",s:"直流电动机调速方法：____、____、____调速。（与试卷 4 重复）",ans:"串电阻、降压、弱磁",e:"弱磁转速升。",ch:"直流电机",href:"#dc",hot:1},
+{p:6,t:"fill",no:"填空3",s:"变压器改变变比 k 可变换____、____、____。（与试卷 4 重复）",ans:"电压、电流、阻抗",e:"三大作用。",ch:"变压器",href:"#trans",hot:1},
+{p:6,t:"fill",no:"填空4",s:"____互感器升压、____互感器降压、____变压器不能作安全变压器、____变压器陡降外特性。（与试卷 4 重复）",ans:"电流；电压；自耦；电焊",e:"同试卷 4 填空 4。",ch:"变压器",href:"#trans",hot:1},
+{p:6,t:"fill",no:"填空5",s:"三相异步按转子分____式和____式；机床用____式，起重用绕线式。（与试卷 4 重复）",ans:"笼型；绕线；笼型",e:"同试卷 4 填空 5。",ch:"三相异步",href:"#async",hot:1},
+{p:6,t:"fill",no:"填空6",s:"电动机型号 Y132M-6，工频 50 Hz，额定转速 n=975 r/min。极对数 p=____，旋转磁场转速____r/min，转差率 s=____。（试卷 6 独有）",ans:"3；1000；0.025",e:"型号尾数 6 表示 6 极，p=3，n₁=1000，s=(1000−975)/1000=0.025。",ch:"三相异步",href:"#async"},
+{p:6,t:"fill",no:"填空7",s:"特种电机分____用和____用两大类，其中____用又分测量元件和执行元件。执行元件主要有交、直流____电动机、____电动机等。（试卷 6 独有）",ans:"控制；功率；控制；伺服；步进",e:"特种电机分类。",ch:"单相与特种",href:"#single"},
+{p:6,t:"fill",no:"填空8",s:"测速发电机将机械转速转换为____信号，常用作测量____的信号元件。（试卷 6 独有）",ans:"电压；转速",e:"测速=信号元件。",ch:"单相与特种",href:"#single",hot:1},
+{p:6,t:"fill",no:"填空9",s:"电动机控制电路中，起短路保护的是____，过载保护的是____，失压欠压保护的是____，三种保护均具有的是____。（试卷 6 独有）",ans:"熔断器 FU；热继电器 FR；接触器 KM；自动空气开关 QF",e:"保护对照默写题。",ch:"低压控制",href:"#control"},
+{p:6,t:"fill",no:"填空10",s:"控制按钮符号____，时间继电器____，位置开关____，电压、电流继电器____。（试卷 6 独有）",ans:"SB；KT；SQ；KV/KI",e:"符号默写。",ch:"低压控制",href:"#control"},
+{p:6,t:"fill",no:"填空11",s:"按下起动按钮电动机运转、松开停转的控制方式称为____控制。（试卷 6 独有）",ans:"点动",e:"无自锁。",ch:"低压控制",href:"#control"},
+{p:6,t:"fill",no:"填空12",s:"接触器三对主触点串接在电动机____回路，线圈在____回路；辅助常开起____作用，辅助常闭起____作用。（试卷 6 独有）",ans:"主；控制；自锁；互锁",e:"主触点主电路、线圈控制回路。",ch:"低压控制",href:"#control"},
+{p:6,t:"fill",no:"填空13",s:"金属切削机床机械运动分为____运动和____运动两大类，另有____运动。（试卷 6 独有）",ans:"主；进给；辅助",e:"车床主运动主轴旋转、进给刀架直线移动。",ch:"低压控制",href:"#control"},
+{p:6,t:"fill",no:"填空14",s:"只要电源电压有效值和频率不变，交流电动机铁心工作主磁通最大值维持不变，这一原理称为____原理。（试卷 6 独有）",ans:"主磁通（恒磁通）",e:"同试卷 4 填空 10 知识点。",ch:"变压器",href:"#trans",hot:1},
+{p:6,t:"judge",no:"判断1-12",s:"试卷 6 判断 12 题与试卷 4 判断 1-12 完全相同，逐题在试卷 4 区作答（筛选试卷 4 + 判断）。这里自测一条：电压降低转速下降、电流减小。",o:["对","错"],a:1,e:"电流增大。12 题答案：错、错、对、错、错、错、错、对、对、对、错、对。",ch:"三相异步",href:"#async",hot:1},
+{p:6,t:"choice",no:"选择1-10",s:"试卷 6 选择 10 题与试卷 4 选择 1-10 完全相同，逐题在试卷 4 区作答。这里自测一条：起动瞬间转差率是？",o:["1","0.02","大于 1"],a:0,e:"10 题答案：C A B A B A B D B C。",ch:"三相异步",href:"#async",hot:1},
+{p:6,t:"short",no:"简答1-5",s:"试卷 6 简答 5 题与试卷 4 简答 1-5 完全相同（电压降低变化、电磁转矩因素、380/220 接法、并励反转、单相反转），背诵版见试卷 4 区。",ans:"<b>要点速记：</b>①T∝U² 转速降电流升；②T 与 U₁²、f₁、s、R₂、X₂₀ 有关，电压降过多电流大烧毁；③380 V 用 Y、220 V 用 △；④并励反转只改电枢或励磁一处；⑤单相反转对调一个绕组两端。",ch:"三相异步",href:"#async",hot:1},
+{p:6,t:"short",no:"计算1-3",s:"试卷 6 计算 3 题与试卷 4 计算 1-3 完全相同（照明变压器 500/250 盏；三相额定 2.68 kW/4.91 A/7.07 N·m；直流 20.24 kW/84%/162.4 N·m），分步演算见试卷 4 区与计算套路库。",ans:"<b>答案：</b>500 盏、250 盏（cosφ=0.5）；P₁≈2.68 kW、I_N≈4.91 A、T_N≈7.07 N·m；P₁N=20.24 kW、η_N≈84%、T_N≈162.4 N·m。",ch:"计算套路",href:"#calc",hot:1}
+);
+</script>
+<script>
+(function(){
+"use strict";
+function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+
+/* ---------- 大白话解析层：按知识点给一句脑补画面，再回到准确解析 ---------- */
+var PLAIN_RULES=[
+[["钳形电流表"],"钳形表靠互感器感应交流磁通来测电流，直流没有交变磁通，所以互感器式钳形表不能测直流。"],
+[["电流互感器","CT 防","CT 副边","互感器是升压","互感器升压"],"CT 副边开路像水管堵死还硬开泵，压力（电压）冲得极高。准确说法：原边电流由被测电路决定，副边开路磁势无人抵消，感应高压并使铁心过热；口诀是 CT 防开路、PT 防短路。"],
+[["电压互感器","PT 防","PT 副边"],"PT 副边短路像把电源两端直接短接，电流极大。准确说法：电压互感器副边不允许短路，否则大电流烧坏绕组；口诀是 CT 防开路、PT 防短路。"],
+[["自耦变压器","安全变压器","安全电源"],"自耦变压器原、副边有电的直接联系，不像普通变压器那样隔离，所以不能用作安全变压器。"],
+[["飞车","不能空载","不能轻载","空载起动或轻载","励磁回路断线","转速急剧上升"],"飞车就是没人拉着、磁场又弱，越转越快停不下来。准确说法：串励不能空载/轻载；并励励磁断线时磁通骤减、空载转速急剧上升。"],
+[["弱磁","Φ 减小","磁通减小","减小励磁","减少直流电动机励磁电流","励磁电流，使主磁通"],"磁场变弱，转速反而升——电动势要顶住电源电压，磁通小了只能靠转速大来补。准确说法：E_a=C_eΦn，Φ 减小则 n 升高。"],
+[["直流电动机调速","直流电机调速","直流电动机的调速方法","调速方法有"],"直流调速三法：串电阻、降压、弱磁。前两个让转速降，弱磁让转速升，别记反。"],
+[["降压调速","转速降低","转速降"],"降压调速抓住两点：负载转矩不变则电枢电流基本不变，电动势跟着转速同比例变，再由 U=E_a+I_aR_a 求新电压。"],
+[["反电动势","电动势方向","E_a"],"反电动势是电机转起来后自己发出的、顶着电源的电压，像两个人顶牛。准确说法：电动机中 E 与 I_a 方向相反，发电机中方向相同；U>E_a 为电动机，E_a>U 为发电机。"],
+[["Y-Δ","Y-△","星-三角","降压起动","自耦抽头","抽头 k","抽头 55","抽头 64"],"降压起动就是先轻轻推一下再全力跑：电流压住了，力气也按平方变小。准确说法：Y-Δ 电流转矩都降为 1/3，自耦抽头 k 都降为 k²。"],
+[["电压降低","电压下降","电压因故降低","电源电压降低","平方成正比","T∝U","T ∝ U"],"电压打八折，力气打六四折：转矩按电压平方掉，转速下降、电流反而增大。准确说法：T∝U₁²，起动电流∝U₁。"],
+[["起动电流","直接起动"],"刚起动时转子还没转、转差最大，没有反电动势顶牛，电流冲得最大；转速升起来电流才慢慢降到稳定值。直流直接起动电流达额定值 10~20 倍，交流约 4~7 倍。"],
+[["同步转速","旋转磁场转速","旋转磁场的转速","磁极对数","极对数","n₁","六极","极对数 p"],"磁场转速只看频率和磁极对数：n₁=60f/p，50 Hz 时是 3000/1500/1000/750；极数先除以 2 才是极对数，磁极对数越多转得越慢。"],
+[["转差","f₂","转子频率","转子电路的频率","小于旋转磁场","负载愈大"],"磁场在前面跑、转子在后面追，永远差一截，差的比例就是转差率。准确说法：s=(n₁−n)/n₁，f₂=s·f₁，起动瞬间 s=1；负载越大、转速掉得越多，s 越大。"],
+[["相序","旋转方向与三相电流","气隙磁场"],"三相电流的相序决定旋转磁场往哪边转；对调任意两相，磁场就反向，电机也反转。"],
+[["脉振","单相异步","单相电动机","单相电机","电容分相","罩极","起动绕组","工作绕组","两套绕组"],"单相磁场只原地胀缩不转圈，秋千不知道往哪摆，所以不能自起动；电容串在起动绕组里让电流错开节奏，合成旋转磁场。"],
+[["旋转方向","反转"],"反转就是把磁场与电流的相对方向翻过来，只改一处；两处一起改等于没改。三相电机则是对调任意两相电源线。"],
+[["测速","步进","伺服","特种电机"],"测速是报信的（转速变电压信号），步进是干活的（一个脉冲走一小步）。准确说法：测速发电机是信号元件，步进电机是执行元件。"],
+[["自锁"],"自锁就是接触器用自己的辅助触点替你按住起动按钮，松手也不停。准确说法：自身辅助常开并联在起动按钮两端。"],
+[["互锁"],"互锁像两扇不能同时打开的门，一边通电另一边就被锁死。准确说法：对方常闭触点串在自己线圈回路中。"],
+[["点动","松开停转"],"点动没有替身：按住转、松手停。准确说法：按下起动按钮运转、松开停转的控制方式。"],
+[["多处控制"],"多处控制记住：起动按钮并联（哪儿按都能起），停止按钮串联（哪儿按都能停）。"],
+[["热继电器"],"热继电器是慢热型保安，靠发热弯曲动作，所以管过载、管不了瞬间短路，起动时也来不及动作。"],
+[["熔断器","熔体"],"熔断器是牺牲自己型保安：短路电流极大，它先熔断自己保住线路，管的是短路保护。"],
+[["接触器"],"接触器是遥控开关：小电流线圈吸合，带动大触点通断电机电流；电压消失自动断开，兼有失压保护。"],
+[["空气开关","脱扣"],"自动空气开关像全能保安：过电流、欠压（失压）、热脱扣三种保护都有。"],
+[["时间继电器"],"时间继电器分通电延时和断电延时两种：一个是通电后等一会儿才动作，一个是断电后等一会儿才释放。"],
+[["主磁通","铁耗","铜耗","空载功率","空载电流"],"主磁通由电压和频率定死，像水位由水源定，不随负载变；铁耗是铁心发热（不变），铜耗是绕组发热（随负载变）。"],
+[["损耗有","损耗包括"],"电机损耗就是能量变成热量的部分：定子铜耗、转子铜耗、铁耗、机械损耗和附加杂散损耗。"],
+[["变比","折算","匝数比","变换____","三大作用"],"匝数多的一边电压高、电流小；阻抗折算电压电流两头一起变，所以要平方：Z₁′=k²Z₂。变压器三大作用是变电压、变电流、变阻抗。"],
+[["U_N、I_N、η_N"],"先分清输入输出：P_N 是轴上输出，P_N=√3U_NI_Nη_Ncosφ_N；求电流时先用 P₁=P_N/η 换成输入。"],
+[["额定功率","P_N","铭牌"],"铭牌是电机身份证，P_N 是轴上输出的活儿，不是吃进去的电；输入 P₁=P_N/η 更大。"],
+[["效率","η"],"效率就是输出除以输入，差的那部分变成热量浪费掉了。"],
+[["能耗制动","电气制动","制动"],"能耗制动像断电后用磁场当刹车：切断三相电源的同时，定子通入直流电产生静止磁场。三种电气制动是能耗、反接、回馈。"],
+[["调速途径","变极","变频","双速","恒功率"],"交流调速三条路：改磁极对数、改频率、改转差率——对应 n=60f(1−s)/p 里的三个变量。△-YY 是恒功率调速。"],
+[["缺相","断相","断了一根"],"缺相像瘸了一条腿还硬跑：转速下降、电流增大、容易烧毁，要用带断相保护的热继电器。"],
+[["滑环与电刷全部分开","滑环和电刷的功用","绕线式"],"绕线式转子有滑环和电刷，可以把电阻串进转子回路来起动、调速；滑环全断开时转子开路、无电流无转矩，转不起来。"],
+[["定子由","转子可分为","转子结构","按转子分","鼠笼","起重设备","起重/卷"],"定子站着不动、转子转，磁场隔着气隙传力。鼠笼式结构简单（机床常用），绕线式可串电阻（起重、卷扬常用），两者工作原理相同。"],
+[["换向","电刷"],"换向器和电刷负责把转动的电枢和外电路接通；换向极装在主磁极之间，减小火花、改善换向。"],
+[["励磁"],"励磁就是给磁极线圈通电把磁场造出来；他励/并励性格稳（硬特性），串励力气大但收不住（软特性）。"],
+[["机械特性"],"机械特性就是看负载变重时转速掉多少：掉得少叫硬，掉得多叫软。准确说法：n 与 T 的关系 n=f(T)。"],
+[["接到 220 V 直流电源","接直流电源上","变直流","变换交流"],"变压器靠交变磁通感应工作，接直流没有感应电动势抵消，电流极大烧毁一次绕组。"],
+[["Φm","感应电动势 E1"],"Φm 是旋转磁场每极下的磁通最大值；E₁=4.44f₁N₁Φm 说的是定子绕组感应电动势与频率、匝数、磁通成正比。"],
+[["9550","转矩是乙的一半","甲转矩"],"转矩是转动的劲，功率定下来时转得越快劲越小：T=9550P(kW)/n。"],
+[["主运动","进给运动","机床机械运动","平旋盘"],"机床运动分工：主运动是切削的主要动作（如车床主轴旋转），进给运动是刀具或工件的移动（如刀架直线移动），其余是辅助运动。"],
+[["浸漆"],"浸漆像给绕组穿一层防护衣：提高绝缘强度、防潮防腐、增强机械强度并改善散热。"],
+[["电弧"],"电弧是触头分开时空气被击穿形成的导电火花，它让电路断得更慢，所以要靠灭弧装置把它拉长、冷却、熄灭。"],
+[["文字符号","型号中","控制按钮符号"],"符号和型号靠对照表默写：SB 按钮、SQ 行程开关、KT 时间继电器、KM 接触器、FR 热继电器、FU 熔断器。"],
+[["电磁吸盘"],"电磁吸盘靠直流电产生恒定磁场吸住工件，所以流过线圈的是直流。"],
+[["欠电流继电器","中间继电器","速度继电器","交、直流继电器"],"继电器是小信号指挥大电路的开关；交、直流线圈阻抗特性不同，不能互相代用。欠电流继电器正常时吸合、电流太低时释放。"],
+[["同名端","干电池","万用表接二次侧"],"同名端就是两个绕组感应电压极性相同的端子；直流法合闸瞬间表针正偏，说明电源正极端与表正极端同名。"],
+[["硅钢片叠压","硅钢片叠成","铁心选材","整块导磁"],"铁心用薄硅钢片叠压，是为了切断涡流的通路、减小涡流损耗和发热；整块铁心涡流大、发热严重。"],
+[["可逆","既可作发电机","电能到机械能","电能↔机械能","直流电机的核心"],"同一台直流电机通电能转、被推着转能发电，这叫可逆性；能量转换发生在电枢中，电枢是核心。"],
+[["380/220","星形或三角形","接成星形"],"380/220 V 电机两种接法都是让每相绕组承受 220 V：线电压 380 V 用星形，220 V 用三角形。"],
+[["三个重要转矩","重要转矩分别"],"三个重要转矩各管一件事：额定转矩看正常出力，最大转矩看过载能力，起动转矩看能不能起得来。"],
+[["圆形旋转磁场","空间对称的三相绕组"],"圆形旋转磁场要两个条件缺一不可：空间对称的三相绕组，加上三相对称电流。"],
+[["稳定运行时的范围","电动状态稳定运行"],"稳定运行段在转差率 0 到临界转差率之间：负载变重转速只小幅下降，不会一下子堵转。"],
+[["电磁转矩的大小由","电磁转矩与负载转矩"],"稳定运行时电机出的劲正好等于负载要的劲：负载转矩决定电磁转矩，负载变重电流自动增大来补劲。"],
+[["感性负载","输出电压将会"],"变压器带感性负载越重，内部压降越大，输出电压越低。"],
+[["照明变压器"],"照明变压器二次侧一端接地，是为了让对地电压确定、更安全。"],
+[["电磁感应部分"],"变压器两部分分工：铁心是磁路（导磁），绕组是电路（导电），靠电磁感应耦合。"],
+[["绕组过热"],"绕组过热就是热量散不出去或产热太多：通风散热不良、过载、匝间短路都会让温度冲高。"],
+[["试卷 4 与试卷 6","做错的题","错题"],"重复出现的题就是老师反复强调的重点，先吃透高频重复；做错的题回对应章节看脑补画面，再重做一遍才算过关。"]
+];
+var PLAIN_BY_CH={
+"直流电机":"先把题干翻译成大白话：它问的是磁场（励磁）、电动势还是转矩，再对照本章三条等式。",
+"变压器":"先把题干翻译成大白话：它问的是变比、磁通还是损耗，再对照本章公式和口诀。",
+"三相异步":"先把题干翻译成大白话：它问的是磁场转速、转子转速、转差还是转矩，再对照 n₁=60f/p 与 s=(n₁−n)/n₁。",
+"单相与特种":"先想画面：单相磁场原地胀缩推不动转子，要靠起动绕组和电容错开节奏。",
+"低压控制":"先把题干翻译成大白话：它问的是哪个器件、哪种保护或哪一步动作，再对照本章保护对照表和符号表。",
+"计算套路":"先问三句：输入还是输出、单位对不对、√3/η/cosφ 有没有漏，再代公式。"
+};
+function plainFor(q){
+  var fields=[q.s||"",q.e||"",q.ans||""];
+  for(var f=0;f<fields.length;f++){
+    for(var i=0;i<PLAIN_RULES.length;i++){
+      var keys=PLAIN_RULES[i][0];
+      for(var j=0;j<keys.length;j++){if(fields[f].indexOf(keys[j])>=0)return PLAIN_RULES[i][1];}
+    }
+  }
+  return PLAIN_BY_CH[q.ch]||"";
+}
+function plainHtml(q){
+  var t=plainFor(q);
+  return t?'<span class="plainline"><b>脑补画面：</b>'+t+"</span>":"";
+}
+
+/* ---------- quiz builder ---------- */
+function buildQuiz(q,onAnswer){
+  var box=el('<div class="q"></div>');
+  var meta='<div class="meta">'+(q.meta||"")+(q.hot?' <span class="hot">高频重复</span>':"")+"</div>";
+  box.innerHTML=meta+'<div class="stem">'+q.s+"</div>";
+  if(q.t==="fill"||q.t==="short"){
+    var btn=el('<button class="revealbtn">'+(q.t==="fill"?"看答案":"看分步解答")+"</button>");
+    var fb=el('<div class="fb info"></div>');
+    fb.innerHTML=plainHtml(q)+"<b>答案：</b>"+q.ans+(q.e?'<br><span>'+q.e+"</span>":"")+(q.href?' <a href="'+q.href+'">回章节精讲 →</a>':"");
+    btn.onclick=function(){fb.classList.toggle("show");btn.textContent=fb.classList.contains("show")?"收起答案":(q.t==="fill"?"看答案":"看分步解答");};
+    box.appendChild(btn);box.appendChild(fb);
+    return box;
+  }
+  var opts=el('<div class="opts'+(q.o.length<=2?" two":"")+'"></div>');
+  var fb2=el('<div class="fb"></div>');
+  var done=false;
+  q.o.forEach(function(text,i){
+    var b=el('<button class="opt"></button>');
+    b.textContent="ABCD EF"[i]+". "+text;
+    b.onclick=function(){
+      if(done)return;done=true;
+      var btns=opts.querySelectorAll(".opt");
+      btns.forEach(function(x){x.disabled=true;});
+      if(q.a<0){
+        b.classList.add("right");
+        fb2.className="fb show info";
+        fb2.innerHTML="<b>本题图/符号丢失，不判分。</b>"+plainHtml(q)+q.e+(q.href?' <a href="'+q.href+'">回章节精讲 →</a>':"");
+        if(onAnswer)onAnswer(null,q);
+        return;
+      }
+      btns[q.a].classList.add("right");
+      var ok=i===q.a;
+      if(!ok)b.classList.add("wrong");
+      fb2.className="fb show "+(ok?"ok":"no");
+      fb2.innerHTML=(ok?"<b>答对啦 ✓</b> ":"<b>答错了，正确答案是 "+"ABCDEF"[q.a]+"。</b> ")+plainHtml(q)+q.e+(q.href?' <a href="'+q.href+'">回章节精讲 →</a>':"");
+      if(onAnswer)onAnswer(ok,q);
+    };
+    opts.appendChild(b);
+  });
+  box.appendChild(opts);box.appendChild(fb2);
+  return box;
+}
+
+/* ---------- stages ---------- */
+var stagesBox=document.getElementById("stages");
+STAGES.forEach(function(st,idx){
+  var card=el('<div class="card stage"></div>');
+  card.innerHTML='<span class="no">'+st.n+'</span><h3>'+st.t+"</h3>"+
+    "<p><b>学什么：</b>"+st.learn+"</p>"+
+    "<p><b>先修：</b>"+st.pre+"　<b>学完能做什么：</b>"+st.can+"</p>"+
+    '<p><b>卡住时：</b><a href="'+st.href+'">'+st.back+"</a></p>"+
+    '<label class="checkline"><input type="checkbox" class="stage-check"><span><b>完成标准：</b>'+st.std+"</span></label>"+
+    "<h4>过关自测（点选判分）</h4>";
+  st.quiz.forEach(function(q){
+    card.appendChild(buildQuiz({t:"choice",s:q.s,o:q.o,a:q.a,e:q.e,href:st.href,meta:st.n+" 自测"}));
+  });
+  stagesBox.appendChild(card);
+});
+function updateProgress(){
+  var checks=document.querySelectorAll(".stage-check");
+  var done=0;checks.forEach(function(c){if(c.checked)done++;});
+  document.getElementById("progText").textContent=done+" / "+checks.length+" 关已达标";
+  document.getElementById("progBar").style.width=(done/checks.length*100)+"%";
+}
+document.querySelectorAll(".stage-check").forEach(function(c){c.addEventListener("change",updateProgress);});
+updateProgress();
+
+/* ---------- papers ---------- */
+var answered=0,correct=0,wrongSet={};
+var curPaper="all",curType="all";
+var listBox=document.getElementById("paperList");
+var typeName={fill:"填空",choice:"选择",judge:"判断",short:"简答/计算/分析"};
+function renderPapers(){
+  listBox.innerHTML="";
+  var papers=[1,2,3,4,5,6];
+  var any=false;
+  papers.forEach(function(p){
+    var qs=QUESTIONS.filter(function(q,i){
+      q._i=i;
+      if(curPaper==="hot"&&!q.hot)return false;
+      if(curPaper==="wrong"&&!wrongSet[i])return false;
+      if(curPaper!=="all"&&curPaper!=="hot"&&curPaper!=="wrong"&&q.p!==Number(curPaper))return false;
+      if(curType!=="all"&&q.t!==curType)return false;
+      return true;
+    });
+    /* when filtering by paper/hot/wrong across papers, group still by paper */
+    if(curPaper!=="all"&&curPaper!=="hot"&&curPaper!=="wrong"&&p!==Number(curPaper))return;
+    if(!qs.length)return;
+    any=true;
+    var head=el('<div class="card"><div class="paperhead"><h3 style="margin:0">试卷 '+p+'</h3><span class="small">'+qs.length+" 题"+(p===6?"（与试卷 4 高度重复）":p===4?"（与试卷 6 高度重复）":"")+"</span></div></div>");
+    listBox.appendChild(head);
+    qs.forEach(function(q){
+      var qq={t:q.t,s:q.s,o:q.o,a:q.a,e:q.e,ans:q.ans,href:q.href,hot:q.hot,ch:q.ch,
+        meta:"试卷 "+q.p+" · "+typeName[q.t]+" · "+q.no+" · "+q.ch};
+      listBox.appendChild(buildQuiz(qq,function(ok){
+        if(ok===null)return;
+        answered++;if(ok)correct++;else wrongSet[q._i]=true;
+        document.getElementById("paperScore").textContent="已答 "+answered+" 题，答对 "+correct+" 题"+(answered?"（正确率 "+Math.round(correct/answered*100)+"%）":"");
+      }));
+    });
+  });
+  if(!any)listBox.innerHTML='<div class="card">这个筛选下还没有题。'+(curPaper==="wrong"?"先做几道题，答错的会自动收集到这里。":"")+"</div>";
+}
+function chipGroup(id,attr,setter){
+  var box=document.getElementById(id);
+  box.querySelectorAll(".chip").forEach(function(c){
+    c.onclick=function(){
+      box.querySelectorAll(".chip").forEach(function(x){x.classList.remove("on");});
+      c.classList.add("on");setter(c.getAttribute(attr));renderPapers();
+    };
+  });
+}
+chipGroup("paperChips","data-f",function(v){curPaper=v;});
+chipGroup("typeChips","data-t",function(v){curType=v;});
+renderPapers();
+
+/* ---------- self test ---------- */
+var selfState={};
+var selfBox=document.getElementById("selfList");
+SELF.forEach(function(q,i){
+  selfBox.appendChild(buildQuiz({t:"choice",s:q.s,o:q.o,a:q.a,e:q.e,href:q.href,meta:"自测 "+(i+1)+" · "+q.ch},
+    function(ok){selfState[i]=ok;}));
+});
+document.getElementById("selfBtn").onclick=function(){
+  var done=Object.keys(selfState).length;
+  var box=document.getElementById("selfResult");
+  if(done<SELF.length){box.innerHTML="<b>还有 "+(SELF.length-done)+" 题没做完</b>，做完再看结果。不赶时间，慢慢来。";return;}
+  var score=0,weak={};
+  SELF.forEach(function(q,i){if(selfState[i])score++;else weak[q.ch]=q.href;});
+  var html="<p><b>得分："+score+" / "+SELF.length+"</b>。";
+  if(score===SELF.length)html+="全对，精华结论已经吃透，可以去逐题区验收六套卷啦。</p>";
+  else{
+    html+="薄弱章："+Object.keys(weak).map(function(ch){return '<a href="'+weak[ch]+'">'+ch+"</a>";}).join("、")+
+      "。回对应章节精讲补一遍，再重做错题。</p>";
+  }
+  box.innerHTML=html;
+};
+
+/* ---------- voltage slider ---------- */
+var uRange=document.getElementById("uRange");
+function updU(){
+  var pct=Number(uRange.value);
+  document.getElementById("uPct").textContent=pct;
+  document.getElementById("uOut").innerHTML="电压 "+pct+"% → 起动电流约 <b>"+pct+"%</b>（线性），电磁转矩约 <b>"+Math.round(pct*pct/100)+"%</b>（平方）";
+}
+uRange.addEventListener("input",updU);updU();
+
+/* ---------- calculators ---------- */
+function num(id){return parseFloat(document.getElementById(id).value);}
+function fmt(x,d){return isFinite(x)?x.toFixed(d===undefined?2:d):"—";}
+var calcs={
+  c1:function(){
+    var pn=num("c1pn"),un=num("c1un"),eta=num("c1eta"),cos=num("c1cos"),n=num("c1n");
+    var p1=pn/eta,inn=p1*1000/(Math.sqrt(3)*un*cos),tn=9550*pn/n;
+    return "输入功率 P₁ = "+fmt(p1)+" kW<br>额定电流 I_N = "+fmt(inn)+" A<br>额定转矩 T_N = "+fmt(tn)+" N·m";
+  },
+  c2:function(){
+    var n=num("c2n"),f=num("c2f");
+    var sync=[3000,1500,1000,750,600].map(function(x){return x*f/50;});
+    var n1=null;
+    for(var i=sync.length-1;i>=0;i--){if(sync[i]>n){n1=sync[i];}}
+    if(!n1)return "转速高于最高同步转速，请检查输入。";
+    var p=60*f/n1,s=(n1-n)/n1;
+    return "同步转速 n₁ = "+fmt(n1,0)+" r/min，极对数 p = "+fmt(p,0)+"<br>转差率 s = "+fmt(s,4)+"<br>转子频率 f₂ = "+fmt(s*f)+" Hz<br>转差速度 Δn = "+fmt(n1-n,0)+" r/min";
+  },
+  c3:function(){
+    var s=num("c3s"),w=num("c3w"),cos=num("c3cos"),k=num("c3k"),z=num("c3z");
+    return "可带灯数 = "+fmt(s*1000*cos/w,0)+" 盏（cosφ="+cos+"）<br>阻抗折算 Z₁′ = k²Z₂ = "+fmt(k*k*z,1)+" Ω，电流比 I₁:I₂ = 1:"+fmt(k,1);
+  },
+  c4:function(){
+    var pn=num("c4pn"),un=num("c4un"),inn=num("c4in"),n=num("c4n");
+    var p1=un*inn/1000;
+    var u=num("c4u"),ia=num("c4ia"),ra=num("c4ra"),drop=num("c4drop");
+    var ea1=u-ia*ra,ea2=ea1*(1-drop/100),u2=ea2+ia*ra;
+    return "直流额定：P₁ = "+fmt(p1)+" kW，η = "+fmt(pn/p1*100,1)+"%，T_N = "+fmt(9550*pn/n,1)+" N·m<br>降压调速：E_a1 = "+fmt(ea1,1)+" V，E_a2 = "+fmt(ea2,1)+" V，电压应降到 U₂ = "+fmt(u2,1)+" V";
+  },
+  c5:function(){
+    var i=num("c5i"),t=num("c5t"),k=num("c5k");
+    return "Y-Δ：电流 "+fmt(i/3,1)+" A，转矩 "+fmt(t/3,1)+" N·m（都为 1/3）<br>自耦 k="+k+"：电流 "+fmt(i*k*k,1)+" A，转矩 "+fmt(t*k*k,1)+" N·m（都为 k²="+fmt(k*k,3)+"）";
+  }
+};
+document.querySelectorAll("[data-calc]").forEach(function(b){
+  b.onclick=function(){
+    var key=b.getAttribute("data-calc");
+    document.getElementById(key+"out").innerHTML=calcs[key]();
+  };
+});
+
+/* ---------- nav scrollspy ---------- */
+var toc=document.getElementById("toc");
+var links=document.querySelectorAll("#tocLinks a");
+links.forEach(function(a){a.addEventListener("click",function(){toc.removeAttribute("open");});});
+var sections=[];
+links.forEach(function(a){
+  var sec=document.querySelector(a.getAttribute("href"));
+  if(sec)sections.push({a:a,sec:sec,name:a.textContent});
+});
+function spy(){
+  var cur=sections[0];
+  sections.forEach(function(s){if(s.sec.getBoundingClientRect().top<140)cur=s;});
+  links.forEach(function(a){a.classList.remove("on");});
+  if(cur){cur.a.classList.add("on");document.getElementById("curSec").textContent=cur.name;}
+}
+window.addEventListener("scroll",spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>
